@@ -121,6 +121,7 @@ public static class DependencyInjection
         });
         services.AddScoped<IDashboardQueryService, DashboardQueryService>();
         services.AddHostedService<TelemetryProcessorService>();
+        services.AddHostedService<DeviceTelemetryPoller>();
 
         return services;
     }
