@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text;
 using ETOP.Application.Common.Interfaces;
 using ETOP.Application.Devices.Ports;
@@ -16,7 +17,11 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<DeviceTelemetryPoller> _logger;
-    private readonly TimeSpan _pollInterval = TimeSpan.FromSeconds(30);
+
+    private static readonly TimeSpan IdleInterval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan ActiveCallInterval = TimeSpan.FromSeconds(1);
+
+    private readonly ConcurrentDictionary<Guid, DevicePollState> _deviceStates = new();
 
     public DeviceTelemetryPoller(
         IServiceScopeFactory scopeFactory,
@@ -28,14 +33,25 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Device Telemetry Poller started. Interval: {Interval}", _pollInterval);
+        _logger.LogInformation(
+            "Device Telemetry Poller started. Idle: {Idle}s, Active call: {Active}s",
+            IdleInterval.TotalSeconds, ActiveCallInterval.TotalSeconds);
 
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                await PollAllDevicesAsync(stoppingToken);
-                await Task.Delay(_pollInterval, stoppingToken);
+                await PollDueDevicesAsync(stoppingToken);
+
+                var nextDue = _deviceStates.Values
+                    .Where(s => s.NextPollAt > DateTime.UtcNow)
+                    .Select(s => s.NextPollAt)
+                    .DefaultIfEmpty(DateTime.UtcNow.AddSeconds(5))
+                    .Min();
+
+                var delay = nextDue - DateTime.UtcNow;
+                if (delay > TimeSpan.Zero)
+                    await Task.Delay(delay, stoppingToken);
             }
             catch (OperationCanceledException)
             {
@@ -44,14 +60,14 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in telemetry poller");
-                await Task.Delay(_pollInterval, stoppingToken);
+                await Task.Delay(IdleInterval, stoppingToken);
             }
         }
 
         _logger.LogInformation("Device Telemetry Poller stopped");
     }
 
-    private async Task PollAllDevicesAsync(CancellationToken cancellationToken)
+    private async Task PollDueDevicesAsync(CancellationToken cancellationToken)
     {
         using var scope = _scopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
@@ -64,30 +80,53 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                         !string.IsNullOrEmpty(d.AdapterId))
             .ToListAsync(cancellationToken);
 
-        if (devices.Count == 0)
-        {
-            _logger.LogDebug("No online devices with adapters found");
-            return;
-        }
-
-        _logger.LogDebug("Polling {Count} devices for telemetry", devices.Count);
+        var now = DateTime.UtcNow;
 
         foreach (var device in devices)
         {
+            if (!_deviceStates.TryGetValue(device.Id, out var state))
+            {
+                state = new DevicePollState { NextPollAt = now };
+                _deviceStates[device.Id] = state;
+            }
+
+            if (now < state.NextPollAt)
+                continue;
+
             try
             {
-                await PollDeviceAsync(device, adapterHost, adapterRegistry, telemetryRepo, context, cancellationToken);
+                var wasInCall = state.IsInCall;
+                await PollDeviceAsync(device, state, adapterHost, adapterRegistry, telemetryRepo, context, cancellationToken);
+
+                state.NextPollAt = now + (state.IsInCall ? ActiveCallInterval : IdleInterval);
+
+                if (state.IsInCall != wasInCall)
+                {
+                    _logger.LogInformation(
+                        "Device {DeviceName} call state changed: {OldState} -> {NewState}. Poll interval: {Interval}s",
+                        device.DeviceName,
+                        wasInCall ? "ACTIVE" : "IDLE",
+                        state.IsInCall ? "ACTIVE" : "IDLE",
+                        state.IsInCall ? ActiveCallInterval.TotalSeconds : IdleInterval.TotalSeconds);
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to poll telemetry for device {DeviceId} ({DeviceName})",
-                    device.Id, device.DeviceName);
+                _logger.LogWarning(ex, "Failed to poll device {DeviceName}", device.DeviceName);
+                state.NextPollAt = now + IdleInterval;
             }
         }
+
+        var staleDeviceIds = _deviceStates.Keys
+            .Where(id => !devices.Any(d => d.Id == id))
+            .ToList();
+        foreach (var id in staleDeviceIds)
+            _deviceStates.TryRemove(id, out _);
     }
 
     private async Task PollDeviceAsync(
         Device device,
+        DevicePollState state,
         IAdapterHost adapterHost,
         IAdapterRegistry adapterRegistry,
         ITelemetryRepository telemetryRepo,
@@ -96,11 +135,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
     {
         var adapterId = device.AdapterId!;
         var adapterInstance = await adapterHost.GetAdapterInstanceAsync(adapterId, cancellationToken);
-        if (adapterInstance == null)
-        {
-            _logger.LogDebug("Adapter {AdapterId} not running for device {DeviceId}", adapterId, device.Id);
-            return;
-        }
+        if (adapterInstance == null) return;
 
         var adapterRecord = await adapterRegistry.GetAdapterAsync(adapterId, cancellationToken);
         if (adapterRecord == null) return;
@@ -111,11 +146,21 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             adapterRecord.Configuration?.ProtocolEndpoint ?? string.Empty);
 
         var connection = await adapterInstance.ConnectAsync(configuration, cancellationToken);
-
         var timestamp = DateTime.UtcNow;
         var telemetryBatch = new List<TelemetryStream>();
 
-        // CSQ - Signal Quality
+        // CPAS - Phone Activity Status (check FIRST to determine poll mode)
+        var cpasResponse = await SendCommand(connection, "CPAS", cancellationToken);
+        if (cpasResponse != null && cpasResponse.Contains("OK"))
+        {
+            var data = ExtractData(cpasResponse);
+            var cpasValue = ParseCpasResponse(data);
+            state.IsInCall = cpasValue == 2;
+            telemetryBatch.Add(new TelemetryStream(
+                device.Id, "call-status", "phone-activity", cpasValue, "status", timestamp, 0, 3));
+        }
+
+        // CSQ - Signal Quality (always poll)
         var csqResponse = await SendCommand(connection, "CSQ", cancellationToken);
         if (csqResponse != null && csqResponse.Contains("OK"))
         {
@@ -134,27 +179,30 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             }
         }
 
-        // CREG - Network Registration
-        var cregResponse = await SendCommand(connection, "CREG", cancellationToken);
-        if (cregResponse != null && cregResponse.Contains("OK"))
+        // CREG - Network Registration (only in idle mode to reduce traffic)
+        if (!state.IsInCall)
         {
-            var data = ExtractData(cregResponse);
-            var parts = data.Split(',', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length >= 2 && int.TryParse(parts[1].Trim(), out int regStatus))
+            var cregResponse = await SendCommand(connection, "CREG", cancellationToken);
+            if (cregResponse != null && cregResponse.Contains("OK"))
             {
-                telemetryBatch.Add(new TelemetryStream(
-                    device.Id, "network-registration", "registration-status", regStatus, "status", timestamp, 0, 5));
+                var data = ExtractData(cregResponse);
+                var parts = data.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 2 && int.TryParse(parts[1].Trim(), out int regStatus))
+                {
+                    telemetryBatch.Add(new TelemetryStream(
+                        device.Id, "network-registration", "registration-status", regStatus, "status", timestamp, 0, 5));
+                }
             }
-        }
 
-        // CPIN - SIM Status
-        var cpinResponse = await SendCommand(connection, "CPIN", cancellationToken);
-        if (cpinResponse != null && cpinResponse.Contains("OK"))
-        {
-            var data = ExtractData(cpinResponse);
-            var simReady = data.Contains("READY") ? 1.0 : 0.0;
-            telemetryBatch.Add(new TelemetryStream(
-                device.Id, "sim-status", "sim-status", simReady, "status", timestamp, 0, 1));
+            // CPIN - SIM Status (only in idle mode)
+            var cpinResponse = await SendCommand(connection, "CPIN", cancellationToken);
+            if (cpinResponse != null && cpinResponse.Contains("OK"))
+            {
+                var data = ExtractData(cpinResponse);
+                var simReady = data.Contains("READY") ? 1.0 : 0.0;
+                telemetryBatch.Add(new TelemetryStream(
+                    device.Id, "sim-status", "sim-status", simReady, "status", timestamp, 0, 1));
+            }
         }
 
         if (telemetryBatch.Count > 0)
@@ -164,14 +212,22 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             device.MarkTelemetryReceived();
             await context.SaveChangesAsync(cancellationToken);
 
-            _logger.LogInformation(
-                "Polled {Count} telemetry points from {DeviceName}: RSSI={Rssi}, Reg={Reg}, SIM={Sim}",
-                telemetryBatch.Count,
+            _logger.LogDebug(
+                "Polled {DeviceName}: CPAS={Cpas} RSSI={Rssi} BER={Ber} Mode={Mode}",
                 device.DeviceName,
+                state.IsInCall ? "ACTIVE" : "IDLE",
                 telemetryBatch.FirstOrDefault(t => t.MetricName == "rssi")?.Value,
-                telemetryBatch.FirstOrDefault(t => t.MetricName == "registration-status")?.Value,
-                telemetryBatch.FirstOrDefault(t => t.MetricName == "sim-status")?.Value);
+                telemetryBatch.FirstOrDefault(t => t.MetricName == "ber")?.Value,
+                state.IsInCall ? "FAST(1s)" : "SLOW(30s)");
         }
+    }
+
+    private static int ParseCpasResponse(string data)
+    {
+        var cleaned = data.Replace("+CPAS:", "").Trim();
+        if (int.TryParse(cleaned, out var status))
+            return status;
+        return 0;
     }
 
     private static async Task<string?> SendCommand(IConnection connection, string command, CancellationToken cancellationToken)
@@ -186,5 +242,11 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         var lines = response.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
         var dataLines = lines.Where(l => !l.StartsWith("AT") && l != "OK" && l != "ERROR").ToList();
         return string.Join(",", dataLines);
+    }
+
+    private class DevicePollState
+    {
+        public DateTime NextPollAt { get; set; }
+        public bool IsInCall { get; set; }
     }
 }

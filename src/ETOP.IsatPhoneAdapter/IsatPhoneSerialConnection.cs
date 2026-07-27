@@ -13,6 +13,8 @@ public class IsatPhoneSerialConnection : IConnection
         ["GSN"] = "AT+GSN",
         ["CREG"] = "AT+CREG?",
         ["CPIN"] = "AT+CPIN?",
+        ["CPAS"] = "AT+CPAS",
+        ["CLCC"] = "AT+CLCC",
     };
 
     private SerialPort? _serialPort;

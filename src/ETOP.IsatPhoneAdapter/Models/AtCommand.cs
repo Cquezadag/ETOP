@@ -84,6 +84,8 @@ public class AtCommands
     public static readonly AtCommand GSN = new() { Command = "AT+GSN", Timeout = TimeSpan.FromSeconds(5) };
     public static readonly AtCommand COPS = new() { Command = "AT+COPS?", Timeout = TimeSpan.FromSeconds(10) };
     public static readonly AtCommand CNUM = new() { Command = "AT+CNUM", Timeout = TimeSpan.FromSeconds(5) };
+    public static readonly AtCommand CPAS = new() { Command = "AT+CPAS", Timeout = TimeSpan.FromSeconds(5) };
+    public static readonly AtCommand CLCC = new() { Command = "AT+CLCC", Timeout = TimeSpan.FromSeconds(5) };
 
     public static AtCommand Create(string command, string? parameters = null, TimeSpan? timeout = null) =>
         new() { Command = command, Parameters = parameters, Timeout = timeout ?? TimeSpan.FromSeconds(5) };

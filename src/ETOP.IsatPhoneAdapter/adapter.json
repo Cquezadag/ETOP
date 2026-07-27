@@ -54,6 +54,18 @@
       "description": "Get IMEI number",
       "timeout": "00:00:05",
       "idempotent": true
+    },
+    {
+      "commandType": "CPAS",
+      "description": "Phone activity status (0=idle, 1=ringing, 2=call active)",
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "CLCC",
+      "description": "List current calls",
+      "timeout": "00:00:05",
+      "idempotent": true
     }
   ],
   "telemetryStreams": [
