@@ -66,6 +66,24 @@
       "description": "List current calls",
       "timeout": "00:00:05",
       "idempotent": true
+    },
+    {
+      "commandType": "ATD",
+      "description": "Dial a voice call (params: number)",
+      "timeout": "00:00:15",
+      "idempotent": false
+    },
+    {
+      "commandType": "ATH",
+      "description": "Hang up current call",
+      "timeout": "00:00:05",
+      "idempotent": false
+    },
+    {
+      "commandType": "ATA",
+      "description": "Answer incoming call",
+      "timeout": "00:00:05",
+      "idempotent": false
     }
   ],
   "telemetryStreams": [

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDeviceDetails } from '../hooks/useDashboard';
 import { useDeleteDevice } from '../hooks/useDevices';
+import { api } from '../api/client';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import CommandsTab from '../components/CommandsTab';
 
 const statusColors: Record<string, string> = {
@@ -57,7 +59,17 @@ export default function DeviceDetailPage() {
   const navigate = useNavigate();
   const { data, isLoading, error } = useDeviceDetails(id || '');
   const deleteDevice = useDeleteDevice();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'overview' | 'commands'>('overview');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const sendCommandMutation = useMutation({
+    mutationFn: ({ commandType, parameters }: { commandType: string; parameters?: Record<string, any> }) =>
+      api.sendCommand(id || '', commandType, parameters),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] });
+      setTimeout(() => queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] }), 2000);
+    },
+  });
 
   if (isLoading) return <div style={{ color: '#8888aa', padding: 24 }}>Loading device details...</div>;
   if (error) return <div style={{ color: '#ef4444', padding: 24 }}>Error loading device details</div>;
@@ -170,6 +182,70 @@ export default function DeviceDetailPage() {
             }}
           >Delete</button>
         </div>
+      </div>
+
+      {/* Call Control */}
+      <div style={{
+        background: '#1a1a2e',
+        borderRadius: 12,
+        padding: 16,
+        border: `1px solid ${isInCall ? '#22c55e44' : '#2a2a4a'}`,
+        marginBottom: 24,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+      }}>
+        <span style={{ color: '#c0c0e0', fontSize: 14, fontWeight: 600 }}>Call Control</span>
+        {!isInCall ? (
+          <>
+            <input
+              type="text"
+              placeholder="Enter number (e.g. +870776591234)"
+              value={phoneNumber}
+              onChange={e => setPhoneNumber(e.target.value)}
+              style={{
+                flex: 1,
+                padding: '8px 12px', borderRadius: 8,
+                background: '#0f0f23', border: '1px solid #2a2a4a',
+                color: '#e0e0ff', fontSize: 13, outline: 'none',
+              }}
+            />
+            <button
+              onClick={() => sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } })}
+              disabled={!phoneNumber || sendCommandMutation.isPending}
+              style={{
+                padding: '8px 20px', borderRadius: 8,
+                background: phoneNumber && !sendCommandMutation.isPending ? '#22c55e' : '#333',
+                border: 'none',
+                color: '#fff', fontSize: 13, fontWeight: 600,
+                cursor: phoneNumber && !sendCommandMutation.isPending ? 'pointer' : 'not-allowed',
+                opacity: phoneNumber && !sendCommandMutation.isPending ? 1 : 0.5,
+                display: 'flex', alignItems: 'center', gap: 6,
+              }}
+            >
+              <span style={{ fontSize: 16 }}>&#128222;</span>
+              {sendCommandMutation.isPending ? 'Calling...' : 'Call'}
+            </button>
+          </>
+        ) : (
+          <>
+            <span style={{ color: '#22c55e', fontSize: 13, fontWeight: 500 }}>In call</span>
+            <button
+              onClick={() => sendCommandMutation.mutate({ commandType: 'ATH' })}
+              disabled={sendCommandMutation.isPending}
+              style={{
+                padding: '8px 20px', borderRadius: 8,
+                background: '#ef4444', border: 'none',
+                color: '#fff', fontSize: 13, fontWeight: 600,
+                cursor: 'pointer',
+                display: 'flex', alignItems: 'center', gap: 6,
+              }}
+            >
+              <span style={{ fontSize: 16 }}>&#128220;</span>
+              Hang Up
+            </button>
+          </>
+        )}
       </div>
 
       {/* Stats */}

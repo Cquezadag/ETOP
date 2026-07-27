@@ -15,6 +15,8 @@ public class IsatPhoneSerialConnection : IConnection
         ["CPIN"] = "AT+CPIN?",
         ["CPAS"] = "AT+CPAS",
         ["CLCC"] = "AT+CLCC",
+        ["ATH"] = "ATH",
+        ["ATA"] = "ATA",
     };
 
     private SerialPort? _serialPort;
@@ -113,7 +115,21 @@ public class IsatPhoneSerialConnection : IConnection
 
             _serialPort.DiscardInBuffer();
             var rawCommand = Encoding.UTF8.GetString(data);
-            var atCommand = CommandMap.TryGetValue(rawCommand.Trim(), out var mapped) ? mapped : rawCommand;
+            var trimmed = rawCommand.Trim();
+            string atCommand;
+            if (CommandMap.TryGetValue(trimmed, out var mapped))
+            {
+                atCommand = mapped;
+            }
+            else if (trimmed.StartsWith("ATD ", StringComparison.OrdinalIgnoreCase) ||
+                     trimmed.StartsWith("ATD+", StringComparison.OrdinalIgnoreCase))
+            {
+                atCommand = trimmed;
+            }
+            else
+            {
+                atCommand = trimmed;
+            }
             _serialPort.Write(atCommand + "\r");
             LastActivityAt = DateTime.UtcNow;
 
