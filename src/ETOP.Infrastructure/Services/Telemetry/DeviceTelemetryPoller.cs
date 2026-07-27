@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 
 namespace ETOP.Infrastructure.Services.Telemetry;
 
-public class DeviceTelemetryPoller : BackgroundService
+public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<DeviceTelemetryPoller> _logger;
