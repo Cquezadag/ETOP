@@ -1,0 +1,324 @@
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useDeviceDetails } from '../hooks/useDashboard';
+import { useDeleteDevice } from '../hooks/useDevices';
+import CommandsTab from '../components/CommandsTab';
+
+const statusColors: Record<string, string> = {
+  Online: '#22c55e',
+  Offline: '#8888aa',
+  Degraded: '#eab308',
+  Maintenance: '#f97316',
+  Decommissioned: '#ef4444',
+};
+
+const commandStatusColors: Record<string, string> = {
+  Completed: '#22c55e',
+  Failed: '#ef4444',
+  TimedOut: '#f97316',
+  InProgress: '#60a5fa',
+  Dispatched: '#a78bfa',
+  Pending: '#8888aa',
+};
+
+const severityColors: Record<string, string> = {
+  Critical: '#ef4444',
+  High: '#f97316',
+  Medium: '#eab308',
+  Low: '#22c55e',
+};
+
+function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #1e1e3a' }}>
+      <span style={{ color: '#8888aa', fontSize: 13 }}>{label}</span>
+      <span style={{ color: '#e0e0ff', fontSize: 13, fontWeight: 500 }}>{value || '-'}</span>
+    </div>
+  );
+}
+
+function StatCard({ label, value, color }: { label: string; value: number | string; color: string }) {
+  return (
+    <div style={{
+      background: '#1a1a2e',
+      borderRadius: 10,
+      padding: '16px 20px',
+      border: '1px solid #2a2a4a',
+      textAlign: 'center',
+    }}>
+      <div style={{ fontSize: 28, fontWeight: 700, color }}>{value}</div>
+      <div style={{ fontSize: 12, color: '#8888aa', marginTop: 4 }}>{label}</div>
+    </div>
+  );
+}
+
+export default function DeviceDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { data, isLoading, error } = useDeviceDetails(id || '');
+  const deleteDevice = useDeleteDevice();
+  const [activeTab, setActiveTab] = useState<'overview' | 'commands'>('overview');
+
+  if (isLoading) return <div style={{ color: '#8888aa', padding: 24 }}>Loading device details...</div>;
+  if (error) return <div style={{ color: '#ef4444', padding: 24 }}>Error loading device details</div>;
+  if (!data) return <div style={{ color: '#8888aa', padding: 24 }}>Device not found</div>;
+
+  const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data;
+
+  return (
+    <div style={{ padding: 24, maxWidth: 1400 }}>
+      {/* Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <button
+            onClick={() => navigate('/devices')}
+            style={{
+              padding: '8px 12px', borderRadius: 6,
+              background: '#1a1a3a', border: '1px solid #2a2a4a',
+              color: '#8888aa', fontSize: 13, cursor: 'pointer',
+            }}
+          >
+            &larr; Back
+          </button>
+          <div>
+            <h1 style={{ fontSize: 22, fontWeight: 700, color: '#e0e0ff', margin: 0 }}>{device.deviceName}</h1>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 4 }}>
+              <span style={{
+                display: 'inline-block',
+                padding: '3px 10px',
+                borderRadius: 12,
+                fontSize: 12,
+                fontWeight: 600,
+                background: `${statusColors[device.status] || '#8888aa'}22`,
+                color: statusColors[device.status] || '#8888aa',
+              }}>
+                {device.status}
+              </span>
+              <span style={{ color: '#8888aa', fontSize: 12 }}>{device.serialNumber}</span>
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            onClick={() => navigate(`/devices/${id}/edit`)}
+            style={{
+              padding: '8px 16px', borderRadius: 6,
+              background: '#1a1a3a', border: '1px solid #2a2a4a',
+              color: '#60a5fa', fontSize: 13, fontWeight: 500, cursor: 'pointer',
+            }}
+          >Edit</button>
+          <button
+            onClick={() => {
+              if (confirm(`Delete device "${device.deviceName}"?`)) {
+                deleteDevice.mutate(id || '', { onSuccess: () => navigate('/devices') });
+              }
+            }}
+            style={{
+              padding: '8px 16px', borderRadius: 6,
+              background: '#1a1a3a', border: '1px solid #2a2a4a',
+              color: '#ef4444', fontSize: 13, fontWeight: 500, cursor: 'pointer',
+            }}
+          >Delete</button>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12, marginBottom: 24 }}>
+        <StatCard label="Total Commands" value={stats.totalCommands} color="#60a5fa" />
+        <StatCard label="Commands (24h)" value={stats.commandsLast24h} color="#a78bfa" />
+        <StatCard label="Successful" value={stats.successfulCommands} color="#22c55e" />
+        <StatCard label="Failed" value={stats.failedCommands} color="#ef4444" />
+        <StatCard label="Active Incidents" value={stats.activeIncidents} color="#f97316" />
+      </div>
+
+      {/* Tab Navigation */}
+      <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid #2a2a4a', paddingBottom: 4 }}>
+        {(['overview', 'commands'] as const).map(tab => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            style={{
+              padding: '10px 20px',
+              borderRadius: '8px 8px 0 0',
+              background: activeTab === tab ? '#1a1a2e' : 'transparent',
+              border: 'none',
+              borderBottom: activeTab === tab ? '2px solid #60a5fa' : '2px solid transparent',
+              color: activeTab === tab ? '#60a5fa' : '#8888aa',
+              fontSize: 14,
+              fontWeight: 500,
+              cursor: 'pointer',
+            }}
+          >
+            {tab === 'overview' ? 'Overview' : 'Commands'}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'overview' && (
+      <>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 24 }}>
+        {/* Device Info */}
+        <div style={{
+          background: '#1a1a2e',
+          borderRadius: 12,
+          padding: 20,
+          border: '1px solid #2a2a4a',
+        }}>
+          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Device Information</h3>
+          <InfoRow label="Device Name" value={device.deviceName} />
+          <InfoRow label="Serial Number" value={device.serialNumber} />
+          <InfoRow label="Model" value={device.model} />
+          <InfoRow label="Manufacturer" value={device.manufacturer} />
+          <InfoRow label="Firmware Version" value={device.firmwareVersion} />
+          <InfoRow label="Device Type" value={device.deviceTypeId} />
+          <InfoRow label="Description" value={device.description} />
+          <InfoRow label="Location" value={device.deviceLocation} />
+          <InfoRow label="Adapter" value={device.adapterId} />
+          <InfoRow label="Last Seen" value={device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : null} />
+          <InfoRow label="Created At" value={new Date(device.createdAt).toLocaleString()} />
+        </div>
+
+        {/* Recent Telemetry */}
+        <div style={{
+          background: '#1a1a2e',
+          borderRadius: 12,
+          padding: 20,
+          border: '1px solid #2a2a4a',
+        }}>
+          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Recent Telemetry</h3>
+          {recentTelemetry.length === 0 ? (
+            <div style={{ color: '#8888aa', fontSize: 13, textAlign: 'center', padding: 20 }}>
+              No telemetry data yet.
+            </div>
+          ) : (
+            <div style={{ maxHeight: 400, overflowY: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: 'left', color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Stream</th>
+                    <th style={{ textAlign: 'left', color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Metric</th>
+                    <th style={{ textAlign: 'right', color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Value</th>
+                    <th style={{ textAlign: 'right', color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentTelemetry.map((t: any) => (
+                    <tr key={t.id}>
+                      <td style={{ color: '#c0c0e0', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a' }}>{t.streamName}</td>
+                      <td style={{ color: '#c0c0e0', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a' }}>{t.metricName}</td>
+                      <td style={{ color: '#60a5fa', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right', fontWeight: 600 }}>
+                        {t.value.toFixed(1)} {t.unit}
+                      </td>
+                      <td style={{ color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right' }}>
+                        {new Date(t.timestamp).toLocaleTimeString()}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+        {/* Recent Commands */}
+        <div style={{
+          background: '#1a1a2e',
+          borderRadius: 12,
+          padding: 20,
+          border: '1px solid #2a2a4a',
+        }}>
+          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Recent Commands</h3>
+          {recentCommands.length === 0 ? (
+            <div style={{ color: '#8888aa', fontSize: 13, textAlign: 'center', padding: 20 }}>
+              No commands sent yet.
+            </div>
+          ) : (
+            <div style={{ maxHeight: 300, overflowY: 'auto' }}>
+              {recentCommands.map((cmd: any) => (
+                <div key={cmd.id} style={{
+                  padding: '10px 0',
+                  borderBottom: '1px solid #2a2a4a',
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ color: '#e0e0ff', fontSize: 13, fontWeight: 500 }}>{cmd.commandType}</span>
+                    <span style={{
+                      padding: '2px 8px', borderRadius: 8,
+                      fontSize: 11, fontWeight: 500,
+                      background: `${commandStatusColors[cmd.status] || '#8888aa'}22`,
+                      color: commandStatusColors[cmd.status] || '#8888aa',
+                    }}>
+                      {cmd.status}
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                    <span style={{ color: '#8888aa', fontSize: 11 }}>{new Date(cmd.sentAt).toLocaleString()}</span>
+                    {cmd.executionTime && (
+                      <span style={{ color: '#8888aa', fontSize: 11 }}>
+                        {(cmd.executionTime.totalSeconds || 0).toFixed(1)}s
+                      </span>
+                    )}
+                  </div>
+                  {cmd.errorMessage && (
+                    <div style={{ color: '#ef4444', fontSize: 11, marginTop: 4 }}>{cmd.errorMessage}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Active Incidents */}
+        <div style={{
+          background: '#1a1a2e',
+          borderRadius: 12,
+          padding: 20,
+          border: '1px solid #2a2a4a',
+        }}>
+          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Active Incidents</h3>
+          {activeIncidents.length === 0 ? (
+            <div style={{ color: '#8888aa', fontSize: 13, textAlign: 'center', padding: 20 }}>
+              No active incidents.
+            </div>
+          ) : (
+            <div style={{ maxHeight: 300, overflowY: 'auto' }}>
+              {activeIncidents.map((inc: any) => (
+                <div key={inc.id} style={{
+                  padding: '10px 0',
+                  borderBottom: '1px solid #2a2a4a',
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ color: '#e0e0ff', fontSize: 13, fontWeight: 500 }}>{inc.title}</span>
+                    <span style={{
+                      padding: '2px 8px', borderRadius: 8,
+                      fontSize: 11, fontWeight: 600,
+                      background: inc.severity === 'Critical' ? '#7f1d1d' :
+                        inc.severity === 'High' ? '#92400e' :
+                        inc.severity === 'Medium' ? '#854d0e' : '#1e3a5f',
+                      color: inc.severity === 'Critical' ? '#fca5a5' :
+                        inc.severity === 'High' ? '#fcd34d' :
+                        inc.severity === 'Medium' ? '#fde047' : '#93c5fd',
+                    }}>
+                      {inc.severity}
+                    </span>
+                  </div>
+                  <div style={{ color: '#8888aa', fontSize: 12, marginTop: 4 }}>{inc.description}</div>
+                  <div style={{ color: '#666688', fontSize: 11, marginTop: 4 }}>
+                    {new Date(inc.createdAt).toLocaleString()}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+      </>
+      )}
+
+      {activeTab === 'commands' && (
+        <CommandsTab deviceId={id || ''} />
+      )}
+    </div>
+  );
+}

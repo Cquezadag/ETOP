@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>ETOP.AdapterCertification</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ETOP.Domain\ETOP.Domain.csproj" />
+    <ProjectReference Include="..\ETOP.Application\ETOP.Application.csproj" />
+    <ProjectReference Include="..\ETOP.AdapterSDK\ETOP.AdapterSDK.csproj" />
+  </ItemGroup>
+
+</Project>

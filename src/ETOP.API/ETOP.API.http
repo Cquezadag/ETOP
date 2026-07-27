@@ -1,0 +1,6 @@
+@ETOP.API_HostAddress = http://localhost:5229
+
+GET {{ETOP.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

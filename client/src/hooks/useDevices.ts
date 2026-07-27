@@ -1,0 +1,51 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '../api/client';
+
+export function useDevices(search?: string, status?: string) {
+  return useQuery({
+    queryKey: ['devices', search, status],
+    queryFn: () => api.getDevices(search, status),
+  });
+}
+
+export function useDevice(id: string) {
+  return useQuery({
+    queryKey: ['devices', id],
+    queryFn: () => api.getDeviceById(id),
+    enabled: !!id,
+  });
+}
+
+export function useCreateDevice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.createDevice,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['devices'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}
+
+export function useUpdateDevice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...data }: { id: string; deviceName: string; serialNumber: string; model: string; manufacturer: string; deviceTypeId: string; description?: string; location?: string; status?: string }) =>
+      api.updateDevice(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['devices'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}
+
+export function useDeleteDevice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: api.deleteDevice,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['devices'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+  });
+}

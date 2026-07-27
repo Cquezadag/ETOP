@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ETOP.Application\ETOP.Application.csproj" />
+    <ProjectReference Include="..\ETOP.Infrastructure\ETOP.Infrastructure.csproj" />
+    <ProjectReference Include="..\ETOP.MockAdapter\ETOP.MockAdapter.csproj" />
+    <ProjectReference Include="..\ETOP.IsatPhoneAdapter\ETOP.IsatPhoneAdapter.csproj" />
+    <ProjectReference Include="..\ETOP.RealTime\ETOP.RealTime.csproj" />
+    <ProjectReference Include="..\ETOP.Alerting\ETOP.Alerting.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AspNetCore.HealthChecks.UI" Version="8.0.1" />
+    <PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="8.0.1" />
+    <PackageReference Include="AspNetCore.HealthChecks.UI.InMemory.Storage" Version="8.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.8" />
+    <PackageReference Include="Serilog.AspNetCore" Version="7.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ETOP.Tests" />
+  </ItemGroup>
+
+</Project>

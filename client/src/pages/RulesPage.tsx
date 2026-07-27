@@ -1,0 +1,163 @@
+import React, { useState } from 'react';
+import { useRules, useCreateRule, useUpdateRule, useDeleteRule } from '../hooks/useRules';
+import { AlertRule } from '../api/types';
+
+const severityColors: Record<string, string> = {
+  Critical: '#ef4444',
+  High: '#f97316',
+  Medium: '#eab308',
+  Low: '#22c55e',
+};
+
+function RuleRow({ rule, onEdit, onDelete }: { rule: AlertRule; onEdit: (r: AlertRule) => void; onDelete: (id: string) => void }) {
+  return (
+    <tr style={{ borderBottom: '1px solid #2a2a4a' }}>
+      <td style={{ padding: '10px 12px', color: '#e0e0ff', fontSize: 13 }}>
+        <span style={{ fontWeight: 600 }}>{rule.ruleId}</span>
+        {rule.isDefault && (
+          <span style={{ marginLeft: 8, padding: '2px 6px', borderRadius: 4, background: '#1e3a5f', color: '#60a5fa', fontSize: 10 }}>Default</span>
+        )}
+      </td>
+      <td style={{ padding: '10px 12px', color: '#c0c0e0', fontSize: 13 }}>{rule.name}</td>
+      <td style={{ padding: '10px 12px', color: '#8888aa', fontSize: 12 }}>{rule.streamName}/{rule.metricName}</td>
+      <td style={{ padding: '10px 12px', color: '#c0c0e0', fontSize: 13 }}>{rule.operator} {rule.threshold}</td>
+      <td style={{ padding: '10px 12px' }}>
+        <span style={{
+          padding: '2px 8px', borderRadius: 6,
+          fontSize: 11, fontWeight: 600,
+          background: `${severityColors[rule.severity] || '#8888aa'}22`,
+          color: severityColors[rule.severity] || '#8888aa',
+        }}>{rule.severity}</span>
+      </td>
+      <td style={{ padding: '10px 12px' }}>
+        <span style={{
+          padding: '2px 8px', borderRadius: 6,
+          fontSize: 11, fontWeight: 600,
+          background: rule.isActive ? '#22c55e22' : '#ef444422',
+          color: rule.isActive ? '#22c55e' : '#ef4444',
+        }}>{rule.isActive ? 'Active' : 'Inactive'}</span>
+      </td>
+      <td style={{ padding: '10px 12px', display: 'flex', gap: 6 }}>
+        {!rule.isDefault && (
+          <>
+            <button onClick={() => onEdit(rule)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>Edit</button>
+            <button onClick={() => onDelete(rule.id)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>Delete</button>
+          </>
+        )}
+      </td>
+    </tr>
+  );
+}
+
+export default function RulesPage() {
+  const { data: rules, isLoading } = useRules();
+  const createRule = useCreateRule();
+  const updateRule = useUpdateRule();
+  const deleteRule = useDeleteRule();
+  const [editingRule, setEditingRule] = useState<AlertRule | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [form, setForm] = useState({
+    ruleId: '', name: '', description: '', streamName: '', metricName: '',
+    operator: 'LessThan', threshold: 0, severity: 'Medium',
+  });
+
+  const handleSubmit = async () => {
+    if (editingRule) {
+      await updateRule.mutateAsync({ id: editingRule.id, updates: form });
+      setEditingRule(null);
+    } else {
+      await createRule.mutateAsync(form);
+      setShowCreate(false);
+    }
+    setForm({ ruleId: '', name: '', description: '', streamName: '', metricName: '', operator: 'LessThan', threshold: 0, severity: 'Medium' });
+  };
+
+  const handleDelete = async (id: string) => {
+    if (confirm('Delete this rule?')) {
+      await deleteRule.mutateAsync(id);
+    }
+  };
+
+  if (isLoading) return <div style={{ color: '#8888aa', padding: 24 }}>Loading rules...</div>;
+
+  return (
+    <div style={{ padding: 24, maxWidth: 1200 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#e0e0ff', margin: 0 }}>Alert Rules</h1>
+        <button onClick={() => { setShowCreate(true); setEditingRule(null); }} style={{
+          padding: '8px 16px', borderRadius: 8, background: '#3b82f6', border: 'none',
+          color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+        }}>+ New Rule</button>
+      </div>
+
+      {(showCreate || editingRule) && (
+        <div style={{ background: '#1a1a2e', borderRadius: 12, padding: 20, border: '1px solid #2a2a4a', marginBottom: 20 }}>
+          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>{editingRule ? 'Edit Rule' : 'Create Rule'}</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
+            {[
+              { label: 'Rule ID', key: 'ruleId', type: 'text' },
+              { label: 'Name', key: 'name', type: 'text' },
+              { label: 'Description', key: 'description', type: 'text' },
+              { label: 'Stream', key: 'streamName', type: 'text' },
+              { label: 'Metric', key: 'metricName', type: 'text' },
+              { label: 'Threshold', key: 'threshold', type: 'number' },
+            ].map(({ label, key, type }) => (
+              <div key={key}>
+                <label style={{ display: 'block', color: '#8888aa', fontSize: 12, marginBottom: 4 }}>{label}</label>
+                <input
+                  type={type}
+                  value={(form as any)[key]}
+                  onChange={e => setForm({ ...form, [key]: type === 'number' ? parseFloat(e.target.value) : e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13 }}
+                />
+              </div>
+            ))}
+            <div>
+              <label style={{ display: 'block', color: '#8888aa', fontSize: 12, marginBottom: 4 }}>Operator</label>
+              <select value={form.operator} onChange={e => setForm({ ...form, operator: e.target.value })}
+                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13 }}>
+                <option value="LessThan">LessThan</option>
+                <option value="GreaterThan">GreaterThan</option>
+                <option value="Equals">Equals</option>
+                <option value="NotEquals">NotEquals</option>
+              </select>
+            </div>
+            <div>
+              <label style={{ display: 'block', color: '#8888aa', fontSize: 12, marginBottom: 4 }}>Severity</label>
+              <select value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value })}
+                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13 }}>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
+            <button onClick={handleSubmit} style={{ padding: '8px 20px', borderRadius: 8, background: '#3b82f6', border: 'none', color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+              {editingRule ? 'Update' : 'Create'}
+            </button>
+            <button onClick={() => { setShowCreate(false); setEditingRule(null); }} style={{ padding: '8px 20px', borderRadius: 8, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#8888aa', fontSize: 13, cursor: 'pointer' }}>Cancel</button>
+          </div>
+        </div>
+      )}
+
+      <div style={{ background: '#1a1a2e', borderRadius: 12, border: '1px solid #2a2a4a', overflow: 'hidden' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr style={{ background: '#0d0d1a' }}>
+              {['Rule ID', 'Name', 'Stream/Metric', 'Condition', 'Severity', 'Status', ''].map(h => (
+                <th key={h} style={{ padding: '10px 12px', textAlign: 'left', color: '#8888aa', fontSize: 12, fontWeight: 600 }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rules?.map(rule => (
+              <RuleRow key={rule.id} rule={rule} onEdit={setEditingRule} onDelete={handleDelete} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

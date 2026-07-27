@@ -1,0 +1,226 @@
+{
+  "adapterId": "mock-adapter",
+  "displayName": "Mock Device Adapter",
+  "version": "2.0.0",
+  "manufacturer": "ETOP",
+  "description": "A comprehensive mock adapter for testing the entire platform without hardware",
+  "supportedDeviceTypes": [
+    "mock-device",
+    "mock-sensor",
+    "mock-gateway",
+    "mock-isatphone",
+    "mock-isatdock",
+    "mock-iridium",
+    "mock-starlink",
+    "mock-cisco",
+    "mock-huawei"
+  ],
+  "capabilities": {
+    "supportsAT": true,
+    "supportsTelemetry": true,
+    "supportsGPS": true,
+    "supportsAudio": true,
+    "supportsSMS": false,
+    "supportsVoice": true,
+    "supportsData": true,
+    "supportsFirmwareUpdate": false,
+    "supportsRemoteConfig": true,
+    "supportsDeviceDiscovery": false,
+    "supportsBulkOperations": false,
+    "supportsSSH": false,
+    "supportsSNMP": false,
+    "supportsNETCONF": false,
+    "supportsREST": true
+  },
+  "supportedCommands": [
+    {
+      "commandType": "ECHO",
+      "description": "Echo back the input message",
+      "parameters": [
+        {
+          "name": "Message",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "timeout": "00:00:10",
+      "idempotent": true
+    },
+    {
+      "commandType": "GET_STATUS",
+      "description": "Get comprehensive device status (RSSI, battery, GPS, alarms)",
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "GET_TELEMETRY",
+      "description": "Get latest telemetry data point",
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "RESTART",
+      "description": "Restart the mock device",
+      "timeout": "00:00:30",
+      "requiresApproval": true,
+      "idempotent": false
+    },
+    {
+      "commandType": "SET_ONLINE",
+      "description": "Toggle device online/offline status",
+      "parameters": [
+        {
+          "name": "Online",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "SET_RSSI",
+      "description": "Set simulated RSSI value",
+      "parameters": [
+        {
+          "name": "Value",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "SET_BATTERY",
+      "description": "Set simulated battery level",
+      "parameters": [
+        {
+          "name": "Level",
+          "type": "integer",
+          "required": true
+        }
+      ],
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "TRIGGER_ALARM",
+      "description": "Trigger a simulated alarm",
+      "parameters": [
+        {
+          "name": "AlarmType",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "Severity",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "timeout": "00:00:05",
+      "idempotent": false
+    },
+    {
+      "commandType": "MAKE_CALL",
+      "description": "Simulate making an outgoing call",
+      "parameters": [
+        {
+          "name": "PhoneNumber",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "timeout": "00:00:30",
+      "idempotent": false
+    },
+    {
+      "commandType": "START_SIMULATION",
+      "description": "Start automatic telemetry simulation",
+      "parameters": [
+        {
+          "name": "IntervalSeconds",
+          "type": "integer",
+          "required": false
+        }
+      ],
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "STOP_SIMULATION",
+      "description": "Stop automatic telemetry simulation",
+      "timeout": "00:00:05",
+      "idempotent": true
+    }
+  ],
+  "telemetryStreams": [
+    {
+      "streamName": "device-metrics",
+      "interval": "00:00:30",
+      "metrics": [
+        {
+          "name": "cpu-usage",
+          "unit": "percent",
+          "minValue": 0,
+          "maxValue": 100
+        },
+        {
+          "name": "memory-usage",
+          "unit": "percent",
+          "minValue": 0,
+          "maxValue": 100
+        },
+        {
+          "name": "temperature",
+          "unit": "celsius",
+          "minValue": -40,
+          "maxValue": 85
+        }
+      ]
+    },
+    {
+      "streamName": "signal",
+      "interval": "00:00:15",
+      "metrics": [
+        {
+          "name": "rssi",
+          "unit": "dBm",
+          "minValue": 0,
+          "maxValue": 30
+        }
+      ]
+    },
+    {
+      "streamName": "power",
+      "interval": "00:01:00",
+      "metrics": [
+        {
+          "name": "battery-level",
+          "unit": "percent",
+          "minValue": 0,
+          "maxValue": 100
+        }
+      ]
+    },
+    {
+      "streamName": "location",
+      "interval": "00:00:30",
+      "metrics": [
+        {
+          "name": "latitude",
+          "unit": "degrees",
+          "minValue": -90,
+          "maxValue": 90
+        },
+        {
+          "name": "longitude",
+          "unit": "degrees",
+          "minValue": -180,
+          "maxValue": 180
+        }
+      ]
+    }
+  ]
+}

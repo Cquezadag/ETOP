@@ -1,0 +1,157 @@
+export interface DashboardSummary {
+  totalDevices: number;
+  onlineDevices: number;
+  offlineDevices: number;
+  warningDevices: number;
+  maintenanceDevices: number;
+  activeIncidents: number;
+  latestTelemetry: TelemetrySummary[];
+  recentEvents: RecentEvent[];
+}
+
+export interface TelemetrySummary {
+  deviceId: string;
+  streamName: string;
+  metricName: string;
+  latestValue: number;
+  minValue: number;
+  maxValue: number;
+  averageValue: number;
+  lastUpdated: string;
+  dataPointCount: number;
+}
+
+export interface RecentEvent {
+  id: string;
+  eventType: string;
+  deviceName: string;
+  message: string;
+  timestamp: string;
+  severity: string;
+}
+
+export interface TelemetryDto {
+  id: string;
+  deviceId: string;
+  streamName: string;
+  metricName: string;
+  unit: string;
+  value: number;
+  timestamp: string;
+  validationStatus: string;
+}
+
+export interface Incident {
+  id: string;
+  tenantId: string;
+  deviceId: string;
+  title: string;
+  description: string;
+  severity: string;
+  status: string;
+  ruleId: string | null;
+  createdAt: string;
+  acknowledgedAt: string | null;
+  resolvedAt: string | null;
+  resolution: string | null;
+}
+
+export interface Device {
+  id: string;
+  tenantId: string;
+  deviceName: string;
+  serialNumber: string;
+  model: string;
+  firmwareVersion: string;
+  manufacturer: string;
+  status: string;
+  deviceTypeId: string;
+  description: string;
+  deviceLocation: string;
+  adapterId: string | null;
+  lastSeenAt: string | null;
+  createdAt: string;
+}
+
+export interface DeviceDetail extends Device {
+  capabilities: any;
+  location: any;
+  configuration: any;
+  connectedAdapters: string[];
+}
+
+export interface CommandHistory {
+  id: string;
+  tenantId: string;
+  deviceId: string;
+  commandType: string;
+  status: string;
+  sentAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
+  resultOutput: string | null;
+  errorMessage: string | null;
+  errorCode: string | null;
+  executionTime: { totalSeconds: number } | null;
+}
+
+export interface SendCommandResult {
+  commandId: string;
+  success: boolean;
+  output: string | null;
+  error: string | null;
+  errorCode: string | null;
+  duration: { totalSeconds: number } | null;
+}
+
+export interface AlertStats {
+  totalActive: number;
+  criticalCount: number;
+  highCount: number;
+  mediumCount: number;
+  lowCount: number;
+  acknowledgedCount: number;
+  openCount: number;
+}
+
+export interface Alert {
+  id: string;
+  tenantId: string;
+  deviceId: string;
+  title: string;
+  description: string;
+  severity: string;
+  status: string;
+  ruleId: string | null;
+  createdAt: string;
+  acknowledgedAt: string | null;
+  resolvedAt: string | null;
+  resolution: string | null;
+}
+
+export interface AlertRule {
+  id: string;
+  tenantId: string | null;
+  ruleId: string;
+  name: string;
+  description: string;
+  streamName: string;
+  metricName: string;
+  operator: string;
+  threshold: number;
+  duration: string | null;
+  severity: string;
+  deviceType: string | null;
+  isActive: boolean;
+  isDefault: boolean;
+}
+
+export interface NotificationPreference {
+  id: string;
+  tenantId: string;
+  ruleId: string | null;
+  channel: string;
+  recipient: string;
+  isEnabled: boolean;
+  severityFilter: string | null;
+}

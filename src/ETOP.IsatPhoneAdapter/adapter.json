@@ -1,0 +1,97 @@
+{
+  "adapterId": "isatphone-adapter",
+  "displayName": "Beam IsatDock 2 + IsatPhone 2",
+  "version": "1.0.0",
+  "manufacturer": "Beam",
+  "description": "Adapter for Beam IsatDock 2 and IsatPhone 2 satellite communication devices",
+  "supportedDeviceTypes": [
+    "isatphone-2",
+    "isatdock-2",
+    "beam-isatdock"
+  ],
+  "capabilities": {
+    "supportsRealTimeTelemetry": true,
+    "supportsCommandExecution": true,
+    "supportsFirmwareUpdate": false,
+    "supportsRemoteConfig": false,
+    "supportsDeviceDiscovery": true,
+    "supportsBulkOps": false,
+    "protocols": ["Serial", "AT"]
+  },
+  "supportedCommands": [
+    {
+      "commandType": "AT",
+      "description": "Basic AT command test",
+      "timeout": "00:00:02",
+      "idempotent": true
+    },
+    {
+      "commandType": "ATI",
+      "description": "Get device information",
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "CSQ",
+      "description": "Get signal quality (RSSI)",
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "CREG",
+      "description": "Get network registration status",
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "CPIN",
+      "description": "Check SIM card status",
+      "timeout": "00:00:05",
+      "idempotent": true
+    },
+    {
+      "commandType": "GSN",
+      "description": "Get IMEI number",
+      "timeout": "00:00:05",
+      "idempotent": true
+    }
+  ],
+  "telemetryStreams": [
+    {
+      "streamName": "signal-quality",
+      "interval": "00:00:30",
+      "metrics": [
+        {
+          "name": "rssi",
+          "unit": "dBm",
+          "minValue": 0,
+          "maxValue": 31
+        },
+        {
+          "name": "ber",
+          "unit": "percent",
+          "minValue": 0,
+          "maxValue": 7
+        }
+      ]
+    },
+    {
+      "streamName": "device-status",
+      "interval": "00:01:00",
+      "metrics": [
+        {
+          "name": "registration-status",
+          "unit": "status",
+          "minValue": 0,
+          "maxValue": 5
+        },
+        {
+          "name": "sim-status",
+          "unit": "status",
+          "minValue": 0,
+          "maxValue": 1
+        }
+      ]
+    }
+  ]
+}
