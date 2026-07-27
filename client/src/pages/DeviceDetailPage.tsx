@@ -65,6 +65,11 @@ export default function DeviceDetailPage() {
 
   const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data;
 
+  const callActive = recentTelemetry.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
+  const isInCall = callActive && callActive.value === 1;
+  const rssi = recentTelemetry.find((t: any) => t.metricName === 'rssi');
+  const ber = recentTelemetry.find((t: any) => t.metricName === 'ber');
+
   return (
     <div style={{ padding: 24, maxWidth: 1400 }}>
       {/* Header */}
@@ -94,11 +99,56 @@ export default function DeviceDetailPage() {
               }}>
                 {device.status}
               </span>
+              {isInCall && (
+                <span style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '3px 10px',
+                  borderRadius: 12,
+                  fontSize: 12,
+                  fontWeight: 600,
+                  background: '#22c55e22',
+                  color: '#22c55e',
+                  animation: 'pulse 2s ease-in-out infinite',
+                }}>
+                  <span style={{
+                    width: 8, height: 8, borderRadius: '50%',
+                    background: '#22c55e',
+                    boxShadow: '0 0 8px #22c55e',
+                  }} />
+                  Llamada en curso
+                </span>
+              )}
               <span style={{ color: '#8888aa', fontSize: 12 }}>{device.serialNumber}</span>
             </div>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          {rssi && (
+            <div style={{
+              padding: '6px 12px', borderRadius: 8,
+              background: '#1a1a2e', border: '1px solid #2a2a4a',
+              textAlign: 'center',
+            }}>
+              <div style={{ fontSize: 18, fontWeight: 700, color: rssi.value >= 20 ? '#22c55e' : rssi.value >= 10 ? '#eab308' : '#ef4444' }}>
+                {rssi.value}
+              </div>
+              <div style={{ fontSize: 10, color: '#8888aa' }}>RSSI</div>
+            </div>
+          )}
+          {ber !== undefined && (
+            <div style={{
+              padding: '6px 12px', borderRadius: 8,
+              background: '#1a1a2e', border: '1px solid #2a2a4a',
+              textAlign: 'center',
+            }}>
+              <div style={{ fontSize: 18, fontWeight: 700, color: ber.value === 0 ? '#22c55e' : '#eab308' }}>
+                {ber.value}
+              </div>
+              <div style={{ fontSize: 10, color: '#8888aa' }}>BER</div>
+            </div>
+          )}
           <button
             onClick={() => navigate(`/devices/${id}/edit`)}
             style={{

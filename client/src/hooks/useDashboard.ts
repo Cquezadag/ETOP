@@ -31,7 +31,7 @@ export function useDeviceDetails(id: string) {
     queryKey: ['devices', 'details', id],
     queryFn: () => api.getDeviceDetails(id),
     enabled: !!id,
-    refetchInterval: 10000,
+    refetchInterval: 5000,
   });
 }
 

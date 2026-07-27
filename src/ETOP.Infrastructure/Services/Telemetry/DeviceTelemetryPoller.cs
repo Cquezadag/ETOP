@@ -155,9 +155,11 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         {
             var data = ExtractData(cpasResponse);
             var cpasValue = ParseCpasResponse(data);
-            state.IsInCall = cpasValue == 2;
+            state.IsInCall = cpasValue is 3 or 4;
             telemetryBatch.Add(new TelemetryStream(
-                device.Id, "call-status", "phone-activity", cpasValue, "status", timestamp, 0, 3));
+                device.Id, "call-status", "phone-activity", cpasValue, "status", timestamp, 0, 4));
+            telemetryBatch.Add(new TelemetryStream(
+                device.Id, "call-status", "call-active", state.IsInCall ? 1.0 : 0.0, "bool", timestamp, 0, 1));
         }
 
         // CSQ - Signal Quality (always poll)
