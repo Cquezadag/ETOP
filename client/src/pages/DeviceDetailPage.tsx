@@ -184,68 +184,166 @@ export default function DeviceDetailPage() {
         </div>
       </div>
 
-      {/* Call Control */}
+      {/* Phone Dialpad */}
       <div style={{
         background: '#1a1a2e',
         borderRadius: 12,
-        padding: 16,
         border: `1px solid ${isInCall ? '#22c55e44' : '#2a2a4a'}`,
         marginBottom: 24,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
+        padding: 20,
+        maxWidth: 360,
       }}>
-        <span style={{ color: '#c0c0e0', fontSize: 14, fontWeight: 600 }}>Call Control</span>
-        {!isInCall ? (
-          <>
-            <input
-              type="text"
-              placeholder="Enter number (e.g. +870776591234)"
-              value={phoneNumber}
-              onChange={e => setPhoneNumber(e.target.value)}
-              style={{
-                flex: 1,
-                padding: '8px 12px', borderRadius: 8,
-                background: '#0f0f23', border: '1px solid #2a2a4a',
-                color: '#e0e0ff', fontSize: 13, outline: 'none',
-              }}
-            />
-            <button
-              onClick={() => sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } })}
-              disabled={!phoneNumber || sendCommandMutation.isPending}
-              style={{
-                padding: '8px 20px', borderRadius: 8,
-                background: phoneNumber && !sendCommandMutation.isPending ? '#22c55e' : '#333',
-                border: 'none',
-                color: '#fff', fontSize: 13, fontWeight: 600,
-                cursor: phoneNumber && !sendCommandMutation.isPending ? 'pointer' : 'not-allowed',
-                opacity: phoneNumber && !sendCommandMutation.isPending ? 1 : 0.5,
-                display: 'flex', alignItems: 'center', gap: 6,
-              }}
-            >
-              <span style={{ fontSize: 16 }}>&#128222;</span>
-              {sendCommandMutation.isPending ? 'Calling...' : 'Call'}
-            </button>
-          </>
-        ) : (
-          <>
-            <span style={{ color: '#22c55e', fontSize: 13, fontWeight: 500 }}>In call</span>
-            <button
-              onClick={() => sendCommandMutation.mutate({ commandType: 'ATH' })}
-              disabled={sendCommandMutation.isPending}
-              style={{
-                padding: '8px 20px', borderRadius: 8,
-                background: '#ef4444', border: 'none',
-                color: '#fff', fontSize: 13, fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: 6,
-              }}
-            >
-              <span style={{ fontSize: 16 }}>&#128220;</span>
-              Hang Up
-            </button>
-          </>
+        {/* Call Status */}
+        {isInCall && (
+          <div style={{ textAlign: 'center', marginBottom: 16 }}>
+            <div style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              padding: '6px 16px', borderRadius: 20,
+              background: '#22c55e18', border: '1px solid #22c55e44',
+            }}>
+              <span style={{
+                width: 10, height: 10, borderRadius: '50%',
+                background: '#22c55e',
+                animation: 'pulse 1.5s ease-in-out infinite',
+                boxShadow: '0 0 12px #22c55e',
+              }} />
+              <span style={{ color: '#22c55e', fontSize: 14, fontWeight: 600 }}>Llamada en curso</span>
+            </div>
+            <div style={{ color: '#8888aa', fontSize: 12, marginTop: 8 }}>Calling: {phoneNumber}</div>
+          </div>
         )}
+
+        {/* Number Display */}
+        <div style={{
+          padding: '12px 16px', marginBottom: 12,
+          background: '#0f0f23', borderRadius: 10,
+          border: '1px solid #2a2a4a',
+          textAlign: 'right',
+          minHeight: 48,
+          display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
+        }}>
+          <span style={{
+            color: isInCall ? '#22c55e' : '#e0e0ff',
+            fontSize: 22, fontWeight: 500,
+            fontFamily: 'monospace',
+            letterSpacing: 1,
+          }}>
+            {phoneNumber || <span style={{ color: '#333' }}>Enter number</span>}
+          </span>
+        </div>
+
+        {/* Quick Dial Buttons */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
+          <button
+            onClick={() => setPhoneNumber('+870776999999')}
+            disabled={isInCall}
+            style={{
+              padding: '10px 12px', borderRadius: 10,
+              background: '#1e3a5f', border: '1px solid #2a5a8a',
+              color: '#60a5fa', fontSize: 12, fontWeight: 600,
+              cursor: isInCall ? 'not-allowed' : 'pointer',
+              opacity: isInCall ? 0.5 : 1,
+              textAlign: 'center',
+            }}
+          >
+            <div style={{ fontSize: 16, marginBottom: 2 }}>&#9742;</div>
+            Free Inmarsat
+          </button>
+          <button
+            onClick={() => setPhoneNumber('+870776591234')}
+            disabled={isInCall}
+            style={{
+              padding: '10px 12px', borderRadius: 10,
+              background: '#1e3a2f', border: '1px solid #2a8a5a',
+              color: '#22c55e', fontSize: 12, fontWeight: 600,
+              cursor: isInCall ? 'not-allowed' : 'pointer',
+              opacity: isInCall ? 0.5 : 1,
+              textAlign: 'center',
+            }}
+          >
+            <div style={{ fontSize: 16, marginBottom: 2 }}>&#127908;</div>
+            Voicemail
+          </button>
+        </div>
+
+        {/* Numeric Keypad */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 12 }}>
+          {['1','2','3','4','5','6','7','8','9','*','0','#'].map(key => (
+            <button
+              key={key}
+              onClick={() => { if (!isInCall) setPhoneNumber(p => p + key); }}
+              disabled={isInCall}
+              style={{
+                padding: '12px 0', borderRadius: 10,
+                background: '#0f0f23', border: '1px solid #2a2a4a',
+                color: '#e0e0ff', fontSize: 20, fontWeight: 500,
+                cursor: isInCall ? 'not-allowed' : 'pointer',
+                opacity: isInCall ? 0.5 : 1,
+                transition: 'all 0.1s',
+              }}
+              onMouseDown={e => { if (!isInCall) e.currentTarget.style.background = '#2a2a4a'; }}
+              onMouseUp={e => { e.currentTarget.style.background = '#0f0f23'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = '#0f0f23'; }}
+            >
+              {key}
+            </button>
+          ))}
+        </div>
+
+        {/* Action Buttons */}
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            onClick={() => setPhoneNumber(p => p.slice(0, -1))}
+            disabled={isInCall || !phoneNumber}
+            style={{
+              flex: 1, padding: '12px 0', borderRadius: 10,
+              background: '#2a2a4a', border: '1px solid #3a3a5a',
+              color: '#8888aa', fontSize: 14, fontWeight: 600,
+              cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
+              opacity: isInCall || !phoneNumber ? 0.5 : 1,
+            }}
+          >
+            &#9003; Del
+          </button>
+          <button
+            onClick={() => {
+              if (isInCall) {
+                sendCommandMutation.mutate({ commandType: 'ATH' });
+              } else if (phoneNumber) {
+                sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } });
+              }
+            }}
+            disabled={!isInCall && !phoneNumber || sendCommandMutation.isPending}
+            style={{
+              flex: 2, padding: '12px 0', borderRadius: 10,
+              background: isInCall ? '#ef4444' : (phoneNumber && !sendCommandMutation.isPending ? '#22c55e' : '#333'),
+              border: 'none',
+              color: '#fff', fontSize: 16, fontWeight: 700,
+              cursor: (!isInCall && !phoneNumber) || sendCommandMutation.isPending ? 'not-allowed' : 'pointer',
+              opacity: (!isInCall && !phoneNumber) || sendCommandMutation.isPending ? 0.5 : 1,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+            }}
+          >
+            {isInCall ? (
+              <>&#128220; Hang Up</>
+            ) : (
+              <>{sendCommandMutation.isPending ? '&#8987; Calling...' : <>&#128222; Call</>}</>
+            )}
+          </button>
+          <button
+            onClick={() => setPhoneNumber('')}
+            disabled={isInCall || !phoneNumber}
+            style={{
+              flex: 1, padding: '12px 0', borderRadius: 10,
+              background: '#2a2a4a', border: '1px solid #3a3a5a',
+              color: '#8888aa', fontSize: 14, fontWeight: 600,
+              cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
+              opacity: isInCall || !phoneNumber ? 0.5 : 1,
+            }}
+          >
+            Clear
+          </button>
+        </div>
       </div>
 
       {/* Stats */}
