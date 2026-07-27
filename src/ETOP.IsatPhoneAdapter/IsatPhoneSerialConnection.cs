@@ -1,5 +1,6 @@
 using System.IO.Ports;
 using System.Text;
+using System.Text.RegularExpressions;
 using ETOP.Application.Devices.Ports;
 using ETOP.Domain.Devices.Enums;
 
@@ -117,6 +118,7 @@ public class IsatPhoneSerialConnection : IConnection
             var rawCommand = Encoding.UTF8.GetString(data);
             var trimmed = rawCommand.Trim();
             string atCommand;
+            bool isVoiceDial = false;
             if (CommandMap.TryGetValue(trimmed, out var mapped))
             {
                 atCommand = mapped;
@@ -124,7 +126,12 @@ public class IsatPhoneSerialConnection : IConnection
             else if (trimmed.StartsWith("ATD ", StringComparison.OrdinalIgnoreCase) ||
                      trimmed.StartsWith("ATD+", StringComparison.OrdinalIgnoreCase))
             {
-                atCommand = trimmed;
+                var number = trimmed.Substring(3).TrimStart().TrimEnd(';');
+                atCommand = "ATD" + number + ";";
+                isVoiceDial = true;
+                _serialPort.Write("ATH\r");
+                Thread.Sleep(1000);
+                _serialPort.DiscardInBuffer();
             }
             else
             {
@@ -141,13 +148,27 @@ public class IsatPhoneSerialConnection : IConnection
             {
                 if (_serialPort.BytesToRead > 0)
                 {
-                    var buffer = new byte[1024];
+                    var buffer = new byte[4096];
                     var bytesRead = _serialPort.Read(buffer, 0, buffer.Length);
                     response.Append(Encoding.UTF8.GetString(buffer, 0, bytesRead));
 
                     var responseStr = response.ToString();
-                    if (responseStr.Contains("OK") || responseStr.Contains("ERROR"))
-                        break;
+                    if (isVoiceDial)
+                    {
+                        if (responseStr.Contains("NO CARRIER") ||
+                            responseStr.Contains("BUSY") ||
+                            responseStr.Contains("NO ANSWER") ||
+                            responseStr.Contains("CONNECT") ||
+                            responseStr.Contains("ERROR") ||
+                            Regex.IsMatch(responseStr, @"\+SKCCSI:.*,\b6\b,") ||
+                            Regex.IsMatch(responseStr, @"\+CIEV: 2,0\b"))
+                            break;
+                    }
+                    else
+                    {
+                        if (responseStr.Contains("OK") || responseStr.Contains("ERROR"))
+                            break;
+                    }
                 }
                 else
                 {

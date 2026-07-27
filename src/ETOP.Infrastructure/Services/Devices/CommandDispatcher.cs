@@ -78,7 +78,9 @@ public class CommandDispatcher : ICommandDispatcher
                     ? $"{command.CommandType} {string.Join(" ", command.Parameters.Select(p => p.Value))}"
                     : command.CommandType;
                 var commandBytes = System.Text.Encoding.UTF8.GetBytes(commandPayload);
-                var responseBytes = await connection.SendAndReceiveAsync(commandBytes, cancellationToken: cts.Token);
+                var isVoiceCall = command.CommandType.Equals("ATD", StringComparison.OrdinalIgnoreCase);
+                var timeout = isVoiceCall ? TimeSpan.FromSeconds(30) : (TimeSpan?)null;
+                var responseBytes = await connection.SendAndReceiveAsync(commandBytes, timeout, cts.Token);
 
                 var duration = DateTime.UtcNow - startTime;
                 var output = System.Text.Encoding.UTF8.GetString(responseBytes);
