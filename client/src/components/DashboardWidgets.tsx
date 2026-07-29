@@ -183,7 +183,7 @@ export function TelemetryChartWidget({ deviceId }: { deviceId: string }) {
               <td style={{ color: '#c0c0e0', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #1e1e3a' }}>{t.streamName}</td>
               <td style={{ color: '#c0c0e0', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #1e1e3a' }}>{t.metricName}</td>
               <td style={{ color: '#60a5fa', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right', fontWeight: 600 }}>
-                {t.latestValue.toFixed(1)}
+                {t.latestValue != null ? t.latestValue.toFixed(1) : '-'}
               </td>
               <td style={{ padding: '8px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right' }}>
                 <button

@@ -4,6 +4,7 @@ using ETOP.Application.Scheduling;
 using ETOP.Domain.Devices.ValueObjects;
 using ETOP.Domain.Scheduling.Entities;
 using ETOP.Infrastructure.Recordings;
+using ETOP.Infrastructure.Services.Telemetry;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -132,6 +133,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         IApplicationDbContext context,
         CancellationToken ct)
     {
+        DeviceTelemetryPoller.CommandsInProgress[schedule.DeviceId] = 1;
         try
         {
             _logger.LogInformation(
@@ -202,6 +204,10 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             _logger.LogError(ex, "Schedule {Id}: Failed to initiate call", schedule.Id);
             schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
         }
+        finally
+        {
+            DeviceTelemetryPoller.CommandsInProgress.TryRemove(schedule.DeviceId, out _);
+        }
     }
 
     private async Task HandleActiveSessionAsync(
@@ -253,6 +259,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         ScheduledCall schedule,
         CancellationToken ct)
     {
+        DeviceTelemetryPoller.CommandsInProgress[schedule.DeviceId] = 1;
         try
         {
             // Stop recording on Asterisk
@@ -281,6 +288,10 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Schedule {Id}: Failed to hang up", schedule.Id);
+        }
+        finally
+        {
+            DeviceTelemetryPoller.CommandsInProgress.TryRemove(schedule.DeviceId, out _);
         }
     }
 }

@@ -235,7 +235,7 @@ export default function CommandsTab({ deviceId }: { deviceId: string }) {
                       {new Date(cmd.sentAt).toLocaleString()}
                     </td>
                     <td style={{ padding: '10px 12px', color: '#8888aa', fontSize: 12 }}>
-                      {cmd.executionTime ? `${cmd.executionTime.totalSeconds.toFixed(1)}s` : '-'}
+                      {cmd.executionTime?.totalSeconds != null ? `${cmd.executionTime.totalSeconds.toFixed(1)}s` : '-'}
                     </td>
                     <td style={{ padding: '10px 12px', maxWidth: 300 }}>
                       {cmd.resultOutput && (

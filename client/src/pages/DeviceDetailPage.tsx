@@ -516,7 +516,7 @@ export default function DeviceDetailPage() {
                       <td style={{ color: '#c0c0e0', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a' }}>{t.streamName}</td>
                       <td style={{ color: '#c0c0e0', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a' }}>{t.metricName}</td>
                       <td style={{ color: '#60a5fa', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right', fontWeight: 600 }}>
-                        {t.value.toFixed(1)} {t.unit}
+                        {t.value != null ? t.value.toFixed(1) : '-'} {t.unit}
                       </td>
                       <td style={{ color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right' }}>
                         {new Date(t.timestamp).toLocaleTimeString()}

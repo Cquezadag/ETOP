@@ -23,6 +23,8 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 
     private readonly ConcurrentDictionary<Guid, DevicePollState> _deviceStates = new();
 
+    public static readonly ConcurrentDictionary<Guid, byte> CommandsInProgress = new();
+
     public DeviceTelemetryPoller(
         IServiceScopeFactory scopeFactory,
         ILogger<DeviceTelemetryPoller> logger)
@@ -93,6 +95,12 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             if (now < state.NextPollAt)
                 continue;
 
+            if (CommandsInProgress.ContainsKey(device.Id))
+            {
+                state.NextPollAt = now + TimeSpan.FromSeconds(2);
+                continue;
+            }
+
             try
             {
                 var wasInCall = state.IsInCall;
@@ -148,6 +156,8 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         var connection = await adapterInstance.ConnectAsync(configuration, cancellationToken);
         var timestamp = DateTime.UtcNow;
         var telemetryBatch = new List<TelemetryStream>();
+
+        if (CommandsInProgress.ContainsKey(device.Id)) return;
 
         // CPAS - Phone Activity Status (check FIRST to determine poll mode)
         var cpasResponse = await SendCommand(connection, "CPAS", cancellationToken);
