@@ -194,8 +194,8 @@ public class AsteriskCallService : IAsteriskCallService
             {
                 var line = raw.Trim();
                 // Look for actual PJSIP channels with the addpac_isatdock trunk name
-                // Pattern: PJSIP/addpac_isatdock-000000XX (with numeric suffix)
-                if (System.Text.RegularExpressions.Regex.IsMatch(line, @"PJSIP/addpac_isatdock-\d{4,}\b"))
+                // Pattern: PJSIP/addpac_isatdock-000000b2 (with 6-8 hex chars suffix)
+                if (System.Text.RegularExpressions.Regex.IsMatch(line, @"PJSIP/addpac_isatdock-[0-9a-f]{6,8}\b"))
                 {
                     var channelName = line.Split(' ', 2)[0];
                     // Skip the header line that contains "Channel"
@@ -297,7 +297,9 @@ public class AsteriskCallService : IAsteriskCallService
                 if (evt.Headers.TryGetValue("Channel", out var ch) &&
                     ch.StartsWith("PJSIP/") &&
                     ch.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase) &&
-                    System.Text.RegularExpressions.Regex.IsMatch(ch, @"\-\d{4,}$"))
+                    // Match channels with Asterisk's standard unique ID format
+                    // like PJSIP/addpac_isatdock-000000b2 (8 hex chars at end)
+                    System.Text.RegularExpressions.Regex.IsMatch(ch, @"-[0-9a-f]{6,8}$"))
                 {
                     capturedChannel = ch;
                     _logger.LogInformation("Captured trunk channel from AMI event: {Channel}", ch);
