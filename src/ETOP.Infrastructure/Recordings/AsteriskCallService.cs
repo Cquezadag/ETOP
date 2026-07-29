@@ -53,6 +53,44 @@ public class AsteriskCallService : IAsteriskCallService
         _logger = logger;
 
         _amiClient.OnEvent += HandleAmiEvent;
+
+        _checkTimer = new Timer(async _ => await CheckChannelStateAsync(), null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
+    }
+
+    private Timer? _checkTimer;
+
+    private async Task CheckChannelStateAsync()
+    {
+        if (!IsCallActive || string.IsNullOrEmpty(ActiveChannel)) return;
+        try
+        {
+            var isAlive = await IsChannelAliveAsync(ActiveChannel);
+            if (!isAlive)
+            {
+                _logger.LogInformation("Periodic check: channel {Channel} no longer alive, clearing state", ActiveChannel);
+                IsCallActive = false;
+                ActiveChannel = null;
+                ActivePhoneNumber = null;
+                CallStartedAt = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error in periodic channel check");
+        }
+    }
+
+    private async Task<bool> IsChannelAliveAsync(string channel)
+    {
+        try
+        {
+            var result = await _amiClient.ExecuteCliCommandAsync($"core show channels like {channel}", CancellationToken.None);
+            return !string.IsNullOrEmpty(result) && result.Contains(channel);
+        }
+        catch
+        {
+            return true;
+        }
     }
 
     private void HandleAmiEvent(AsteriskEvent evt)
