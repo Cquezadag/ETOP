@@ -8,4 +8,11 @@ public class AsteriskCallConfig
     public string DialPrefix { get; set; } = "9";
     public string SipTrunk { get; set; } = "addpac_isatdock";
     public int CallTimeoutSeconds { get; set; } = 30;
+    public string RemoteRecordingPath { get; set; } = "/var/spool/asterisk/monitor";
+    public string LocalRecordingPath { get; set; } = "C:\\ETOP\\recordings";
+    public bool FetchFromRemote { get; set; } = true;
+    public string SshHost { get; set; } = "192.168.10.15";
+    public int SshPort { get; set; } = 22;
+    public string SshUser { get; set; } = "root";
+    public string SshPassword { get; set; } = "";
 }

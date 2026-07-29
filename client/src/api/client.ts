@@ -106,6 +106,11 @@ export const api = {
     return fetchJson<CommandHistory[]>(`/devices/${deviceId}/commands${qs ? `?${qs}` : ''}`);
   },
 
+  getActiveCall: (deviceId: string) =>
+    fetchJson<{ deviceId: string; isActive: boolean; channel: string | null; startedAt: string | null }>(
+      `/devices/${deviceId}/active-call`
+    ),
+
   sendCommand: (deviceId: string, commandType: string, parameters?: Record<string, any>) =>
     postJson<SendCommandResult>(`/devices/${deviceId}/commands`, { commandType, parameters }),
 

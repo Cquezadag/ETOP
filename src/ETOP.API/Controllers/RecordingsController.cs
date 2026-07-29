@@ -1,5 +1,6 @@
 using ETOP.Application.Common.Interfaces;
 using ETOP.Domain.Recordings.Entities;
+using ETOP.Infrastructure.Recordings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,15 +15,18 @@ public class RecordingsController : ControllerBase
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly IWebHostEnvironment _env;
+    private readonly IRecordingSyncService _syncService;
 
     public RecordingsController(
         IApplicationDbContext context,
         ICurrentUserService currentUser,
-        IWebHostEnvironment env)
+        IWebHostEnvironment env,
+        IRecordingSyncService syncService)
     {
         _context = context;
         _currentUser = currentUser;
         _env = env;
+        _syncService = syncService;
     }
 
     private Guid GetTenantId() => _currentUser.TenantId ?? throw new UnauthorizedAccessException();
@@ -58,7 +62,18 @@ public class RecordingsController : ControllerBase
         var filePath = Path.Combine(recordingsDir, recording.RecordingPath);
 
         if (!System.IO.File.Exists(filePath))
-            return NotFound();
+        {
+            try
+            {
+                var synced = await _syncService.SyncRecordingAsync(recording.RecordingPath);
+                if (!synced || !System.IO.File.Exists(filePath))
+                    return NotFound(new { error = "Recording file not found on local or remote server", path = recording.RecordingPath });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = "Failed to sync recording from remote", details = ex.Message });
+            }
+        }
 
         var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
         return File(fileBytes, "audio/wav", $"{recording.Id}.wav");
@@ -76,7 +91,18 @@ public class RecordingsController : ControllerBase
         var filePath = Path.Combine(recordingsDir, recording.RecordingPath);
 
         if (!System.IO.File.Exists(filePath))
-            return NotFound();
+        {
+            try
+            {
+                var synced = await _syncService.SyncRecordingAsync(recording.RecordingPath);
+                if (!synced || !System.IO.File.Exists(filePath))
+                    return NotFound(new { error = "Recording file not found on local or remote server" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = "Failed to sync recording from remote", details = ex.Message });
+            }
+        }
 
         var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
         var fileName = $"{recording.PhoneNumber}_{recording.StartedAt:yyyyMMdd_HHmmss}.{recording.Format}";

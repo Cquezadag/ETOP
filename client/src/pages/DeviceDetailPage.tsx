@@ -133,6 +133,24 @@ export default function DeviceDetailPage() {
   const [amiCallActive, setAmiCallActive] = useState(false);
   const callStartRef = useRef<number | null>(null);
 
+  const { data: activeCall } = useQuery({
+    queryKey: ['activeCall', id],
+    queryFn: () => api.getActiveCall(id || ''),
+    refetchInterval: 2000,
+    enabled: !!id,
+  });
+
+  useEffect(() => {
+    if (activeCall && typeof activeCall.isActive === 'boolean') {
+      setAmiCallActive(activeCall.isActive);
+      if (activeCall.isActive && !callStartRef.current) {
+        callStartRef.current = Date.now();
+      } else if (!activeCall.isActive) {
+        callStartRef.current = null;
+      }
+    }
+  }, [activeCall]);
+
   const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
   const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
   const isInCall = amiCallActive || (callActive && callActive.value === 1);
@@ -141,9 +159,6 @@ export default function DeviceDetailPage() {
 
   useEffect(() => {
     if (isInCall) {
-      if (!callStartRef.current) {
-        callStartRef.current = Date.now();
-      }
       const interval = setInterval(() => {
         if (callStartRef.current) {
           setCallDuration(Math.floor((Date.now() - callStartRef.current) / 1000));
@@ -151,7 +166,6 @@ export default function DeviceDetailPage() {
       }, 1000);
       return () => clearInterval(interval);
     } else {
-      callStartRef.current = null;
       setCallDuration(0);
     }
   }, [isInCall]);

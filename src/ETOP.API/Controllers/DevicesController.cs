@@ -6,6 +6,7 @@ using ETOP.Application.Devices.Commands.UpdateDevice;
 using ETOP.Application.Devices.Queries.GetCommandsByDevice;
 using ETOP.Application.Devices.Queries.GetDeviceById;
 using ETOP.Application.Devices.Queries.GetDevices;
+using ETOP.Infrastructure.Recordings;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,10 +20,12 @@ public class DevicesController : ControllerBase
 {
     private readonly ISender _sender;
     private readonly ICurrentUserService _currentUser;
+    private readonly IAsteriskCallService _callService;
 
-    public DevicesController(ISender sender, ICurrentUserService currentUser)
+    public DevicesController(ISender sender, ICurrentUserService currentUser, IAsteriskCallService callService)
     {
         _sender = sender;
+        _callService = callService;
         _currentUser = currentUser;
     }
 
@@ -111,6 +114,18 @@ public class DevicesController : ControllerBase
             Parameters = request.Parameters
         });
         return Ok(result);
+    }
+
+    [HttpGet("{id:guid}/active-call")]
+    public IActionResult GetActiveCall(Guid id)
+    {
+        return Ok(new
+        {
+            deviceId = id,
+            isActive = _callService.IsCallActive,
+            channel = _callService.ActiveChannel,
+            startedAt = _callService.IsCallActive ? DateTime.UtcNow : (DateTime?)null
+        });
     }
 }
 
