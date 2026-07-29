@@ -130,11 +130,12 @@ export default function DeviceDetailPage() {
   });
 
   const [callDuration, setCallDuration] = useState(0);
+  const [amiCallActive, setAmiCallActive] = useState(false);
   const callStartRef = useRef<number | null>(null);
 
   const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
   const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
-  const isInCall = callActive && callActive.value === 1;
+  const isInCall = amiCallActive || (callActive && callActive.value === 1);
   const rssi = recentTelemetry?.find((t: any) => t.metricName === 'rssi');
   const ber = recentTelemetry?.find((t: any) => t.metricName === 'ber');
 
@@ -142,7 +143,6 @@ export default function DeviceDetailPage() {
     if (isInCall) {
       if (!callStartRef.current) {
         callStartRef.current = Date.now();
-        setCallDuration(0);
       }
       const interval = setInterval(() => {
         if (callStartRef.current) {
@@ -391,8 +391,10 @@ export default function DeviceDetailPage() {
           <button
             onClick={() => {
               if (isInCall) {
+                setAmiCallActive(false);
                 sendCommandMutation.mutate({ commandType: 'ATH' });
               } else if (phoneNumber) {
+                setAmiCallActive(true);
                 sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } });
               }
             }}
