@@ -1,4 +1,4 @@
-import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference } from './types';
+import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest } from './types';
 
 const API_BASE = '/api';
 
@@ -177,7 +177,7 @@ export const api = {
     deleteJson(`/scheduling/${id}`),
 
   toggleSchedule: (id: string) =>
-    postJson<ScheduledCall>(`/scheduling/${id}/toggle`),
+    postJson<ScheduledCall>(`/scheduling/${id}/toggle`, {}),
 
   login: async (email: string, password: string) => {
     const response = await fetch(`${API_BASE}/auth/login`, {

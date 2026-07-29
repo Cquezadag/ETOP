@@ -261,7 +261,7 @@ export default function DashboardPage() {
                 }} />
                 <div style={{ color: '#e0e0ff', fontSize: 13, fontWeight: 600 }}>{evt.message}</div>
                 <div style={{ color: '#8888aa', fontSize: 12 }}>
-                  {evt.eventType} - {new Date(evt.occurredAt).toLocaleString()}
+                  {evt.eventType} - {new Date(evt.timestamp).toLocaleString()}
                 </div>
               </div>
             ))}
