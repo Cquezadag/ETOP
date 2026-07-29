@@ -247,12 +247,12 @@ public class AsteriskCallService : IAsteriskCallService
         // outgoing channel before we attempt a new dial.
         await CleanupStaleTrunkChannelsAsync();
 
-        // Wait 15 seconds to let the ADDPAC fully release its channel
+        // Wait 5 seconds to let the ADDPAC fully release its channel
         // and avoid BUSY responses from stale connections.
         // The ADDPAC is an AP200 with 1 FXO port, so it can only handle
         // 1 call at a time. If the Anexo 1003 made a recent call,
         // we need to wait for the ADDPAC to fully release.
-        await Task.Delay(TimeSpan.FromSeconds(15), ct);
+        await Task.Delay(TimeSpan.FromSeconds(5), ct);
 
         var startTime = DateTime.UtcNow;
 
@@ -286,6 +286,18 @@ public class AsteriskCallService : IAsteriskCallService
         // The 9 is consumed by the dialplan and 0051946268130 is sent to ADDPAC.
         var fullNumber = _config.DialPrefix + normalizedNumber;
 
+        // Use the /n flag (noshort) to prevent Asterisk from optimizing
+        // the two Local channels (;1 and ;2) into one. This ensures the bridge
+        // is properly maintained with the ADDPAC until the call ends.
+        // The ADDPAC AP200 only has 1 FXO port, so it can only handle
+        // 1 call at a time. Without /n, the two legs both try to
+        // grab the ADDPAC, causing BUSY (cause 17) on the second leg.
+        // Use the /n flag (noshort) to prevent Asterisk from optimizing
+        // the two Local channels (;1 and ;2) into one. This ensures the bridge
+        // is properly maintained with the ADDPAC until the call ends.
+        // The ADDPAC AP200 only has 1 FXO port, so it can only handle
+        // 1 call at a time. Without /n, the two legs both try to
+        // grab the ADDPAC, causing BUSY (cause 17) on the second leg.
         var originateChannel = $"Local/{fullNumber}@from-internal/n";
         var application = (string?)null;
         var data = (string?)null;
