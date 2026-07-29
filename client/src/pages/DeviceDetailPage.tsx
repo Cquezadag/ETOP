@@ -120,19 +120,14 @@ export default function DeviceDetailPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['schedules', id] }),
   });
 
-  if (isLoading) return <div style={{ color: '#8888aa', padding: 24 }}>Loading device details...</div>;
-  if (error) return <div style={{ color: '#ef4444', padding: 24 }}>Error loading device details</div>;
-  if (!data) return <div style={{ color: '#8888aa', padding: 24 }}>Device not found</div>;
-
-  const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data;
-
-  const callActive = recentTelemetry.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
-  const isInCall = callActive && callActive.value === 1;
-  const rssi = recentTelemetry.find((t: any) => t.metricName === 'rssi');
-  const ber = recentTelemetry.find((t: any) => t.metricName === 'ber');
-
   const [callDuration, setCallDuration] = useState(0);
   const callStartRef = useRef<number | null>(null);
+
+  const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
+  const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
+  const isInCall = callActive && callActive.value === 1;
+  const rssi = recentTelemetry?.find((t: any) => t.metricName === 'rssi');
+  const ber = recentTelemetry?.find((t: any) => t.metricName === 'ber');
 
   useEffect(() => {
     if (isInCall) {
@@ -157,6 +152,10 @@ export default function DeviceDetailPage() {
     const s = seconds % 60;
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
+
+  if (isLoading) return <div style={{ color: '#8888aa', padding: 24 }}>Loading device details...</div>;
+  if (error) return <div style={{ color: '#ef4444', padding: 24 }}>Error loading device details</div>;
+  if (!data) return <div style={{ color: '#8888aa', padding: 24 }}>Device not found</div>;
 
   return (
     <div style={{ padding: 24, maxWidth: 1400 }}>

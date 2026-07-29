@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Component, type ReactNode } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './auth/AuthContext';
@@ -11,6 +11,23 @@ import DeviceDetailPage from './pages/DeviceDetailPage';
 import RulesPage from './pages/RulesPage';
 import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
 
+class ErrorBoundary extends Component<{children: ReactNode}, {error: Error | null}> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 24, color: '#ef4444', background: '#1a1a2e', margin: 24, borderRadius: 12, border: '1px solid #ef4444' }}>
+          <h2>Render Error</h2>
+          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 13, color: '#fca5a5' }}>{this.state.error.message}</pre>
+          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 11, color: '#8888aa', marginTop: 8 }}>{this.state.error.stack}</pre>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -22,17 +39,19 @@ const queryClient = new QueryClient({
 
 function AppRoutes() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/devices" element={<DevicesPage />} />
-        <Route path="/devices/new" element={<DeviceFormPage />} />
-        <Route path="/devices/:id" element={<DeviceDetailPage />} />
-        <Route path="/devices/:id/edit" element={<DeviceFormPage />} />
-        <Route path="/rules" element={<RulesPage />} />
-        <Route path="/notifications" element={<NotificationPreferencesPage />} />
-      </Route>
-    </Routes>
+    <ErrorBoundary>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/devices" element={<DevicesPage />} />
+          <Route path="/devices/new" element={<DeviceFormPage />} />
+          <Route path="/devices/:id" element={<DeviceDetailPage />} />
+          <Route path="/devices/:id/edit" element={<DeviceFormPage />} />
+          <Route path="/rules" element={<RulesPage />} />
+          <Route path="/notifications" element={<NotificationPreferencesPage />} />
+        </Route>
+      </Routes>
+    </ErrorBoundary>
   );
 }
 
