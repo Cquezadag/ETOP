@@ -80,11 +80,12 @@ public class AsteriskCallService : IAsteriskCallService
 
         var startTime = DateTime.UtcNow;
 
-        var normalizedNumber = phoneNumber.StartsWith("+")
-            ? "00" + new string(phoneNumber.Skip(1).Where(char.IsDigit).ToArray())
-            : new string(phoneNumber.Where(char.IsDigit).ToArray());
-        var fullNumber = _config.DialPrefix + normalizedNumber;
-        var originateChannel = $"Local/{fullNumber}@from-internal";
+        var digitsOnly = new string(phoneNumber.Where(char.IsDigit).ToArray());
+        var withInternationalPrefix = phoneNumber.StartsWith("+")
+            ? "00" + digitsOnly
+            : digitsOnly;
+        var fullNumber = _config.DialPrefix + withInternationalPrefix;
+        var originateChannel = $"Local/{fullNumber}@from-internal/n";
         var context = string.Empty;
         var extension = string.Empty;
         var callerId = $"\"{_config.OriginateExtension}\" <{_config.OriginateExtension}>";
