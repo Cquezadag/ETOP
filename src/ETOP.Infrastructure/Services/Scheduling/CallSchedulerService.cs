@@ -51,7 +51,8 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         var adapterHost = scope.ServiceProvider.GetRequiredService<IAdapterHost>();
 
         var now = DateTime.UtcNow;
-        var currentDay = now.ToString("ddd");
+        var currentDayOfWeek = now.DayOfWeek;
+        var currentDayAbbr = currentDayOfWeek.ToString()[..3];
         var currentTime = TimeOnly.FromDateTime(now);
 
         List<ScheduledCall> schedules;
@@ -60,9 +61,11 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             schedules = await context.Set<ScheduledCall>()
                 .Where(s => s.IsEnabled)
                 .ToListAsync(ct);
+            _logger.LogInformation("Scheduler tick: {Day} {Time}, {Count} active schedules", currentDayAbbr, currentTime, schedules.Count);
         }
-        catch
+        catch (Exception ex)
         {
+            _logger.LogError(ex, "Schedule {Id}: Failed to query schedules", ex.Message);
             return;
         }
 
@@ -77,18 +80,27 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             }
 
             if (schedule.StartDate > now.Date)
+            {
+                _logger.LogDebug("Schedule {Id}: Not started yet (Start={Start})", schedule.Id, schedule.StartDate);
                 continue;
+            }
 
             var activeDays = schedule.ActiveDays.Split(',', StringSplitOptions.RemoveEmptyEntries);
-            if (!activeDays.Contains(currentDay, StringComparer.OrdinalIgnoreCase))
+            if (!activeDays.Contains(currentDayAbbr, StringComparer.OrdinalIgnoreCase))
+            {
+                _logger.LogDebug("Schedule {Id}: Day {Day} not in active days [{Days}]", schedule.Id, currentDayAbbr, schedule.ActiveDays);
                 continue;
+            }
 
             if (!string.IsNullOrEmpty(schedule.DayStartTime) && !string.IsNullOrEmpty(schedule.DayEndTime))
             {
                 if (TimeOnly.TryParse(schedule.DayStartTime, out var startTime) && TimeOnly.TryParse(schedule.DayEndTime, out var endTime))
                 {
                     if (currentTime < startTime || currentTime > endTime)
+                    {
+                        _logger.LogDebug("Schedule {Id}: Time {Time} outside window {Start}-{End}", schedule.Id, currentTime, startTime, endTime);
                         continue;
+                    }
                 }
             }
 
@@ -98,6 +110,11 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             }
             else
             {
+                if (schedule.NextCallAt.HasValue && schedule.NextCallAt > now)
+                {
+                    _logger.LogDebug("Schedule {Id}: Resting until {Next}", schedule.Id, schedule.NextCallAt);
+                    continue;
+                }
                 await StartNewCallAsync(schedule, adapterHost, context, ct);
             }
         }
@@ -136,20 +153,28 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
 
             var dialNumber = $"ATD{schedule.PhoneNumber};";
             commandBytes = System.Text.Encoding.UTF8.GetBytes(dialNumber);
-            _ = await connection.SendAndReceiveAsync(commandBytes, TimeSpan.FromSeconds(30), ct);
+            var response = await connection.SendAndReceiveAsync(commandBytes, TimeSpan.FromSeconds(30), ct);
+            var responseStr = System.Text.Encoding.UTF8.GetString(response);
 
             schedule.LastCallAt = DateTime.UtcNow;
             schedule.TotalCalls++;
 
-            _activeSessions[schedule.Id] = new CallSessionState
+            if (responseStr.Contains("NO CARRIER") || responseStr.Contains("BUSY") || responseStr.Contains("NO ANSWER"))
             {
-                StartedAt = DateTime.UtcNow,
-                State = CallState.Dialing
-            };
-
-            _logger.LogInformation(
-                "Schedule {Id}: Call initiated to {Number}",
-                schedule.Id, schedule.PhoneNumber);
+                _logger.LogWarning("Schedule {Id}: Call failed ({Response}), scheduling retry after rest", schedule.Id, responseStr.Trim());
+                schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
+            }
+            else
+            {
+                _activeSessions[schedule.Id] = new CallSessionState
+                {
+                    StartedAt = DateTime.UtcNow,
+                    State = CallState.Dialing
+                };
+                _logger.LogInformation(
+                    "Schedule {Id}: Call initiated to {Number}",
+                    schedule.Id, schedule.PhoneNumber);
+            }
         }
         catch (Exception ex)
         {
