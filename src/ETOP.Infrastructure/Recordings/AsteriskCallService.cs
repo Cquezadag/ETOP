@@ -162,6 +162,54 @@ public class AsteriskCallService : IAsteriskCallService
         }
     }
 
+    private async Task CleanupStaleTrunkChannelsAsync()
+    {
+        try
+        {
+            // If the backend already thinks a call is active, force-hangup
+            // that channel so Asterisk releases the ADDPAC trunk.
+            if (IsCallActive && !string.IsNullOrEmpty(ActiveChannel))
+            {
+                _logger.LogInformation("Cleanup: force-hanging up stale active channel {Channel}", ActiveChannel);
+                await _amiClient.HangupChannelAsync(ActiveChannel, CancellationToken.None);
+                IsCallActive = false;
+                ActiveChannel = null;
+                ActivePhoneNumber = null;
+                CallStartedAt = null;
+            }
+
+            // Always ask Asterisk for any lingering PJSIP/addpac_isatdock-*
+            // channels and hangup anything that is still in the trunk's
+            // outbound leg from a previous (BUSY) attempt.
+            var result = await _amiClient.ExecuteCliCommandAsync(
+                "core show channels like PJSIP/addpac_isatdock", CancellationToken.None);
+            if (string.IsNullOrEmpty(result)) return;
+
+            foreach (var raw in result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var line = raw.Trim();
+                if (!line.StartsWith("PJSIP/addpac_isatdock-")) continue;
+                // Skip the header line
+                if (line.Contains("Channel") && line.Contains("Location")) continue;
+
+                var channelName = line.Split(' ', 2)[0];
+                _logger.LogInformation("Cleanup: hanging up stale trunk channel {Channel}", channelName);
+                try
+                {
+                    await _amiClient.HangupChannelAsync(channelName, CancellationToken.None);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Cleanup: failed to hangup {Channel}", channelName);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Error during stale trunk channel cleanup");
+        }
+    }
+
     private void HandleAmiEvent(AsteriskEvent evt)
     {
         if (evt.Event == "Hangup" && evt.Headers.TryGetValue("Channel", out var ch))
@@ -184,6 +232,11 @@ public class AsteriskCallService : IAsteriskCallService
 
         if (!_amiClient.IsConnected)
             return new CallResult { Success = false, Error = "AMI not connected" };
+
+        // Clean up any stale PJSIP/addpac_isatdock channels that may be stuck in BUSY
+        // state from a previous call. This forces the ADDPAC to release its
+        // outgoing channel before we attempt a new dial.
+        await CleanupStaleTrunkChannelsAsync();
 
         var startTime = DateTime.UtcNow;
 
