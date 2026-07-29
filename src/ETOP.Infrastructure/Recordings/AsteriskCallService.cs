@@ -77,10 +77,11 @@ public class AsteriskCallService : IAsteriskCallService
                 }
             }
 
-            // Detect calls originated outside ETOP (e.g. Zoiper / physical phone)
-            // that the backend wasn't told about. Look for PJSIP/addpac_isatdock-XXX
-            // channels and see if any is currently bridged and ringing/answered.
-            await DetectExternalCallsAsync();
+            // NOTE: External call detection is disabled. The ADDPAC only has
+            // 1 FXO port, so it can only handle 1 call at a time. If a call
+            // is active (from Anexo 1003 or Zoiper), the ADDPAC will be BUSY.
+            // The user should wait for calls to end before initiating new ones.
+            // await DetectExternalCallsAsync();
         }
         catch (Exception ex)
         {
@@ -246,9 +247,12 @@ public class AsteriskCallService : IAsteriskCallService
         // outgoing channel before we attempt a new dial.
         await CleanupStaleTrunkChannelsAsync();
 
-        // Wait 10 seconds to let the ADDPAC fully release its channel
-        // and avoid BUSY responses from stale connections
-        await Task.Delay(TimeSpan.FromSeconds(10), ct);
+        // Wait 15 seconds to let the ADDPAC fully release its channel
+        // and avoid BUSY responses from stale connections.
+        // The ADDPAC is an AP200 with 1 FXO port, so it can only handle
+        // 1 call at a time. If the Anexo 1003 made a recent call,
+        // we need to wait for the ADDPAC to fully release.
+        await Task.Delay(TimeSpan.FromSeconds(15), ct);
 
         var startTime = DateTime.UtcNow;
 
