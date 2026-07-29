@@ -61,22 +61,91 @@ public class AsteriskCallService : IAsteriskCallService
 
     private async Task CheckChannelStateAsync()
     {
-        if (!IsCallActive || string.IsNullOrEmpty(ActiveChannel)) return;
         try
         {
-            var isAlive = await IsChannelAliveAsync(ActiveChannel);
-            if (!isAlive)
+            // Detect if backend says "in call" but the channel is gone
+            if (IsCallActive && !string.IsNullOrEmpty(ActiveChannel))
             {
-                _logger.LogInformation("Periodic check: channel {Channel} no longer alive, clearing state", ActiveChannel);
-                IsCallActive = false;
-                ActiveChannel = null;
-                ActivePhoneNumber = null;
-                CallStartedAt = null;
+                var isAlive = await IsChannelAliveAsync(ActiveChannel);
+                if (!isAlive)
+                {
+                    _logger.LogInformation("Periodic check: channel {Channel} no longer alive, clearing state", ActiveChannel);
+                    IsCallActive = false;
+                    ActiveChannel = null;
+                    ActivePhoneNumber = null;
+                    CallStartedAt = null;
+                }
             }
+
+            // Detect calls originated outside ETOP (e.g. Zoiper / physical phone)
+            // that the backend wasn't told about. Look for PJSIP/addpac_isatdock-XXX
+            // channels and see if any is currently bridged and ringing/answered.
+            await DetectExternalCallsAsync();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in periodic channel check");
+        }
+    }
+
+    private DateTime _lastExternalDetect = DateTime.MinValue;
+
+    private async Task DetectExternalCallsAsync()
+    {
+        // Throttle detection: only run every 3s to avoid hammering Asterisk
+        if ((DateTime.UtcNow - _lastExternalDetect).TotalSeconds < 3) return;
+        _lastExternalDetect = DateTime.UtcNow;
+
+        try
+        {
+            var result = await _amiClient.ExecuteCliCommandAsync(
+                "core show channels like PJSIP/addpac_isatdock", CancellationToken.None);
+
+            // If backend already has an active call, skip detection
+            if (IsCallActive) return;
+
+            // Parse output: look for lines that contain "PJSIP/addpac_isatdock-XXXXX"
+            // and have State != "Down" (i.e. they are in use)
+            var lines = (result ?? string.Empty)
+                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+
+            bool foundExternal = false;
+            string? externalChannel = null;
+
+            foreach (var raw in lines)
+            {
+                var line = raw.Trim();
+                if (line.StartsWith("PJSIP/addpac_isatdock-"))
+                {
+                    // Skip header / footer / channel state "Down"
+                    if (line.Contains(" Down ") || line.Contains("(None)"))
+                        continue;
+
+                    // Heuristic: a real call has non-empty "Location" and
+                    // State != Down. Examples that we want to pick up:
+                    //   PJSIP/addpac_isatdock-00000071  <ChannelId>  Up
+                    if (line.Contains(" Up ") || line.Contains(" Ring ") || line.Contains(" Ringing "))
+                    {
+                        // Extract channel name (first token)
+                        externalChannel = line.Split(' ', 2)[0];
+                        foundExternal = true;
+                        break;
+                    }
+                }
+            }
+
+            if (foundExternal && !string.IsNullOrEmpty(externalChannel))
+            {
+                _logger.LogInformation("Detected external call on {Channel} (not originated by ETOP)", externalChannel);
+                ActiveChannel = externalChannel;
+                ActivePhoneNumber = "(external call)";
+                CallStartedAt = DateTime.UtcNow;
+                IsCallActive = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error detecting external calls");
         }
     }
 
