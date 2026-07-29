@@ -167,7 +167,7 @@ export default function DeviceDetailPage() {
   const ber = recentTelemetry?.find((t: any) => t.metricName === 'ber');
 
   useEffect(() => {
-    if (isInCall && callStartedAtRef.current) {
+    if (isInCall) {
       const tick = () => {
         if (callStartedAtRef.current) {
           setCallDuration(Math.max(0, Math.floor((Date.now() - callStartedAtRef.current) / 1000)));
@@ -176,7 +176,7 @@ export default function DeviceDetailPage() {
       tick();
       const interval = setInterval(tick, 1000);
       return () => clearInterval(interval);
-    } else if (!isInCall) {
+    } else {
       setCallDuration(0);
     }
   }, [isInCall, activeCall]);
