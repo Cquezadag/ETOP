@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace ETOP.Infrastructure.Recordings;
 
@@ -44,9 +45,9 @@ public class AsteriskAmiClient : IAsteriskAmiClient
 
     public event Action<AsteriskEvent>? OnEvent;
 
-    public AsteriskAmiClient(AsteriskAmiConfig config, ILogger<AsteriskAmiClient> logger)
+    public AsteriskAmiClient(IOptions<AsteriskAmiConfig> config, ILogger<AsteriskAmiClient> logger)
     {
-        _config = config;
+        _config = config.Value;
         _logger = logger;
     }
 
@@ -68,6 +69,11 @@ public class AsteriskAmiClient : IAsteriskAmiClient
                 _logger.LogWarning("Unexpected AMI banner: {Banner}", banner);
             }
 
+            // Start listen loop BEFORE login so responses are captured
+            _cts = new CancellationTokenSource();
+            _listenTask = Task.Run(() => ListenLoopAsync(_cts.Token), _cts.Token);
+            await Task.Delay(200, ct);
+
             var loginResult = await SendActionAsync("Login", new Dictionary<string, string>
             {
                 ["Username"] = _config.Username,
@@ -77,8 +83,11 @@ public class AsteriskAmiClient : IAsteriskAmiClient
 
             _logger.LogInformation("AMI Login: {Result}", loginResult);
 
-            _cts = new CancellationTokenSource();
-            _listenTask = Task.Run(() => ListenLoopAsync(_cts.Token), _cts.Token);
+            if (loginResult != "Success")
+            {
+                _cts?.Cancel();
+                return false;
+            }
 
             return true;
         }

@@ -15,7 +15,7 @@ public interface ICallRecordingService
     Task<CallRecording?> GetRecordingAsync(Guid id, CancellationToken ct = default);
 }
 
-public class CallRecordingService : BackgroundService, ICallRecordingService
+public class CallRecordingService : ICallRecordingService
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IAsteriskAmiClient _amiClient;
@@ -30,33 +30,11 @@ public class CallRecordingService : BackgroundService, ICallRecordingService
         _scopeFactory = scopeFactory;
         _amiClient = amiClient;
         _logger = logger;
-    }
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        _logger.LogInformation("Call Recording Service started");
 
         _amiClient.OnEvent += HandleAmiEvent;
-
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            try
-            {
-                if (!_amiClient.IsConnected)
-                {
-                    _logger.LogInformation("Attempting AMI connection...");
-                    await _amiClient.ConnectAsync(stoppingToken);
-                }
-                await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
-            }
-            catch (OperationCanceledException) { break; }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Recording service error");
-                await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken);
-            }
-        }
     }
+
+    public bool IsConnected => _amiClient.IsConnected;
 
     private void HandleAmiEvent(AsteriskEvent evt)
     {
