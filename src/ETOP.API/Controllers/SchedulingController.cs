@@ -1,0 +1,152 @@
+using ETOP.Application.Common.Interfaces;
+using ETOP.Domain.Scheduling.Entities;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace ETOP.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class SchedulingController : ControllerBase
+{
+    private readonly IApplicationDbContext _context;
+    private readonly ICurrentUserService _currentUser;
+
+    public SchedulingController(IApplicationDbContext context, ICurrentUserService currentUser)
+    {
+        _context = context;
+        _currentUser = currentUser;
+    }
+
+    private Guid GetTenantId() => _currentUser.TenantId ?? throw new UnauthorizedAccessException("Tenant not found");
+
+    [HttpGet("device/{deviceId}")]
+    public async Task<IActionResult> GetByDevice(Guid deviceId)
+    {
+        var schedules = await _context.Set<ScheduledCall>()
+            .Where(s => s.TenantId == GetTenantId() && s.DeviceId == deviceId)
+            .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync();
+        return Ok(schedules);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(Guid id)
+    {
+        var schedule = await _context.Set<ScheduledCall>()
+            .FirstOrDefaultAsync(s => s.Id == id && s.TenantId == GetTenantId());
+        if (schedule == null) return NotFound();
+        return Ok(schedule);
+    }
+
+    private static DateTime ToUtc(DateTime dt) => dt.Kind == DateTimeKind.Unspecified
+        ? DateTime.SpecifyKind(dt, DateTimeKind.Utc) : dt;
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateScheduleRequest request)
+    {
+        var schedule = new ScheduledCall
+        {
+            TenantId = GetTenantId(),
+            DeviceId = request.DeviceId,
+            PhoneNumber = request.PhoneNumber,
+            Name = request.Name,
+            IsEnabled = request.IsEnabled,
+            StartDate = ToUtc(request.StartDate),
+            EndDate = ToUtc(request.EndDate),
+            CallDurationSeconds = request.CallDurationSeconds,
+            RestDurationSeconds = request.RestDurationSeconds,
+            ActiveDays = request.ActiveDays ?? "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+            DayStartTime = request.DayStartTime,
+            DayEndTime = request.DayEndTime,
+            NextCallAt = request.IsEnabled ? DateTime.UtcNow : null,
+        };
+
+        _context.Set<ScheduledCall>().Add(schedule);
+        await _context.SaveChangesAsync();
+        return CreatedAtAction(nameof(GetById), new { id = schedule.Id }, schedule);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateScheduleRequest request)
+    {
+        var schedule = await _context.Set<ScheduledCall>()
+            .FirstOrDefaultAsync(s => s.Id == id && s.TenantId == GetTenantId());
+        if (schedule == null) return NotFound();
+
+        schedule.Name = request.Name;
+        schedule.PhoneNumber = request.PhoneNumber;
+        schedule.IsEnabled = request.IsEnabled;
+        schedule.StartDate = request.StartDate;
+        schedule.EndDate = request.EndDate;
+        schedule.CallDurationSeconds = request.CallDurationSeconds;
+        schedule.RestDurationSeconds = request.RestDurationSeconds;
+        schedule.ActiveDays = request.ActiveDays ?? schedule.ActiveDays;
+        schedule.DayStartTime = request.DayStartTime;
+        schedule.DayEndTime = request.DayEndTime;
+
+        if (request.IsEnabled && schedule.NextCallAt == null)
+            schedule.NextCallAt = DateTime.UtcNow;
+        if (!request.IsEnabled)
+            schedule.NextCallAt = null;
+
+        await _context.SaveChangesAsync();
+        return Ok(schedule);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        var schedule = await _context.Set<ScheduledCall>()
+            .FirstOrDefaultAsync(s => s.Id == id && s.TenantId == GetTenantId());
+        if (schedule == null) return NotFound();
+
+        _context.Set<ScheduledCall>().Remove(schedule);
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPost("{id}/toggle")]
+    public async Task<IActionResult> Toggle(Guid id)
+    {
+        var schedule = await _context.Set<ScheduledCall>()
+            .FirstOrDefaultAsync(s => s.Id == id && s.TenantId == GetTenantId());
+        if (schedule == null) return NotFound();
+
+        schedule.IsEnabled = !schedule.IsEnabled;
+        schedule.NextCallAt = schedule.IsEnabled ? DateTime.UtcNow : null;
+        await _context.SaveChangesAsync();
+        return Ok(schedule);
+    }
+}
+
+public class CreateScheduleRequest
+{
+    public Guid DeviceId { get; set; }
+    public string PhoneNumber { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public bool IsEnabled { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+    public int CallDurationSeconds { get; set; } = 300;
+    public int RestDurationSeconds { get; set; } = 300;
+    public string? ActiveDays { get; set; }
+    public string? DayStartTime { get; set; }
+    public string? DayEndTime { get; set; }
+}
+
+public class UpdateScheduleRequest
+{
+    public string PhoneNumber { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public bool IsEnabled { get; set; }
+    public DateTime StartDate { get; set; }
+    public DateTime EndDate { get; set; }
+    public int CallDurationSeconds { get; set; }
+    public int RestDurationSeconds { get; set; }
+    public string? ActiveDays { get; set; }
+    public string? DayStartTime { get; set; }
+    public string? DayEndTime { get; set; }
+}

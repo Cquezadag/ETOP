@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useDeviceDetails } from '../hooks/useDashboard';
 import { useDeleteDevice } from '../hooks/useDevices';
 import { api } from '../api/client';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import CommandsTab from '../components/CommandsTab';
 
 const statusColors: Record<string, string> = {
@@ -60,7 +60,7 @@ export default function DeviceDetailPage() {
   const { data, isLoading, error } = useDeviceDetails(id || '');
   const deleteDevice = useDeleteDevice();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<'overview' | 'commands'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'commands' | 'schedule'>('overview');
   const [phoneNumber, setPhoneNumber] = useState('');
   const sendCommandMutation = useMutation({
     mutationFn: ({ commandType, parameters }: { commandType: string; parameters?: Record<string, any> }) =>
@@ -69,6 +69,55 @@ export default function DeviceDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] });
       setTimeout(() => queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] }), 2000);
     },
+  });
+
+  const { data: schedules = [] } = useQuery({
+    queryKey: ['schedules', id],
+    queryFn: () => api.getSchedules(id || ''),
+    enabled: !!id,
+  });
+
+  const [showScheduleForm, setShowScheduleForm] = useState(false);
+  const [scheduleForm, setScheduleForm] = useState({
+    name: 'Free Inmarsat 24h',
+    phoneNumber: '+870776999999',
+    startDate: new Date().toISOString().split('T')[0],
+    endDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+    callDurationSeconds: 300,
+    restDurationSeconds: 300,
+    activeDays: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    dayStartTime: '',
+    dayEndTime: '',
+  });
+
+  const createScheduleMutation = useMutation({
+    mutationFn: () => api.createSchedule({
+      deviceId: id || '',
+      phoneNumber: scheduleForm.phoneNumber,
+      name: scheduleForm.name,
+      isEnabled: true,
+      startDate: scheduleForm.startDate + 'T00:00:00',
+      endDate: scheduleForm.endDate + 'T23:59:59',
+      callDurationSeconds: scheduleForm.callDurationSeconds,
+      restDurationSeconds: scheduleForm.restDurationSeconds,
+      activeDays: scheduleForm.activeDays.join(','),
+      dayStartTime: scheduleForm.dayStartTime || null,
+      dayEndTime: scheduleForm.dayEndTime || null,
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['schedules', id] });
+      setShowScheduleForm(false);
+    },
+  });
+
+  const toggleScheduleMutation = useMutation({
+    mutationFn: (scheduleId: string) => api.toggleSchedule(scheduleId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['schedules', id] }),
+  });
+
+  const deleteScheduleMutation = useMutation({
+    mutationFn: (scheduleId: string) => api.deleteSchedule(scheduleId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['schedules', id] }),
   });
 
   if (isLoading) return <div style={{ color: '#8888aa', padding: 24 }}>Loading device details...</div>;
@@ -357,7 +406,7 @@ export default function DeviceDetailPage() {
 
       {/* Tab Navigation */}
       <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid #2a2a4a', paddingBottom: 4 }}>
-        {(['overview', 'commands'] as const).map(tab => (
+        {(['overview', 'commands', 'schedule'] as const).map(tab => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -373,7 +422,7 @@ export default function DeviceDetailPage() {
               cursor: 'pointer',
             }}
           >
-            {tab === 'overview' ? 'Overview' : 'Commands'}
+            {tab === 'overview' ? 'Overview' : tab === 'commands' ? 'Commands' : 'Schedule'}
           </button>
         ))}
       </div>
@@ -542,6 +591,182 @@ export default function DeviceDetailPage() {
 
       {activeTab === 'commands' && (
         <CommandsTab deviceId={id || ''} />
+      )}
+
+      {activeTab === 'schedule' && (
+        <div style={{ maxWidth: 800 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+            <h3 style={{ color: '#c0c0e0', fontSize: 18, fontWeight: 600 }}>Scheduled Calls</h3>
+            <button
+              onClick={() => setShowScheduleForm(!showScheduleForm)}
+              style={{
+                padding: '8px 16px', borderRadius: 8,
+                background: '#60a5fa', border: 'none',
+                color: '#fff', fontSize: 13, fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {showScheduleForm ? 'Cancel' : '+ New Schedule'}
+            </button>
+          </div>
+
+          {showScheduleForm && (
+            <div style={{
+              background: '#1a1a2e', borderRadius: 12, padding: 20,
+              border: '1px solid #2a2a4a', marginBottom: 20,
+            }}>
+              <h4 style={{ color: '#c0c0e0', fontSize: 15, marginBottom: 16 }}>New Schedule</h4>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div>
+                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Name</label>
+                  <input value={scheduleForm.name} onChange={e => setScheduleForm(p => ({...p, name: e.target.value}))}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                </div>
+                <div>
+                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Phone Number</label>
+                  <input value={scheduleForm.phoneNumber} onChange={e => setScheduleForm(p => ({...p, phoneNumber: e.target.value}))}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                </div>
+                <div>
+                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Start Date</label>
+                  <input type="date" value={scheduleForm.startDate} onChange={e => setScheduleForm(p => ({...p, startDate: e.target.value}))}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                </div>
+                <div>
+                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>End Date</label>
+                  <input type="date" value={scheduleForm.endDate} onChange={e => setScheduleForm(p => ({...p, endDate: e.target.value}))}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                </div>
+                <div>
+                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Call Duration (seconds)</label>
+                  <input type="number" value={scheduleForm.callDurationSeconds} onChange={e => setScheduleForm(p => ({...p, callDurationSeconds: parseInt(e.target.value) || 300}))}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                </div>
+                <div>
+                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Rest Duration (seconds)</label>
+                  <input type="number" value={scheduleForm.restDurationSeconds} onChange={e => setScheduleForm(p => ({...p, restDurationSeconds: parseInt(e.target.value) || 300}))}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                </div>
+                <div>
+                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Start Time (optional)</label>
+                  <input type="time" value={scheduleForm.dayStartTime} onChange={e => setScheduleForm(p => ({...p, dayStartTime: e.target.value}))}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                </div>
+                <div>
+                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>End Time (optional)</label>
+                  <input type="time" value={scheduleForm.dayEndTime} onChange={e => setScheduleForm(p => ({...p, dayEndTime: e.target.value}))}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                </div>
+              </div>
+
+              <div style={{ marginTop: 12 }}>
+                <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 8 }}>Active Days</label>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day => (
+                    <button key={day}
+                      onClick={() => setScheduleForm(p => ({
+                        ...p,
+                        activeDays: p.activeDays.includes(day) ? p.activeDays.filter(d => d !== day) : [...p.activeDays, day]
+                      }))}
+                      style={{
+                        padding: '6px 10px', borderRadius: 6,
+                        background: scheduleForm.activeDays.includes(day) ? '#60a5fa' : '#0f0f23',
+                        border: `1px solid ${scheduleForm.activeDays.includes(day) ? '#60a5fa' : '#2a2a4a'}`,
+                        color: scheduleForm.activeDays.includes(day) ? '#fff' : '#8888aa',
+                        fontSize: 11, fontWeight: 600, cursor: 'pointer',
+                      }}>
+                      {day}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                onClick={() => createScheduleMutation.mutate()}
+                disabled={createScheduleMutation.isPending}
+                style={{
+                  marginTop: 16, padding: '10px 24px', borderRadius: 8,
+                  background: '#22c55e', border: 'none',
+                  color: '#fff', fontSize: 14, fontWeight: 600,
+                  cursor: 'pointer', opacity: createScheduleMutation.isPending ? 0.7 : 1,
+                }}>
+                {createScheduleMutation.isPending ? 'Creating...' : 'Create & Start Schedule'}
+              </button>
+            </div>
+          )}
+
+          {schedules.length === 0 ? (
+            <div style={{ color: '#8888aa', fontSize: 14, textAlign: 'center', padding: 40, background: '#1a1a2e', borderRadius: 12, border: '1px solid #2a2a4a' }}>
+              No schedules configured. Create one to automate calls.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {(schedules as any[]).map((s: any) => (
+                <div key={s.id} style={{
+                  background: '#1a1a2e', borderRadius: 12, padding: 16,
+                  border: `1px solid ${s.isEnabled ? '#22c55e44' : '#2a2a4a'}`,
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <span style={{
+                        padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600,
+                        background: s.isEnabled ? '#22c55e22' : '#8888aa22',
+                        color: s.isEnabled ? '#22c55e' : '#8888aa',
+                      }}>
+                        {s.isEnabled ? 'ACTIVE' : 'PAUSED'}
+                      </span>
+                      <span style={{ color: '#e0e0ff', fontSize: 14, fontWeight: 600 }}>{s.name}</span>
+                      <span style={{ color: '#8888aa', fontSize: 12 }}>{s.phoneNumber}</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button onClick={() => toggleScheduleMutation.mutate(s.id)}
+                        style={{
+                          padding: '5px 12px', borderRadius: 6,
+                          background: s.isEnabled ? '#eab30822' : '#22c55e22',
+                          border: `1px solid ${s.isEnabled ? '#eab308' : '#22c55e'}`,
+                          color: s.isEnabled ? '#eab308' : '#22c55e',
+                          fontSize: 11, fontWeight: 600, cursor: 'pointer',
+                        }}>
+                        {s.isEnabled ? 'Pause' : 'Resume'}
+                      </button>
+                      <button onClick={() => { if (confirm('Delete this schedule?')) deleteScheduleMutation.mutate(s.id); }}
+                        style={{
+                          padding: '5px 12px', borderRadius: 6,
+                          background: '#ef444422', border: '1px solid #ef4444',
+                          color: '#ef4444', fontSize: 11, fontWeight: 600, cursor: 'pointer',
+                        }}>
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 8 }}>
+                    <div style={{ fontSize: 12 }}>
+                      <span style={{ color: '#8888aa' }}>Period: </span>
+                      <span style={{ color: '#c0c0e0' }}>{s.startDate?.split('T')[0]} → {s.endDate?.split('T')[0]}</span>
+                    </div>
+                    <div style={{ fontSize: 12 }}>
+                      <span style={{ color: '#8888aa' }}>Call: </span>
+                      <span style={{ color: '#c0c0e0' }}>{Math.floor(s.callDurationSeconds / 60)}m</span>
+                    </div>
+                    <div style={{ fontSize: 12 }}>
+                      <span style={{ color: '#8888aa' }}>Rest: </span>
+                      <span style={{ color: '#c0c0e0' }}>{Math.floor(s.restDurationSeconds / 60)}m</span>
+                    </div>
+                    <div style={{ fontSize: 12 }}>
+                      <span style={{ color: '#8888aa' }}>Calls: </span>
+                      <span style={{ color: '#c0c0e0' }}>{s.totalCalls} ({s.totalCallMinutes}m total)</span>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 11, color: '#666688', marginTop: 6 }}>
+                    Days: {s.activeDays}
+                    {s.dayStartTime && s.dayEndTime && <> | Hours: {s.dayStartTime} - {s.dayEndTime}</>}
+                    {s.nextCallAt && <> | Next: {new Date(s.nextCallAt).toLocaleString()}</>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

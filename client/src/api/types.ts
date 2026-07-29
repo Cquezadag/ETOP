@@ -155,3 +155,51 @@ export interface NotificationPreference {
   isEnabled: boolean;
   severityFilter: string | null;
 }
+
+export interface ScheduledCall {
+  id: string;
+  tenantId: string;
+  deviceId: string;
+  phoneNumber: string;
+  name: string;
+  isEnabled: boolean;
+  startDate: string;
+  endDate: string;
+  callDurationSeconds: number;
+  restDurationSeconds: number;
+  activeDays: string;
+  dayStartTime: string | null;
+  dayEndTime: string | null;
+  lastCallAt: string | null;
+  nextCallAt: string | null;
+  totalCalls: number;
+  totalCallMinutes: number;
+  createdAt: string;
+}
+
+export interface CreateScheduleRequest {
+  deviceId: string;
+  phoneNumber: string;
+  name: string;
+  isEnabled: boolean;
+  startDate: string;
+  endDate: string;
+  callDurationSeconds: number;
+  restDurationSeconds: number;
+  activeDays: string;
+  dayStartTime: string | null;
+  dayEndTime: string | null;
+}
+
+export interface UpdateScheduleRequest {
+  phoneNumber: string;
+  name: string;
+  isEnabled: boolean;
+  startDate: string;
+  endDate: string;
+  callDurationSeconds: number;
+  restDurationSeconds: number;
+  activeDays: string;
+  dayStartTime: string | null;
+  dayEndTime: string | null;
+}

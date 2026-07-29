@@ -160,6 +160,25 @@ export const api = {
   deleteNotificationPreference: (id: string) =>
     deleteJson(`/notification-preferences/${id}`),
 
+  // Scheduling
+  getSchedules: (deviceId: string) =>
+    fetchJson<ScheduledCall[]>(`/scheduling/device/${deviceId}`),
+
+  getSchedule: (id: string) =>
+    fetchJson<ScheduledCall>(`/scheduling/${id}`),
+
+  createSchedule: (schedule: CreateScheduleRequest) =>
+    postJson<ScheduledCall>('/scheduling', schedule),
+
+  updateSchedule: (id: string, schedule: UpdateScheduleRequest) =>
+    putJson<ScheduledCall>(`/scheduling/${id}`, schedule),
+
+  deleteSchedule: (id: string) =>
+    deleteJson(`/scheduling/${id}`),
+
+  toggleSchedule: (id: string) =>
+    postJson<ScheduledCall>(`/scheduling/${id}/toggle`),
+
   login: async (email: string, password: string) => {
     const response = await fetch(`${API_BASE}/auth/login`, {
       method: 'POST',
