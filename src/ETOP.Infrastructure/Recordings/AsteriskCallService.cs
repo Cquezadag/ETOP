@@ -80,12 +80,14 @@ public class AsteriskCallService : IAsteriskCallService
 
         var startTime = DateTime.UtcNow;
 
-        var cleanNumber = new string(phoneNumber.Where(char.IsDigit).ToArray());
-        var fullNumber = _config.DialPrefix + cleanNumber;
+        var normalizedNumber = phoneNumber.StartsWith("+")
+            ? "00" + new string(phoneNumber.Skip(1).Where(char.IsDigit).ToArray())
+            : new string(phoneNumber.Where(char.IsDigit).ToArray());
+        var fullNumber = _config.DialPrefix + normalizedNumber;
         var originateChannel = $"Local/{fullNumber}@from-internal";
         var context = string.Empty;
         var extension = string.Empty;
-        var callerId = $"{_config.OriginateExtension} <{_config.OriginateExtension}>";
+        var callerId = $"\"{_config.OriginateExtension}\" <{_config.OriginateExtension}>";
 
         var capturedChannel = string.Empty;
         var tcs = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);

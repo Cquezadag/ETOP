@@ -194,7 +194,6 @@ public class AsteriskAmiClient : IAsteriskAmiClient
                 await _writer.WriteLineAsync($"ActionID: {actionId}");
                 await _writer.WriteLineAsync($"Channel: {channel}");
                 await _writer.WriteLineAsync($"File: {fullPath}");
-                await _writer.WriteLineAsync("Options: b");
                 await _writer.WriteLineAsync();
             }
             finally { _sendLock.Release(); }
@@ -218,7 +217,7 @@ public class AsteriskAmiClient : IAsteriskAmiClient
 
     public async Task<bool> MixMonitorChannelAsync(string channel, string filename, CancellationToken ct = default)
     {
-        var cliCmd = $"mixmonitor start \"{channel}\" \"/var/spool/asterisk/monitor/{filename}.wav\" b";
+        var cliCmd = $"mixmonitor start \"{channel}\" \"/var/spool/asterisk/monitor/{filename}.wav\"";
         var result = await ExecuteCliCommandAsync(cliCmd, ct);
         _logger.LogInformation("AMI MixMonitor result for {Channel}: {Result}", channel, result);
         return !string.IsNullOrEmpty(result) && !result.Contains("No such", StringComparison.OrdinalIgnoreCase);
