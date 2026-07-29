@@ -3,6 +3,7 @@ using ETOP.Application.Devices.Ports;
 using ETOP.Application.Scheduling;
 using ETOP.Domain.Devices.ValueObjects;
 using ETOP.Domain.Scheduling.Entities;
+using ETOP.Infrastructure.Recordings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -15,13 +16,16 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<CallSchedulerService> _logger;
     private readonly Dictionary<Guid, CallSessionState> _activeSessions = new();
+    private readonly ICallRecordingService _recordingService;
 
     public CallSchedulerService(
         IServiceScopeFactory scopeFactory,
-        ILogger<CallSchedulerService> logger)
+        ILogger<CallSchedulerService> logger,
+        ICallRecordingService recordingService)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
+        _recordingService = recordingService;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -174,6 +178,23 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 _logger.LogInformation(
                     "Schedule {Id}: Call initiated to {Number}",
                     schedule.Id, schedule.PhoneNumber);
+
+                // Start recording on Asterisk
+                try
+                {
+                    var recording = await _recordingService.StartRecordingAsync(
+                        schedule.TenantId, schedule.DeviceId, schedule.PhoneNumber,
+                        $"SIP/inmarsat-{schedule.PhoneNumber}", schedule.Id.ToString(), ct);
+                    if (recording != null)
+                    {
+                        _activeSessions[schedule.Id].RecordingId = recording.Id;
+                        _logger.LogInformation("Schedule {Id}: Recording started {RecId}", schedule.Id, recording.Id);
+                    }
+                }
+                catch (Exception recEx)
+                {
+                    _logger.LogWarning(recEx, "Schedule {Id}: Failed to start recording (non-critical)", schedule.Id);
+                }
             }
         }
         catch (Exception ex)
@@ -234,6 +255,17 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
     {
         try
         {
+            // Stop recording on Asterisk
+            try
+            {
+                await _recordingService.StopRecordingAsync(schedule.Id.ToString(), ct);
+                _logger.LogInformation("Schedule {Id}: Recording stopped", schedule.Id);
+            }
+            catch (Exception recEx)
+            {
+                _logger.LogWarning(recEx, "Schedule {Id}: Failed to stop recording (non-critical)", schedule.Id);
+            }
+
             var adapter = await adapterHost.GetAdapterInstanceAsync("isatphone-adapter", ct);
             if (adapter == null) return;
 
@@ -258,6 +290,7 @@ internal class CallSessionState
     public DateTime StartedAt { get; set; }
     public CallState State { get; set; }
     public DateTime? ActiveSince { get; set; }
+    public Guid? RecordingId { get; set; }
 }
 
 internal enum CallState

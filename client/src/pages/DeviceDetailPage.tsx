@@ -60,7 +60,7 @@ export default function DeviceDetailPage() {
   const { data, isLoading, error } = useDeviceDetails(id || '');
   const deleteDevice = useDeleteDevice();
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState<'overview' | 'commands' | 'schedule'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'commands' | 'schedule' | 'recordings'>('overview');
   const [phoneNumber, setPhoneNumber] = useState('');
   const sendCommandMutation = useMutation({
     mutationFn: ({ commandType, parameters }: { commandType: string; parameters?: Record<string, any> }) =>
@@ -76,6 +76,15 @@ export default function DeviceDetailPage() {
     queryFn: () => api.getSchedules(id || ''),
     enabled: !!id,
   });
+
+  const { data: recordings = [] } = useQuery({
+    queryKey: ['recordings', id],
+    queryFn: () => api.getRecordings(id || ''),
+    enabled: !!id,
+  });
+
+  const [playingRecordingId, setPlayingRecordingId] = useState<string | null>(null);
+  const [audioRef, setAudioRef] = useState<HTMLAudioElement | null>(null);
 
   const [showScheduleForm, setShowScheduleForm] = useState(false);
   const [scheduleForm, setScheduleForm] = useState({
@@ -433,7 +442,7 @@ export default function DeviceDetailPage() {
 
       {/* Tab Navigation */}
       <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid #2a2a4a', paddingBottom: 4 }}>
-        {(['overview', 'commands', 'schedule'] as const).map(tab => (
+        {(['overview', 'commands', 'schedule', 'recordings'] as const).map(tab => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -449,7 +458,7 @@ export default function DeviceDetailPage() {
               cursor: 'pointer',
             }}
           >
-            {tab === 'overview' ? 'Overview' : tab === 'commands' ? 'Commands' : 'Schedule'}
+            {tab === 'overview' ? 'Overview' : tab === 'commands' ? 'Commands' : tab === 'schedule' ? 'Schedule' : 'Recordings'}
           </button>
         ))}
       </div>
@@ -788,6 +797,99 @@ export default function DeviceDetailPage() {
                     Days: {s.activeDays}
                     {s.dayStartTime && s.dayEndTime && <> | Hours: {s.dayStartTime} - {s.dayEndTime}</>}
                     {s.nextCallAt && <> | Next: {new Date(s.nextCallAt).toLocaleString()}</>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'recordings' && (
+        <div style={{ maxWidth: 800 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+            <h3 style={{ color: '#c0c0e0', fontSize: 18, fontWeight: 600 }}>Call Recordings</h3>
+            <span style={{ color: '#8888aa', fontSize: 13 }}>{(recordings as any[]).length} recordings</span>
+          </div>
+
+          {(recordings as any[]).length === 0 ? (
+            <div style={{ color: '#8888aa', fontSize: 14, textAlign: 'center', padding: 40, background: '#1a1a2e', borderRadius: 12, border: '1px solid #2a2a4a' }}>
+              <div style={{ fontSize: 32, marginBottom: 12 }}>&#127908;</div>
+              No recordings yet. Recordings are captured automatically when Asterisk records calls through the Inmarsat trunk.
+              <div style={{ fontSize: 12, marginTop: 8, color: '#666688' }}>
+                Configure MixMonitor on Asterisk to enable automatic recording.
+              </div>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {(recordings as any[]).map((rec: any) => (
+                <div key={rec.id} style={{
+                  background: '#1a1a2e', borderRadius: 12, padding: 16,
+                  border: `1px solid ${rec.status === 'Recording' ? '#22c55e44' : '#2a2a4a'}`,
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <span style={{
+                        padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600,
+                        background: rec.status === 'Completed' ? '#22c55e22' : rec.status === 'Recording' ? '#eab30822' : '#ef444422',
+                        color: rec.status === 'Completed' ? '#22c55e' : rec.status === 'Recording' ? '#eab308' : '#ef4444',
+                      }}>
+                        {rec.status}
+                      </span>
+                      <span style={{ color: '#e0e0ff', fontSize: 14, fontWeight: 600 }}>{rec.phoneNumber}</span>
+                      <span style={{ color: '#8888aa', fontSize: 12 }}>{rec.direction}</span>
+                    </div>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      {rec.status === 'Completed' && (
+                        <button
+                          onClick={() => {
+                            if (playingRecordingId === rec.id && audioRef) {
+                              audioRef.pause();
+                              setPlayingRecordingId(null);
+                            } else {
+                              if (audioRef) audioRef.pause();
+                              const audio = new Audio(api.getRecordingAudioUrl(rec.id));
+                              audio.onended = () => setPlayingRecordingId(null);
+                              audio.play();
+                              setAudioRef(audio);
+                              setPlayingRecordingId(rec.id);
+                            }
+                          }}
+                          style={{
+                            padding: '5px 12px', borderRadius: 6,
+                            background: playingRecordingId === rec.id ? '#eab30822' : '#60a5fa22',
+                            border: `1px solid ${playingRecordingId === rec.id ? '#eab308' : '#60a5fa'}`,
+                            color: playingRecordingId === rec.id ? '#eab308' : '#60a5fa',
+                            fontSize: 11, fontWeight: 600, cursor: 'pointer',
+                          }}>
+                          {playingRecordingId === rec.id ? '&#9724; Stop' : '&#9654; Play'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 8 }}>
+                    <div style={{ fontSize: 12 }}>
+                      <span style={{ color: '#8888aa' }}>Date: </span>
+                      <span style={{ color: '#c0c0e0' }}>{new Date(rec.startedAt).toLocaleString()}</span>
+                    </div>
+                    <div style={{ fontSize: 12 }}>
+                      <span style={{ color: '#8888aa' }}>Duration: </span>
+                      <span style={{ color: '#c0c0e0' }}>
+                        {rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 12 }}>
+                      <span style={{ color: '#8888aa' }}>Size: </span>
+                      <span style={{ color: '#c0c0e0' }}>
+                        {rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: 12 }}>
+                      <span style={{ color: '#8888aa' }}>Channel: </span>
+                      <span style={{ color: '#c0c0e0', fontFamily: 'monospace', fontSize: 11 }}>
+                        {rec.asteriskChannel || '-'}
+                      </span>
+                    </div>
                   </div>
                 </div>
               ))}

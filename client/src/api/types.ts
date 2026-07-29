@@ -203,3 +203,31 @@ export interface UpdateScheduleRequest {
   dayStartTime: string | null;
   dayEndTime: string | null;
 }
+
+export interface CallRecording {
+  id: string;
+  tenantId: string;
+  deviceId: string;
+  phoneNumber: string;
+  direction: string;
+  startedAt: string;
+  endedAt: string | null;
+  durationSeconds: number | null;
+  status: string;
+  asteriskChannel: string | null;
+  asteriskUniqueId: string | null;
+  recordingPath: string | null;
+  fileSizeBytes: number;
+  format: string;
+  sampleRate: number;
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface RecordingStats {
+  totalRecordings: number;
+  completedRecordings: number;
+  totalDurationSeconds: number;
+  totalSizeBytes: number;
+  lastRecordingAt: string | null;
+}

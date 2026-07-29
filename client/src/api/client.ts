@@ -1,4 +1,4 @@
-import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest } from './types';
+import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest, CallRecording, RecordingStats } from './types';
 
 const API_BASE = '/api';
 
@@ -178,6 +178,24 @@ export const api = {
 
   toggleSchedule: (id: string) =>
     postJson<ScheduledCall>(`/scheduling/${id}/toggle`, {}),
+
+  // Recordings
+  getRecordings: (deviceId: string) =>
+    fetchJson<CallRecording[]>(`/recordings/device/${deviceId}`),
+
+  getRecording: (id: string) =>
+    fetchJson<CallRecording>(`/recordings/${id}`),
+
+  getRecordingAudioUrl: (id: string) => {
+    const token = getAuthToken();
+    return `${API_BASE}/recordings/${id}/audio${token ? `?token=${token}` : ''}`;
+  },
+
+  deleteRecording: (id: string) =>
+    deleteJson(`/recordings/${id}`),
+
+  getRecordingStats: (deviceId: string) =>
+    fetchJson<RecordingStats>(`/recordings/stats/${deviceId}`),
 
   login: async (email: string, password: string) => {
     const response = await fetch(`${API_BASE}/auth/login`, {
