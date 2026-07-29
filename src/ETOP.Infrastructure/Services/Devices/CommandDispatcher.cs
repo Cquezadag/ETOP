@@ -73,6 +73,24 @@ public class CommandDispatcher : ICommandDispatcher
             {
                 _diagnostics.LogCommandDispatched(adapterId, command.Id, command.CommandType);
                 var isVoiceCall = command.CommandType.Equals("ATD", StringComparison.OrdinalIgnoreCase);
+                var isHangup = command.CommandType.Equals("ATH", StringComparison.OrdinalIgnoreCase);
+
+                if (isHangup && _callService.IsCallActive && !string.IsNullOrEmpty(_callService.ActiveChannel))
+                {
+                    _logger.LogInformation("ATH via AMI Hangup: {Channel}", _callService.ActiveChannel);
+                    var hangupOk = await _callService.HangupAsync(_callService.ActiveChannel, cts.Token);
+                    var duration = DateTime.UtcNow - startTime;
+                    if (hangupOk)
+                    {
+                        _diagnostics.LogCommandCompleted(adapterId, command.Id, duration, true);
+                        return CommandResult.Succeeded($"Hung up via Asterisk: {_callService.ActiveChannel}", duration);
+                    }
+                    else
+                    {
+                        _diagnostics.LogCommandCompleted(adapterId, command.Id, duration, false);
+                        return CommandResult.Failed("Hangup failed", "HANGUP_FAILED");
+                    }
+                }
 
                 if (isVoiceCall)
                 {
