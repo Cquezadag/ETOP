@@ -131,7 +131,8 @@ export default function DeviceDetailPage() {
 
   const [callDuration, setCallDuration] = useState(0);
   const [amiCallActive, setAmiCallActive] = useState(false);
-  const callStartRef = useRef<number | null>(null);
+  const [currentPhoneNumber, setCurrentPhoneNumber] = useState<string>('');
+  const callStartedAtRef = useRef<number | null>(null);
 
   const { data: activeCall } = useQuery({
     queryKey: ['activeCall', id],
@@ -143,10 +144,18 @@ export default function DeviceDetailPage() {
   useEffect(() => {
     if (activeCall && typeof activeCall.isActive === 'boolean') {
       setAmiCallActive(activeCall.isActive);
-      if (activeCall.isActive && !callStartRef.current) {
-        callStartRef.current = Date.now();
-      } else if (!activeCall.isActive) {
-        callStartRef.current = null;
+      if (activeCall.isActive) {
+        if (activeCall.startedAt) {
+          callStartedAtRef.current = new Date(activeCall.startedAt).getTime();
+        } else if (!callStartedAtRef.current) {
+          callStartedAtRef.current = Date.now();
+        }
+        if (activeCall.phoneNumber) {
+          setCurrentPhoneNumber(activeCall.phoneNumber);
+        }
+      } else {
+        callStartedAtRef.current = null;
+        setCurrentPhoneNumber('');
       }
     }
   }, [activeCall]);
@@ -158,17 +167,19 @@ export default function DeviceDetailPage() {
   const ber = recentTelemetry?.find((t: any) => t.metricName === 'ber');
 
   useEffect(() => {
-    if (isInCall) {
-      const interval = setInterval(() => {
-        if (callStartRef.current) {
-          setCallDuration(Math.floor((Date.now() - callStartRef.current) / 1000));
+    if (isInCall && callStartedAtRef.current) {
+      const tick = () => {
+        if (callStartedAtRef.current) {
+          setCallDuration(Math.max(0, Math.floor((Date.now() - callStartedAtRef.current) / 1000)));
         }
-      }, 1000);
+      };
+      tick();
+      const interval = setInterval(tick, 1000);
       return () => clearInterval(interval);
-    } else {
+    } else if (!isInCall) {
       setCallDuration(0);
     }
-  }, [isInCall]);
+  }, [isInCall, activeCall]);
 
   const formatDuration = (seconds: number) => {
     const m = Math.floor(seconds / 60);
@@ -289,7 +300,9 @@ export default function DeviceDetailPage() {
                 animation: 'pulse 1.5s ease-in-out infinite',
                 boxShadow: '0 0 12px #22c55e',
               }} />
-              <span style={{ color: '#22c55e', fontSize: 14, fontWeight: 600 }}>Llamada en curso</span>
+              <span style={{ color: '#22c55e', fontSize: 14, fontWeight: 600 }}>
+                Llamada en curso{currentPhoneNumber ? ` a ${currentPhoneNumber}` : ''}
+              </span>
               <span style={{
                 fontFamily: 'monospace',
                 fontSize: 20,

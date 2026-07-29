@@ -124,7 +124,8 @@ public class DevicesController : ControllerBase
             deviceId = id,
             isActive = _callService.IsCallActive,
             channel = _callService.ActiveChannel,
-            startedAt = _callService.IsCallActive ? DateTime.UtcNow : (DateTime?)null
+            phoneNumber = _callService.ActivePhoneNumber,
+            startedAt = _callService.IsCallActive ? _callService.CallStartedAt : (DateTime?)null
         });
     }
 }

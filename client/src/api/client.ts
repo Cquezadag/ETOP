@@ -107,7 +107,7 @@ export const api = {
   },
 
   getActiveCall: (deviceId: string) =>
-    fetchJson<{ deviceId: string; isActive: boolean; channel: string | null; startedAt: string | null }>(
+    fetchJson<{ deviceId: string; isActive: boolean; channel: string | null; phoneNumber: string | null; startedAt: string | null }>(
       `/devices/${deviceId}/active-call`
     ),
 

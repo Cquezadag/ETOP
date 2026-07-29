@@ -13,6 +13,8 @@ public interface IAsteriskCallService
     Task<bool> HangupAsync(string channel, CancellationToken ct = default);
     bool IsCallActive { get; }
     string? ActiveChannel { get; }
+    string? ActivePhoneNumber { get; }
+    DateTime? CallStartedAt { get; }
 }
 
 public class CallResult
@@ -34,6 +36,8 @@ public class AsteriskCallService : IAsteriskCallService
 
     public bool IsCallActive { get; private set; }
     public string? ActiveChannel { get; private set; }
+    public string? ActivePhoneNumber { get; private set; }
+    public DateTime? CallStartedAt { get; private set; }
 
     public AsteriskCallService(
         IAsteriskAmiClient amiClient,
@@ -60,6 +64,8 @@ public class AsteriskCallService : IAsteriskCallService
                 _logger.LogInformation("AMI Hangup event on active channel {Channel}", ch);
                 IsCallActive = false;
                 ActiveChannel = null;
+                ActivePhoneNumber = null;
+                CallStartedAt = null;
             }
         }
     }
@@ -143,6 +149,8 @@ public class AsteriskCallService : IAsteriskCallService
 
             ActiveChannel = capturedChannel;
             IsCallActive = true;
+            ActivePhoneNumber = phoneNumber;
+            CallStartedAt = DateTime.UtcNow;
 
             _logger.LogInformation("Call initiated via Asterisk: {Originate} -> Trunk: {Trunk}",
                 originateChannel, capturedChannel);
@@ -261,6 +269,8 @@ public class AsteriskCallService : IAsteriskCallService
                 _logger.LogInformation("Hangup sent to {Channel}", channel);
                 IsCallActive = false;
                 ActiveChannel = null;
+                ActivePhoneNumber = null;
+                CallStartedAt = null;
                 return true;
             }
             _logger.LogWarning("Hangup failed for {Channel}: {Result}", channel, result);
