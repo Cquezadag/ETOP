@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDeviceDetails } from '../hooks/useDashboard';
 import { useDeleteDevice } from '../hooks/useDevices';
@@ -131,6 +131,33 @@ export default function DeviceDetailPage() {
   const rssi = recentTelemetry.find((t: any) => t.metricName === 'rssi');
   const ber = recentTelemetry.find((t: any) => t.metricName === 'ber');
 
+  const [callDuration, setCallDuration] = useState(0);
+  const callStartRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (isInCall) {
+      if (!callStartRef.current) {
+        callStartRef.current = Date.now();
+        setCallDuration(0);
+      }
+      const interval = setInterval(() => {
+        if (callStartRef.current) {
+          setCallDuration(Math.floor((Date.now() - callStartRef.current) / 1000));
+        }
+      }, 1000);
+      return () => clearInterval(interval);
+    } else {
+      callStartRef.current = null;
+      setCallDuration(0);
+    }
+  }, [isInCall]);
+
+  const formatDuration = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
+
   return (
     <div style={{ padding: 24, maxWidth: 1400 }}>
       {/* Header */}
@@ -179,6 +206,17 @@ export default function DeviceDetailPage() {
                     boxShadow: '0 0 8px #22c55e',
                   }} />
                   Llamada en curso
+                  <span style={{
+                    fontFamily: 'monospace',
+                    fontSize: 14,
+                    fontWeight: 700,
+                    background: '#22c55e33',
+                    padding: '2px 8px',
+                    borderRadius: 6,
+                    marginLeft: 4,
+                  }}>
+                    {formatDuration(callDuration)}
+                  </span>
                 </span>
               )}
               <span style={{ color: '#8888aa', fontSize: 12 }}>{device.serialNumber}</span>
@@ -257,8 +295,21 @@ export default function DeviceDetailPage() {
                 boxShadow: '0 0 12px #22c55e',
               }} />
               <span style={{ color: '#22c55e', fontSize: 14, fontWeight: 600 }}>Llamada en curso</span>
+              <span style={{
+                fontFamily: 'monospace',
+                fontSize: 18,
+                fontWeight: 700,
+                color: '#22c55e',
+                background: '#22c55e22',
+                padding: '4px 12px',
+                borderRadius: 8,
+                border: '1px solid #22c55e44',
+                marginLeft: 8,
+              }}>
+                {formatDuration(callDuration)}
+              </span>
             </div>
-            <div style={{ color: '#8888aa', fontSize: 12, marginTop: 8 }}>Calling: {phoneNumber}</div>
+            <div style={{ color: '#8888aa', fontSize: 12, marginTop: 8 }}>Calling: {phoneNumber || 'Scheduled'}</div>
           </div>
         )}
 
