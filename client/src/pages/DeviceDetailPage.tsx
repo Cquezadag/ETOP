@@ -187,38 +187,6 @@ export default function DeviceDetailPage() {
               }}>
                 {device.status}
               </span>
-              {isInCall && (
-                <span style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '3px 10px',
-                  borderRadius: 12,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  background: '#22c55e22',
-                  color: '#22c55e',
-                  animation: 'pulse 2s ease-in-out infinite',
-                }}>
-                  <span style={{
-                    width: 8, height: 8, borderRadius: '50%',
-                    background: '#22c55e',
-                    boxShadow: '0 0 8px #22c55e',
-                  }} />
-                  Llamada en curso
-                  <span style={{
-                    fontFamily: 'monospace',
-                    fontSize: 14,
-                    fontWeight: 700,
-                    background: '#22c55e33',
-                    padding: '2px 8px',
-                    borderRadius: 6,
-                    marginLeft: 4,
-                  }}>
-                    {formatDuration(callDuration)}
-                  </span>
-                </span>
-              )}
               <span style={{ color: '#8888aa', fontSize: 12 }}>{device.serialNumber}</span>
             </div>
           </div>
@@ -273,23 +241,28 @@ export default function DeviceDetailPage() {
 
       {/* Phone Dialpad */}
       <div style={{
-        background: '#1a1a2e',
-        borderRadius: 12,
-        border: `1px solid ${isInCall ? '#22c55e44' : '#2a2a4a'}`,
+        display: 'flex',
+        justifyContent: 'center',
         marginBottom: 24,
-        padding: 20,
-        maxWidth: 360,
+      }}>
+      <div style={{
+        background: '#1a1a2e',
+        borderRadius: 16,
+        border: `1px solid ${isInCall ? '#22c55e44' : '#2a2a4a'}`,
+        padding: 24,
+        width: 400,
+        boxShadow: isInCall ? '0 0 30px #22c55e15' : 'none',
       }}>
         {/* Call Status */}
         {isInCall && (
           <div style={{ textAlign: 'center', marginBottom: 16 }}>
             <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              padding: '6px 16px', borderRadius: 20,
+              display: 'inline-flex', alignItems: 'center', gap: 10,
+              padding: '10px 20px', borderRadius: 16,
               background: '#22c55e18', border: '1px solid #22c55e44',
             }}>
               <span style={{
-                width: 10, height: 10, borderRadius: '50%',
+                width: 12, height: 12, borderRadius: '50%',
                 background: '#22c55e',
                 animation: 'pulse 1.5s ease-in-out infinite',
                 boxShadow: '0 0 12px #22c55e',
@@ -297,34 +270,36 @@ export default function DeviceDetailPage() {
               <span style={{ color: '#22c55e', fontSize: 14, fontWeight: 600 }}>Llamada en curso</span>
               <span style={{
                 fontFamily: 'monospace',
-                fontSize: 18,
+                fontSize: 20,
                 fontWeight: 700,
                 color: '#22c55e',
                 background: '#22c55e22',
-                padding: '4px 12px',
+                padding: '4px 14px',
                 borderRadius: 8,
                 border: '1px solid #22c55e44',
-                marginLeft: 8,
+                letterSpacing: 2,
               }}>
                 {formatDuration(callDuration)}
               </span>
             </div>
-            <div style={{ color: '#8888aa', fontSize: 12, marginTop: 8 }}>Calling: {phoneNumber || 'Scheduled'}</div>
+            <div style={{ color: '#8888aa', fontSize: 12, marginTop: 8 }}>
+              Calling: <span style={{ color: '#60a5fa', fontFamily: 'monospace' }}>{phoneNumber || 'Scheduled'}</span>
+            </div>
           </div>
         )}
 
         {/* Number Display */}
         <div style={{
-          padding: '12px 16px', marginBottom: 12,
-          background: '#0f0f23', borderRadius: 10,
-          border: '1px solid #2a2a4a',
+          padding: '14px 18px', marginBottom: 14,
+          background: '#0f0f23', borderRadius: 12,
+          border: `1px solid ${isInCall ? '#22c55e44' : '#2a2a4a'}`,
           textAlign: 'right',
-          minHeight: 48,
+          minHeight: 52,
           display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
         }}>
           <span style={{
             color: isInCall ? '#22c55e' : '#e0e0ff',
-            fontSize: 22, fontWeight: 500,
+            fontSize: 24, fontWeight: 500,
             fontFamily: 'monospace',
             letterSpacing: 1,
           }}>
@@ -367,16 +342,16 @@ export default function DeviceDetailPage() {
         </div>
 
         {/* Numeric Keypad */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6, marginBottom: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 14 }}>
           {['1','2','3','4','5','6','7','8','9','*','0','#'].map(key => (
             <button
               key={key}
               onClick={() => { if (!isInCall) setPhoneNumber(p => p + key); }}
               disabled={isInCall}
               style={{
-                padding: '12px 0', borderRadius: 10,
+                padding: '14px 0', borderRadius: 12,
                 background: '#0f0f23', border: '1px solid #2a2a4a',
-                color: '#e0e0ff', fontSize: 20, fontWeight: 500,
+                color: '#e0e0ff', fontSize: 22, fontWeight: 500,
                 cursor: isInCall ? 'not-allowed' : 'pointer',
                 opacity: isInCall ? 0.5 : 1,
                 transition: 'all 0.1s',
@@ -391,12 +366,12 @@ export default function DeviceDetailPage() {
         </div>
 
         {/* Action Buttons */}
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', gap: 10 }}>
           <button
             onClick={() => setPhoneNumber(p => p.slice(0, -1))}
             disabled={isInCall || !phoneNumber}
             style={{
-              flex: 1, padding: '12px 0', borderRadius: 10,
+              flex: 1, padding: '14px 0', borderRadius: 12,
               background: '#2a2a4a', border: '1px solid #3a3a5a',
               color: '#8888aa', fontSize: 14, fontWeight: 600,
               cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
@@ -415,13 +390,14 @@ export default function DeviceDetailPage() {
             }}
             disabled={!isInCall && !phoneNumber || sendCommandMutation.isPending}
             style={{
-              flex: 2, padding: '12px 0', borderRadius: 10,
+              flex: 2, padding: '14px 0', borderRadius: 12,
               background: isInCall ? '#ef4444' : (phoneNumber && !sendCommandMutation.isPending ? '#22c55e' : '#333'),
               border: 'none',
               color: '#fff', fontSize: 16, fontWeight: 700,
               cursor: (!isInCall && !phoneNumber) || sendCommandMutation.isPending ? 'not-allowed' : 'pointer',
               opacity: (!isInCall && !phoneNumber) || sendCommandMutation.isPending ? 0.5 : 1,
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              boxShadow: isInCall ? '0 0 20px #ef444444' : (phoneNumber ? '0 0 20px #22c55e33' : 'none'),
             }}
           >
             {isInCall ? (
@@ -434,7 +410,7 @@ export default function DeviceDetailPage() {
             onClick={() => setPhoneNumber('')}
             disabled={isInCall || !phoneNumber}
             style={{
-              flex: 1, padding: '12px 0', borderRadius: 10,
+              flex: 1, padding: '14px 0', borderRadius: 12,
               background: '#2a2a4a', border: '1px solid #3a3a5a',
               color: '#8888aa', fontSize: 14, fontWeight: 600,
               cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
@@ -444,6 +420,7 @@ export default function DeviceDetailPage() {
             Clear
           </button>
         </div>
+      </div>
       </div>
 
       {/* Stats */}
