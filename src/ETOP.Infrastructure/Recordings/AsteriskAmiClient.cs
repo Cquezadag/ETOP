@@ -17,7 +17,7 @@ public interface IAsteriskAmiClient : IDisposable
     Task<bool> StopMonitorAsync(string channel, CancellationToken ct = default);
     Task<bool> MixMonitorChannelAsync(string channel, string filename, CancellationToken ct = default);
     Task<bool> MixMonitorActionAsync(string channel, string filename, CancellationToken ct = default);
-    Task<string> OriginateCallAsync(string channel, string? context = null, string? extension = null, int timeout = 30, string? callerId = null, bool async = true, CancellationToken ct = default);
+    Task<string> OriginateCallAsync(string channel, string? context = null, string? extension = null, int timeout = 30, string? callerId = null, bool async = true, string? application = null, string? data = null, CancellationToken ct = default);
     Task<string> HangupChannelAsync(string channel, CancellationToken ct = default);
     Task<string> ExecuteCliCommandAsync(string command, CancellationToken ct = default);
     Task<Dictionary<string, string>?> GetChannelVariableAsync(string channel, string variable, CancellationToken ct = default);
@@ -239,6 +239,8 @@ public class AsteriskAmiClient : IAsteriskAmiClient
         int timeout = 30,
         string? callerId = null,
         bool async = true,
+        string? application = null,
+        string? data = null,
         CancellationToken ct = default)
     {
         var parameters = new Dictionary<string, string>
@@ -250,6 +252,8 @@ public class AsteriskAmiClient : IAsteriskAmiClient
         if (!string.IsNullOrEmpty(context)) parameters["Context"] = context;
         if (!string.IsNullOrEmpty(extension)) parameters["Extension"] = extension;
         if (!string.IsNullOrEmpty(callerId)) parameters["CallerID"] = callerId;
+        if (!string.IsNullOrEmpty(application)) parameters["Application"] = application;
+        if (!string.IsNullOrEmpty(data)) parameters["Data"] = data;
 
         return await SendActionAsync("Originate", parameters, ct);
     }

@@ -178,29 +178,37 @@ public class AsteriskCallService : IAsteriskCallService
                 CallStartedAt = null;
             }
 
-            // Always ask Asterisk for any lingering PJSIP/addpac_isatdock-*
-            // channels and hangup anything that is still in the trunk's
-            // outbound leg from a previous (BUSY) attempt.
+            // Hangup ALL PJSIP/addpac_isatdock-* channels using a direct
+            // "core show channels" query (no filter) and parse for addpac
             var result = await _amiClient.ExecuteCliCommandAsync(
-                "core show channels like PJSIP/addpac_isatdock", CancellationToken.None);
-            if (string.IsNullOrEmpty(result)) return;
+                "core show channels", CancellationToken.None);
+            if (string.IsNullOrEmpty(result))
+            {
+                _logger.LogDebug("Cleanup: core show channels returned no output");
+                return;
+            }
+
+            _logger.LogDebug("Cleanup: core show channels result: {Result}", result.Substring(0, Math.Min(200, result.Length)));
 
             foreach (var raw in result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
             {
                 var line = raw.Trim();
-                if (!line.StartsWith("PJSIP/addpac_isatdock-")) continue;
-                // Skip the header line
-                if (line.Contains("Channel") && line.Contains("Location")) continue;
-
-                var channelName = line.Split(' ', 2)[0];
-                _logger.LogInformation("Cleanup: hanging up stale trunk channel {Channel}", channelName);
-                try
+                // Look for actual PJSIP channels with the addpac_isatdock trunk name
+                // Pattern: PJSIP/addpac_isatdock-000000XX (with numeric suffix)
+                if (System.Text.RegularExpressions.Regex.IsMatch(line, @"PJSIP/addpac_isatdock-\d{4,}\b"))
                 {
-                    await _amiClient.HangupChannelAsync(channelName, CancellationToken.None);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Cleanup: failed to hangup {Channel}", channelName);
+                    var channelName = line.Split(' ', 2)[0];
+                    // Skip the header line that contains "Channel"
+                    if (channelName.Contains("Channel")) continue;
+                    _logger.LogInformation("Cleanup: hanging up stale trunk channel {Channel}", channelName);
+                    try
+                    {
+                        await _amiClient.HangupChannelAsync(channelName, CancellationToken.None);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Cleanup: failed to hangup {Channel}", channelName);
+                    }
                 }
             }
         }
@@ -238,16 +246,45 @@ public class AsteriskCallService : IAsteriskCallService
         // outgoing channel before we attempt a new dial.
         await CleanupStaleTrunkChannelsAsync();
 
+        // Wait 10 seconds to let the ADDPAC fully release its channel
+        // and avoid BUSY responses from stale connections
+        await Task.Delay(TimeSpan.FromSeconds(10), ct);
+
         var startTime = DateTime.UtcNow;
 
         var digitsOnly = new string(phoneNumber.Where(char.IsDigit).ToArray());
-        var withInternationalPrefix = phoneNumber.StartsWith("+")
-            ? "00" + digitsOnly
-            : digitsOnly;
-        var fullNumber = _config.DialPrefix + withInternationalPrefix;
+
+        // Normalize to international format with 00 prefix
+        // - "+CCNNNN" -> "00CCNNNN"
+        // - "CCNNNN" (local, e.g. "946268130") -> "00CCNNNN"
+        // - "00NNNNN" (already international) -> unchanged
+        string normalizedNumber;
+        if (phoneNumber.StartsWith("+"))
+        {
+            normalizedNumber = "00" + digitsOnly;
+        }
+        else if (digitsOnly.StartsWith("00") && digitsOnly.Length > 10)
+        {
+            normalizedNumber = digitsOnly;
+        }
+        else
+        {
+            // Local number without international prefix
+            normalizedNumber = "00" + digitsOnly;
+        }
+
+        // For ETOP calls: do NOT prepend the dial prefix (9).
+        // The 9 prefix is only needed when the phone extension 1003 dials
+        // through FreePBX dialplan (pattern 9.) to route to the satellite trunk.
+        // For ETOP: use the SAME flow as the anexo 1003 extension.
+        // The anexo 1003 dials 90051946268130 which routes through
+        // FreePBX Outbound Route (9.) to the addpac_isatdock trunk.
+        // The 9 is consumed by the dialplan and 0051946268130 is sent to ADDPAC.
+        var fullNumber = _config.DialPrefix + normalizedNumber;
+
         var originateChannel = $"Local/{fullNumber}@from-internal/n";
-        var context = string.Empty;
-        var extension = string.Empty;
+        var application = (string?)null;
+        var data = (string?)null;
         var callerId = $"\"{_config.OriginateExtension}\" <{_config.OriginateExtension}>";
 
         var capturedChannel = string.Empty;
@@ -259,7 +296,8 @@ public class AsteriskCallService : IAsteriskCallService
             {
                 if (evt.Headers.TryGetValue("Channel", out var ch) &&
                     ch.StartsWith("PJSIP/") &&
-                    ch.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase))
+                    ch.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase) &&
+                    System.Text.RegularExpressions.Regex.IsMatch(ch, @"\-\d{4,}$"))
                 {
                     capturedChannel = ch;
                     _logger.LogInformation("Captured trunk channel from AMI event: {Channel}", ch);
@@ -272,16 +310,18 @@ public class AsteriskCallService : IAsteriskCallService
         try
         {
             _logger.LogInformation(
-                "AMI Originate Local: Channel={Channel}, CallerID={CallerId}",
-                originateChannel, callerId);
+                "AMI Originate Channel={Channel}, App={App}, Data={Data}, CallerID={CallerId}",
+                originateChannel, application ?? "(none)", data ?? "(none)", callerId);
 
             var result = await _amiClient.OriginateCallAsync(
                 channel: originateChannel,
-                context: context,
-                extension: extension,
+                context: null,
+                extension: null,
                 timeout: _config.CallTimeoutSeconds,
                 callerId: callerId,
                 async: true,
+                application: application,
+                data: data,
                 ct: ct);
 
             if (result != "Success")
