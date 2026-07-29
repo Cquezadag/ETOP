@@ -15,6 +15,11 @@ public interface IAsteriskAmiClient : IDisposable
     Task<string> SendActionAsync(string action, Dictionary<string, string> parameters, CancellationToken ct = default);
     Task<bool> MonitorChannelAsync(string channel, string filename, CancellationToken ct = default);
     Task<bool> StopMonitorAsync(string channel, CancellationToken ct = default);
+    Task<bool> MixMonitorChannelAsync(string channel, string filename, CancellationToken ct = default);
+    Task<bool> MixMonitorActionAsync(string channel, string filename, CancellationToken ct = default);
+    Task<string> OriginateCallAsync(string channel, string? context = null, string? extension = null, int timeout = 30, string? callerId = null, bool async = true, CancellationToken ct = default);
+    Task<string> HangupChannelAsync(string channel, CancellationToken ct = default);
+    Task<string> ExecuteCliCommandAsync(string command, CancellationToken ct = default);
     Task<Dictionary<string, string>?> GetChannelVariableAsync(string channel, string variable, CancellationToken ct = default);
     Task<List<Dictionary<string, string>>> GetChannelsAsync(CancellationToken ct = default);
     event Action<AsteriskEvent>? OnEvent;
@@ -169,7 +174,54 @@ public class AsteriskAmiClient : IAsteriskAmiClient
             ["File"] = filename,
             ["Mix"] = "true"
         }, ct);
+        _logger.LogInformation("AMI Monitor result for {Channel}: {Result}", channel, result);
         return result == "Success";
+    }
+
+    public async Task<bool> MixMonitorActionAsync(string channel, string filename, CancellationToken ct = default)
+    {
+        var fullPath = $"/var/spool/asterisk/monitor/{filename}.wav";
+        var actionId = Guid.NewGuid().ToString("N")[..8];
+        var tcs = new TaskCompletionSource<Dictionary<string, string>>();
+        _pendingActions[actionId] = tcs;
+
+        try
+        {
+            await _sendLock.WaitAsync(ct);
+            try
+            {
+                await _writer!.WriteLineAsync("Action: MixMonitor");
+                await _writer.WriteLineAsync($"ActionID: {actionId}");
+                await _writer.WriteLineAsync($"Channel: {channel}");
+                await _writer.WriteLineAsync($"File: {fullPath}");
+                await _writer.WriteLineAsync("Options: b");
+                await _writer.WriteLineAsync();
+            }
+            finally { _sendLock.Release(); }
+
+            var completed = await Task.WhenAny(tcs.Task, Task.Delay(_config.CommandTimeoutMs, ct));
+            if (completed == tcs.Task)
+            {
+                var headers = await tcs.Task;
+                var result = headers.GetValueOrDefault("Response", "Unknown");
+                _logger.LogInformation("AMI MixMonitor action for {Channel}: {Result}", channel, result);
+                return result == "Success";
+            }
+            _logger.LogWarning("AMI MixMonitor action timed out for {Channel}", channel);
+            return false;
+        }
+        finally
+        {
+            _pendingActions.TryRemove(actionId, out _);
+        }
+    }
+
+    public async Task<bool> MixMonitorChannelAsync(string channel, string filename, CancellationToken ct = default)
+    {
+        var cliCmd = $"mixmonitor start \"{channel}\" \"/var/spool/asterisk/monitor/{filename}.wav\" b";
+        var result = await ExecuteCliCommandAsync(cliCmd, ct);
+        _logger.LogInformation("AMI MixMonitor result for {Channel}: {Result}", channel, result);
+        return !string.IsNullOrEmpty(result) && !result.Contains("No such", StringComparison.OrdinalIgnoreCase);
     }
 
     public async Task<bool> StopMonitorAsync(string channel, CancellationToken ct = default)
@@ -179,6 +231,95 @@ public class AsteriskAmiClient : IAsteriskAmiClient
             ["Channel"] = channel
         }, ct);
         return result == "Success";
+    }
+
+    public async Task<string> OriginateCallAsync(
+        string channel,
+        string? context = null,
+        string? extension = null,
+        int timeout = 30,
+        string? callerId = null,
+        bool async = true,
+        CancellationToken ct = default)
+    {
+        var parameters = new Dictionary<string, string>
+        {
+            ["Channel"] = channel,
+            ["Timeout"] = (timeout * 1000).ToString(),
+            ["Async"] = async ? "true" : "false"
+        };
+        if (!string.IsNullOrEmpty(context)) parameters["Context"] = context;
+        if (!string.IsNullOrEmpty(extension)) parameters["Extension"] = extension;
+        if (!string.IsNullOrEmpty(callerId)) parameters["CallerID"] = callerId;
+
+        return await SendActionAsync("Originate", parameters, ct);
+    }
+
+    public async Task<string> HangupChannelAsync(string channel, CancellationToken ct = default)
+    {
+        return await SendActionAsync("Hangup", new Dictionary<string, string>
+        {
+            ["Channel"] = channel
+        }, ct);
+    }
+
+    public async Task<string> ParkChannelAsync(string channel, int timeout = 45, CancellationToken ct = default)
+    {
+        return await SendActionAsync("Park", new Dictionary<string, string>
+        {
+            ["Channel"] = channel,
+            ["Timeout"] = timeout.ToString()
+        }, ct);
+    }
+
+    public async Task<List<Dictionary<string, string>>> GetPjsipEndpointsAsync(CancellationToken ct = default)
+    {
+        var result = await SendActionAsync("PJSIPShowEndpoints", new Dictionary<string, string>(), ct);
+        return new List<Dictionary<string, string>>();
+    }
+
+    public async Task<List<Dictionary<string, string>>> GetSipPeersAsync(CancellationToken ct = default)
+    {
+        var result = await SendActionAsync("SIPshowpeers", new Dictionary<string, string>(), ct);
+        return new List<Dictionary<string, string>>();
+    }
+
+    public async Task<string> ExecuteCliCommandAsync(string command, CancellationToken ct = default)
+    {
+        var actionId = Guid.NewGuid().ToString("N")[..8];
+        var tcs = new TaskCompletionSource<Dictionary<string, string>>();
+        _pendingActions[actionId] = tcs;
+
+        try
+        {
+            await _sendLock.WaitAsync(ct);
+            try
+            {
+                await _writer!.WriteLineAsync("Action: Command");
+                await _writer.WriteLineAsync($"ActionID: {actionId}");
+                await _writer.WriteLineAsync($"Command: {command}");
+                await _writer.WriteLineAsync();
+            }
+            finally
+            {
+                _sendLock.Release();
+            }
+
+            var completed = await Task.WhenAny(tcs.Task, Task.Delay(_config.CommandTimeoutMs, ct));
+            if (completed == tcs.Task)
+            {
+                var headers = await tcs.Task;
+                var output = headers.TryGetValue("Output", out var out1) ? out1 : "";
+                if (headers.TryGetValue("Output", out var out2))
+                    output += "\n" + out2;
+                return output;
+            }
+            return "Error: Timeout";
+        }
+        finally
+        {
+            _pendingActions.TryRemove(actionId, out _);
+        }
     }
 
     public async Task<Dictionary<string, string>?> GetChannelVariableAsync(string channel, string variable, CancellationToken ct = default)
@@ -274,6 +415,13 @@ public class AsteriskAmiClient : IAsteriskAmiClient
                     if (!string.IsNullOrEmpty(evt.Event))
                     {
                         _logger.LogDebug("AMI Event: {Event}", evt.Event);
+                        if (evt.Event is "Newchannel" or "Newstate" or "ChannelConnected" or "DialBegin" or "DialEnd")
+                        {
+                            _logger.LogInformation("AMI Key Event: {Event} Channel={Channel} CallerID={CallerID}",
+                                evt.Event,
+                                evt.Headers.GetValueOrDefault("Channel", "?"),
+                                evt.Headers.GetValueOrDefault("CallerIDNum", "?"));
+                        }
                     }
                 }
             }

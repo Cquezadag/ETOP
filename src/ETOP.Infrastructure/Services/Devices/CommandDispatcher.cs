@@ -17,7 +17,7 @@ public class CommandDispatcher : ICommandDispatcher
     private readonly IAdapterHost _adapterHost;
     private readonly IAdapterRegistry _adapterRegistry;
     private readonly IAdapterDiagnostics _diagnostics;
-    private readonly ICallRecordingService _recordingService;
+    private readonly IAsteriskCallService _callService;
     private readonly ConcurrentDictionary<Guid, CancellationTokenSource> _inflightCommands = new();
     private readonly ILogger<CommandDispatcher> _logger;
 
@@ -26,14 +26,14 @@ public class CommandDispatcher : ICommandDispatcher
         IAdapterHost adapterHost,
         IAdapterRegistry adapterRegistry,
         IAdapterDiagnostics diagnostics,
-        ICallRecordingService recordingService,
+        IAsteriskCallService callService,
         ILogger<CommandDispatcher> logger)
     {
         _context = context;
         _adapterHost = adapterHost;
         _adapterRegistry = adapterRegistry;
         _diagnostics = diagnostics;
-        _recordingService = recordingService;
+        _callService = callService;
         _logger = logger;
     }
 
@@ -72,6 +72,31 @@ public class CommandDispatcher : ICommandDispatcher
             try
             {
                 _diagnostics.LogCommandDispatched(adapterId, command.Id, command.CommandType);
+                var isVoiceCall = command.CommandType.Equals("ATD", StringComparison.OrdinalIgnoreCase);
+
+                if (isVoiceCall)
+                {
+                    var phoneNumber = command.Parameters?.GetValueOrDefault("number")?.ToString() ?? "unknown";
+                    var tenantId = command.TenantId;
+
+                    _logger.LogInformation("ATD via AMI Originate: {Number} for device {DeviceId}", phoneNumber, command.DeviceId);
+                    var callResult = await _callService.DialAsync(tenantId, command.DeviceId, phoneNumber, cts.Token);
+
+                    var duration = DateTime.UtcNow - startTime;
+                    if (callResult.Success)
+                    {
+                        _diagnostics.LogCommandCompleted(adapterId, command.Id, duration, true);
+                        var output = $"Call initiated via Asterisk.\nChannel: {callResult.Channel}\nRecording: {callResult.RecordingId ?? "none"}";
+                        _logger.LogInformation("ATD Originate success: {Channel}", callResult.Channel);
+                        return CommandResult.Succeeded(output, duration);
+                    }
+                    else
+                    {
+                        _diagnostics.LogCommandCompleted(adapterId, command.Id, duration, false);
+                        _logger.LogWarning("ATD Originate failed: {Error}", callResult.Error);
+                        return CommandResult.Failed(callResult.Error ?? "Originate failed", "ORIGINATE_FAILED");
+                    }
+                }
 
                 var configuration = new AdapterConfiguration(
                     adapterId,
@@ -84,39 +109,18 @@ public class CommandDispatcher : ICommandDispatcher
                     ? $"{command.CommandType} {string.Join(" ", command.Parameters.Select(p => p.Value))}"
                     : command.CommandType;
                 var commandBytes = System.Text.Encoding.UTF8.GetBytes(commandPayload);
-                var isVoiceCall = command.CommandType.Equals("ATD", StringComparison.OrdinalIgnoreCase);
-                var timeout = isVoiceCall ? TimeSpan.FromSeconds(30) : (TimeSpan?)null;
+                var timeout = (TimeSpan?)null;
                 var responseBytes = await connection.SendAndReceiveAsync(commandBytes, timeout, cts.Token);
 
-                var duration = DateTime.UtcNow - startTime;
-                var output = System.Text.Encoding.UTF8.GetString(responseBytes);
+                var duration2 = DateTime.UtcNow - startTime;
+                var output2 = System.Text.Encoding.UTF8.GetString(responseBytes);
 
-                _diagnostics.LogCommandCompleted(adapterId, command.Id, duration, true);
+                _diagnostics.LogCommandCompleted(adapterId, command.Id, duration2, true);
 
                 _logger.LogInformation("Command {CommandId} dispatched successfully in {Duration}ms",
-                    command.Id, duration.TotalMilliseconds);
+                    command.Id, duration2.TotalMilliseconds);
 
-                if (isVoiceCall)
-                {
-                    var phoneNumber = command.Parameters?.GetValueOrDefault("number")?.ToString() ?? "unknown";
-                    var tenantId = command.TenantId;
-                    var asteriskChannel = $"SIP/inmarsat-{phoneNumber}";
-                    var asteriskUniqueId = command.Id.ToString();
-                    try
-                    {
-                        var recording = await _recordingService.StartRecordingAsync(
-                            tenantId, command.DeviceId, phoneNumber,
-                            asteriskChannel, asteriskUniqueId, cts.Token);
-                        if (recording != null)
-                            _logger.LogInformation("AMI Monitor started for command {CommandId} on {Channel}", command.Id, asteriskChannel);
-                    }
-                    catch (Exception recEx)
-                    {
-                        _logger.LogWarning(recEx, "Failed to start AMI recording for command {CommandId}", command.Id);
-                    }
-                }
-
-                return CommandResult.Succeeded(output, duration);
+                return CommandResult.Succeeded(output2, duration2);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {

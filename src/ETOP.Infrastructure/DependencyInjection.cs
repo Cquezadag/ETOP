@@ -128,6 +128,9 @@ public static class DependencyInjection
             configuration.GetSection("AsteriskAmi"));
         services.AddSingleton<ETOP.Infrastructure.Recordings.IAsteriskAmiClient, ETOP.Infrastructure.Recordings.AsteriskAmiClient>();
         services.AddSingleton<ETOP.Infrastructure.Recordings.ICallRecordingService, ETOP.Infrastructure.Recordings.CallRecordingService>();
+        services.AddSingleton<ETOP.Infrastructure.Recordings.IAsteriskCallService, ETOP.Infrastructure.Recordings.AsteriskCallService>();
+        services.Configure<ETOP.Infrastructure.Recordings.AsteriskCallConfig>(
+            configuration.GetSection("AsteriskCall"));
         services.AddHostedService<ETOP.Infrastructure.Recordings.AsteriskAmiHostedService>();
 
         return services;

@@ -1,0 +1,275 @@
+using ETOP.Application.Common.Interfaces;
+using ETOP.Domain.Recordings.Entities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace ETOP.Infrastructure.Recordings;
+
+public interface IAsteriskCallService
+{
+    Task<CallResult> DialAsync(Guid tenantId, Guid deviceId, string phoneNumber, CancellationToken ct = default);
+    Task<bool> HangupAsync(string channel, CancellationToken ct = default);
+    bool IsCallActive { get; }
+    string? ActiveChannel { get; }
+}
+
+public class CallResult
+{
+    public bool Success { get; set; }
+    public string? Channel { get; set; }
+    public string? RecordingId { get; set; }
+    public string? Error { get; set; }
+    public TimeSpan Duration { get; set; }
+}
+
+public class AsteriskCallService : IAsteriskCallService
+{
+    private readonly IAsteriskAmiClient _amiClient;
+    private readonly ICallRecordingService _recordingService;
+    private readonly AsteriskCallConfig _config;
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly ILogger<AsteriskCallService> _logger;
+
+    public bool IsCallActive { get; private set; }
+    public string? ActiveChannel { get; private set; }
+
+    public AsteriskCallService(
+        IAsteriskAmiClient amiClient,
+        ICallRecordingService recordingService,
+        IOptions<AsteriskCallConfig> config,
+        IServiceScopeFactory scopeFactory,
+        ILogger<AsteriskCallService> logger)
+    {
+        _amiClient = amiClient;
+        _recordingService = recordingService;
+        _config = config.Value;
+        _scopeFactory = scopeFactory;
+        _logger = logger;
+
+        _amiClient.OnEvent += HandleAmiEvent;
+    }
+
+    private void HandleAmiEvent(AsteriskEvent evt)
+    {
+        if (evt.Event == "Hangup" && evt.Headers.TryGetValue("Channel", out var ch))
+        {
+            if (ch == ActiveChannel)
+            {
+                _logger.LogInformation("AMI Hangup event on active channel {Channel}", ch);
+                IsCallActive = false;
+                ActiveChannel = null;
+            }
+        }
+    }
+
+    public async Task<CallResult> DialAsync(Guid tenantId, Guid deviceId, string phoneNumber, CancellationToken ct = default)
+    {
+        if (!_config.Enabled)
+            return new CallResult { Success = false, Error = "Asterisk call routing is disabled" };
+
+        if (!_amiClient.IsConnected)
+            return new CallResult { Success = false, Error = "AMI not connected" };
+
+        var startTime = DateTime.UtcNow;
+
+        var cleanNumber = new string(phoneNumber.Where(char.IsDigit).ToArray());
+        var fullNumber = _config.DialPrefix + cleanNumber;
+        var originateChannel = $"Local/{fullNumber}@from-internal";
+        var context = string.Empty;
+        var extension = string.Empty;
+        var callerId = $"{_config.OriginateExtension} <{_config.OriginateExtension}>";
+
+        var capturedChannel = string.Empty;
+        var tcs = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        void OnAmiEvent(AsteriskEvent evt)
+        {
+            if (evt.Event is "Newchannel" or "Newstate" or "ChannelConnected")
+            {
+                if (evt.Headers.TryGetValue("Channel", out var ch) &&
+                    ch.StartsWith("PJSIP/") &&
+                    ch.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase))
+                {
+                    capturedChannel = ch;
+                    _logger.LogInformation("Captured trunk channel from AMI event: {Channel}", ch);
+                    tcs.TrySetResult(ch);
+                }
+            }
+        }
+
+        _amiClient.OnEvent += OnAmiEvent;
+        try
+        {
+            _logger.LogInformation(
+                "AMI Originate Local: Channel={Channel}, CallerID={CallerId}",
+                originateChannel, callerId);
+
+            var result = await _amiClient.OriginateCallAsync(
+                channel: originateChannel,
+                context: context,
+                extension: extension,
+                timeout: _config.CallTimeoutSeconds,
+                callerId: callerId,
+                async: true,
+                ct: ct);
+
+            if (result != "Success")
+            {
+                _logger.LogWarning("AMI Originate failed: {Result}", result);
+                return new CallResult
+                {
+                    Success = false,
+                    Error = $"AMI Originate failed: {result}",
+                    Duration = DateTime.UtcNow - startTime
+                };
+            }
+
+            await Task.Delay(2000, ct);
+
+            var completedTask = await Task.WhenAny(tcs.Task, Task.Delay(3000, ct));
+            if (completedTask == tcs.Task)
+                capturedChannel = await tcs.Task;
+
+            if (string.IsNullOrEmpty(capturedChannel))
+            {
+                _logger.LogInformation("Attempting CLI channel discovery via AMI Command");
+                capturedChannel = await DiscoverChannelViaCliAsync(ct);
+            }
+
+            if (string.IsNullOrEmpty(capturedChannel))
+                capturedChannel = $"PJSIP/{_config.SipTrunk}-{fullNumber}";
+
+            ActiveChannel = capturedChannel;
+            IsCallActive = true;
+
+            _logger.LogInformation("Call initiated via Asterisk: {Originate} -> Trunk: {Trunk}",
+                originateChannel, capturedChannel);
+
+            var recording = await StartRecordingAsync(tenantId, deviceId, phoneNumber, capturedChannel, ct);
+
+            return new CallResult
+            {
+                Success = true,
+                Channel = capturedChannel,
+                RecordingId = recording?.Id.ToString(),
+                Duration = DateTime.UtcNow - startTime
+            };
+        }
+        finally
+        {
+            _amiClient.OnEvent -= OnAmiEvent;
+        }
+    }
+
+    private async Task<string?> DiscoverChannelViaCliAsync(CancellationToken ct)
+    {
+        try
+        {
+            var result = await _amiClient.ExecuteCliCommandAsync("core show channels like addpac_isatdock", ct);
+            _logger.LogInformation("CLI core show channels result: {Result}", result);
+
+            if (string.IsNullOrEmpty(result)) return null;
+
+            var lines = result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var line in lines)
+            {
+                if (line.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase) &&
+                    (line.Contains("Up", StringComparison.OrdinalIgnoreCase) || line.Contains("Ring", StringComparison.OrdinalIgnoreCase)))
+                {
+                    var trimmedLine = line.Trim();
+                    var firstSpace = trimmedLine.IndexOf(' ');
+                    if (firstSpace > 0)
+                    {
+                        var channelName = trimmedLine.Substring(0, firstSpace);
+                        _logger.LogInformation("Discovered active trunk channel: {Channel}", channelName);
+                        return channelName;
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to discover channel via CLI");
+        }
+
+        return null;
+    }
+
+    private async Task<CallRecording?> StartRecordingAsync(
+        Guid tenantId, Guid deviceId, string phoneNumber, string channel, CancellationToken ct)
+    {
+        try
+        {
+            var safeFilename = channel.Replace("/", "_").Replace("-", "_");
+            var filename = $"etop_{safeFilename}_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
+
+            await Task.Delay(2000, ct);
+
+            var monitorOk = false;
+            for (int attempt = 1; attempt <= 3; attempt++)
+            {
+                var monitorResult = await _amiClient.MonitorChannelAsync(channel, filename, ct);
+                if (monitorResult)
+                {
+                    monitorOk = true;
+                    _logger.LogInformation("Monitor started (attempt {Attempt}) on {Channel}", attempt, channel);
+                    break;
+                }
+                _logger.LogWarning("Monitor attempt {Attempt} failed on {Channel}, retrying", attempt, channel);
+                await Task.Delay(1500, ct);
+            }
+
+            var mixOk = false;
+            if (!monitorOk)
+            {
+                _logger.LogInformation("Falling back to MixMonitor action for {Channel}", channel);
+                mixOk = await _amiClient.MixMonitorActionAsync(channel, filename, ct);
+                if (!mixOk)
+                {
+                    _logger.LogInformation("Falling back to MixMonitor CLI for {Channel}", channel);
+                    mixOk = await _amiClient.MixMonitorChannelAsync(channel, filename, ct);
+                }
+            }
+
+            var recording = await _recordingService.StartRecordingAsync(
+                tenantId, deviceId, phoneNumber, channel, filename, ct);
+
+            if (recording != null)
+                _logger.LogInformation("Recording metadata saved: {Id} on {Channel} (Monitor={Monitor}, Mix={Mix})",
+                    recording.Id, channel, monitorOk, mixOk);
+            else
+                _logger.LogWarning("Failed to save recording metadata for {Channel}", channel);
+
+            return recording;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to start recording (non-critical)");
+            return null;
+        }
+    }
+
+    public async Task<bool> HangupAsync(string channel, CancellationToken ct = default)
+    {
+        try
+        {
+            var result = await _amiClient.HangupChannelAsync(channel, ct);
+            if (result == "Success")
+            {
+                _logger.LogInformation("Hangup sent to {Channel}", channel);
+                IsCallActive = false;
+                ActiveChannel = null;
+                return true;
+            }
+            _logger.LogWarning("Hangup failed for {Channel}: {Result}", channel, result);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error hanging up {Channel}", channel);
+            return false;
+        }
+    }
+}

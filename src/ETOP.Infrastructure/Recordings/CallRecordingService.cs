@@ -119,15 +119,6 @@ public class CallRecordingService : ICallRecordingService
     {
         try
         {
-            var filename = $"etop_{asteriskUniqueId}_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
-
-            var result = await _amiClient.MonitorChannelAsync(asteriskChannel, filename, ct);
-            if (!result)
-            {
-                _logger.LogWarning("Failed to monitor channel {Channel}", asteriskChannel);
-                return null;
-            }
-
             var recording = new CallRecording
             {
                 TenantId = tenantId,
@@ -138,7 +129,7 @@ public class CallRecordingService : ICallRecordingService
                 Status = "Recording",
                 AsteriskChannel = asteriskChannel,
                 AsteriskUniqueId = asteriskUniqueId,
-                RecordingPath = filename + ".wav",
+                RecordingPath = asteriskUniqueId + ".wav",
                 Format = "wav",
                 SampleRate = 8000
             };
