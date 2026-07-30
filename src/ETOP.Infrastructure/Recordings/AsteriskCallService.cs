@@ -66,10 +66,13 @@ public class AsteriskCallService : IAsteriskCallService
             // Detect if backend says "in call" but the channel is gone
             if (IsCallActive && !string.IsNullOrEmpty(ActiveChannel))
             {
-                var isAlive = await IsChannelAliveAsync(ActiveChannel);
-                if (!isAlive)
+                // Check if ANY PJSIP/addpac_isatdock channel is still active
+                // (not just the specific channel we captured, because
+                // channels can be recreated with new IDs after hangup)
+                var anyActive = await AnyTrunkChannelActiveAsync();
+                if (!anyActive)
                 {
-                    _logger.LogInformation("Periodic check: channel {Channel} no longer alive, clearing state", ActiveChannel);
+                    _logger.LogInformation("Periodic check: no trunk channels active, clearing state");
                     IsCallActive = false;
                     ActiveChannel = null;
                     ActivePhoneNumber = null;
@@ -86,6 +89,38 @@ public class AsteriskCallService : IAsteriskCallService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error in periodic channel check");
+        }
+    }
+
+    private async Task<bool> AnyTrunkChannelActiveAsync()
+    {
+        try
+        {
+            var result = await _amiClient.ExecuteCliCommandAsync(
+                "core show channels like PJSIP/addpac_isatdock", CancellationToken.None);
+            if (string.IsNullOrEmpty(result)) return false;
+
+            // Check if any channel is not in "Down" state
+            // Format: "PJSIP/addpac_isatdock-XXXX  Location  State  App"
+            // If a channel is Up/Ringing, the call is still active
+            var lines = result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var raw in lines)
+            {
+                var line = raw.Trim();
+                if (!line.StartsWith("PJSIP/addpac_isatdock-")) continue;
+                if (line.Contains("Channel") && line.Contains("Location")) continue;
+                // If state is NOT "Down", the call is active
+                if (!line.Contains(" Down ") && !line.Contains("(None)"))
+                {
+                    _logger.LogDebug("Trunk channel still active: {Line}", line);
+                    return true;
+                }
+            }
+            return false;
+        }
+        catch
+        {
+            return true; // On error, assume still alive to be safe
         }
     }
 
@@ -293,7 +328,15 @@ public class AsteriskCallService : IAsteriskCallService
         // dial pattern 9., leaving 00870776999999 for the ADDPAC.
         // We keep the DialPrefix for now since removing it changes the
         // number format that FreePBX expects.
-        var fullNumber = _config.DialPrefix + normalizedNumber;
+        // For ETOP: do NOT prepend the 9. The FreePBX Outbound Route
+        // is configured to consume the 9 prefix and prepend it back.
+        // The user reports that ETOP should send the international
+        // format directly (e.g. 0051946268130) without the 9 prefix.
+        // The FreePBX dialplan will route the call to addpac_isatdock
+        // via the "9." pattern, consuming the 9 if present, or via
+        // a "0." pattern if added. For now, we pass the number as-is
+        // to the Local channel and let the FreePBX dialplan decide.
+        var fullNumber = normalizedNumber;
 
         // Use the /n flag (noshort) to prevent Asterisk from optimizing
         // the two Local channels (;1 and ;2) into one. This ensures the bridge
