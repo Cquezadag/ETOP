@@ -332,11 +332,13 @@ public class AsteriskCallService : IAsteriskCallService
         // is configured to consume the 9 prefix and prepend it back.
         // The user reports that ETOP should send the international
         // format directly (e.g. 0051946268130) without the 9 prefix.
-        // The FreePBX dialplan will route the call to addpac_isatdock
-        // via the "9." pattern, consuming the 9 if present, or via
-        // a "0." pattern if added. For now, we pass the number as-is
-        // to the Local channel and let the FreePBX dialplan decide.
-        var fullNumber = normalizedNumber;
+        // The FreePBX Outbound Route has pattern "9." which prepends
+        // the dial prefix 9 to match. We MUST prepend 9 so the
+        // dialplan matches the 9. pattern. The dialplan will then
+        // consume the 9 and dial the remaining 0051946268130 to the
+        // addpac_isatdock trunk. This is the only way the Outbound
+        // Route configured by the user will match the call.
+        var fullNumber = _config.DialPrefix + normalizedNumber;
 
         // Use the /n flag (noshort) to prevent Asterisk from optimizing
         // the two Local channels (;1 and ;2) into one. This ensures the bridge
