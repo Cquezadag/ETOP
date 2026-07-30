@@ -484,23 +484,80 @@ public class AsteriskCallService : IAsteriskCallService
     {
         try
         {
+            var success = false;
+
+            // Step 1: Hangup the PJSIP trunk channel
             var result = await _amiClient.HangupChannelAsync(channel, ct);
             if (result == "Success")
             {
-                _logger.LogInformation("Hangup sent to {Channel}", channel);
-                IsCallActive = false;
-                ActiveChannel = null;
-                ActivePhoneNumber = null;
-                CallStartedAt = null;
-                return true;
+                _logger.LogInformation("Hangup sent to trunk channel {Channel}", channel);
+                success = true;
             }
-            _logger.LogWarning("Hangup failed for {Channel}: {Result}", channel, result);
-            return false;
+            else
+            {
+                _logger.LogWarning("Hangup failed for trunk channel {Channel}: {Result}", channel, result);
+            }
+
+            // Step 2: Force-hangup ALL related channels to release the ADDPAC FXO port.
+            // This includes the Local channels (;1, ;2) that the Originate created.
+            // Without this, the ADDPAC stays BUSY because the bridge holds the FXO port.
+            await ForceHangupAllRelatedChannelsAsync(ct);
+
+            // Clear state
+            IsCallActive = false;
+            ActiveChannel = null;
+            ActivePhoneNumber = null;
+            CallStartedAt = null;
+
+            return success;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error hanging up {Channel}", channel);
             return false;
+        }
+    }
+
+    private async Task ForceHangupAllRelatedChannelsAsync(CancellationToken ct)
+    {
+        try
+        {
+            // Get ALL active channels from Asterisk
+            var result = await _amiClient.ExecuteCliCommandAsync("core show channels", ct);
+            if (string.IsNullOrEmpty(result)) return;
+
+            // Find and hangup any PJSIP/addpac_isatdock-* channels
+            // and any Local/*@from-internal channels that are part of
+            // a call we originated. This releases the ADDPAC FXO port.
+            var lines = result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            foreach (var raw in lines)
+            {
+                var line = raw.Trim();
+                if (string.IsNullOrEmpty(line)) continue;
+                if (line.Contains("Channel") && line.Contains("Location")) continue;
+
+                // Only hangup channels related to our addpac trunk
+                // or Local channels from from-internal context
+                if (line.StartsWith("PJSIP/addpac_isatdock-") ||
+                    (line.StartsWith("Local/") && line.Contains("@from-internal")))
+                {
+                    var channelName = line.Split(' ', 2)[0];
+                    if (channelName.Contains("Channel")) continue;
+                    _logger.LogInformation("Force-hangup: {Channel}", channelName);
+                    try
+                    {
+                        await _amiClient.HangupChannelAsync(channelName, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Force-hangup failed for {Channel}", channelName);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error force-hanging up channels");
         }
     }
 }
