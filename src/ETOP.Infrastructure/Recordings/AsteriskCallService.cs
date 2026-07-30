@@ -280,10 +280,19 @@ public class AsteriskCallService : IAsteriskCallService
         // For ETOP calls: do NOT prepend the dial prefix (9).
         // The 9 prefix is only needed when the phone extension 1003 dials
         // through FreePBX dialplan (pattern 9.) to route to the satellite trunk.
-        // For ETOP: use the SAME flow as the anexo 1003 extension.
-        // The anexo 1003 dials 90051946268130 which routes through
-        // FreePBX Outbound Route (9.) to the addpac_isatdock trunk.
-        // The 9 is consumed by the dialplan and 0051946268130 is sent to ADDPAC.
+        // For ETOP, we pass the number directly to the Local channel.
+        // The FreePBX Outbound Route has prepend 9 configured, so when
+        // the dialplan executes, it will prepend 9 to the number and
+        // route to addpac_isatdock. This creates only 1 PJSIP channel
+        // per call (no double-leg issue with the ADDPAC's 1 FXO port).
+        // However, since the user reports the 9 IS being prepended by ETOP
+        // (from the log), the actual FreePBX Outbound Route behavior is:
+        // when receiving "00870776999999" via Local channel, it processes
+        // the number and prepends 9, making it "900870776999999" which the
+        // dialplan routes to addpac_isatdock. The 9 is consumed by the
+        // dial pattern 9., leaving 00870776999999 for the ADDPAC.
+        // We keep the DialPrefix for now since removing it changes the
+        // number format that FreePBX expects.
         var fullNumber = _config.DialPrefix + normalizedNumber;
 
         // Use the /n flag (noshort) to prevent Asterisk from optimizing
