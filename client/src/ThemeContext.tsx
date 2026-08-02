@@ -42,6 +42,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             light: mode === 'dark' ? '#c4b5fd' : '#8b5cf6',
             dark: mode === 'dark' ? '#8b5cf6' : '#5b21b6',
           },
+          success: {
+            main: mode === 'dark' ? '#22c55e' : '#16a34a',
+            contrastText: '#ffffff',
+          },
+          error: {
+            main: mode === 'dark' ? '#ef4444' : '#dc2626',
+            contrastText: '#ffffff',
+          },
+          warning: {
+            main: mode === 'dark' ? '#eab308' : '#d97706',
+            contrastText: '#ffffff',
+          },
+          info: {
+            main: mode === 'dark' ? '#0ea5e9' : '#0284c7',
+            contrastText: '#ffffff',
+          },
           background: {
             default: mode === 'dark' ? '#0f172a' : '#f8fafc', // Slate 900 / Slate 50
             paper: mode === 'dark' ? '#1e293b' : '#ffffff',   // Slate 800 / White
@@ -65,7 +81,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           ].join(','),
         },
         shape: {
-          borderRadius: 8,
+          borderRadius: 12,
         },
         components: {
           MuiButton: {
@@ -73,16 +89,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
               root: {
                 textTransform: 'none',
                 fontWeight: 600,
+                borderRadius: 8,
               },
             },
           },
           MuiCard: {
             styleOverrides: {
               root: {
-                backgroundImage: 'none', // Remove the default overlay in dark mode for a cleaner look
+                backgroundImage: 'none', 
                 boxShadow: mode === 'dark' 
-                  ? '0px 4px 20px rgba(0, 0, 0, 0.5)'
-                  : '0px 4px 20px rgba(0, 0, 0, 0.05)',
+                  ? '0px 8px 30px rgba(0, 0, 0, 0.4)'
+                  : '0px 2px 12px rgba(15, 23, 42, 0.08)',
+                border: mode === 'dark' ? '1px solid #334155' : '1px solid #e2e8f0',
               }
             }
           }
