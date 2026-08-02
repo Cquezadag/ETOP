@@ -61,6 +61,7 @@ export default function RulesPage() {
   const [form, setForm] = useState({
     ruleId: '', name: '', description: '', streamName: '', metricName: '',
     operator: 'LessThan', threshold: 0, severity: 'Medium',
+    isActive: true, duration: "00:01:00", deviceType: null as string | null
   });
   const canCreate = hasPermission('alarm:create');
   const canUpdate = hasPermission('alarm:update');
@@ -74,7 +75,7 @@ export default function RulesPage() {
       await createRule.mutateAsync(form);
       setShowCreate(false);
     }
-    setForm({ ruleId: '', name: '', description: '', streamName: '', metricName: '', operator: 'LessThan', threshold: 0, severity: 'Medium' });
+    setForm({ ruleId: '', name: '', description: '', streamName: '', metricName: '', operator: 'LessThan', threshold: 0, severity: 'Medium', isActive: true, duration: "00:01:00", deviceType: null });
   };
 
   const handleDelete = async (id: string) => {

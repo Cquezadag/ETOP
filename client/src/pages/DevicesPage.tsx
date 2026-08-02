@@ -2,14 +2,35 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDevices, useDeleteDevice } from '../hooks/useDevices';
 import { useAuth } from '../auth/AuthContext';
+import {
+  Box,
+  Typography,
+  Button,
+  TextField,
+  MenuItem,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Chip,
+  CircularProgress,
+  Alert,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 
-const statusColors: Record<string, string> = {
-  Online: '#22c55e',
-  Offline: '#8888aa',
-  Degraded: '#eab308',
-  Maintenance: '#f97316',
-  Decommissioned: '#ef4444',
-};
+function getStatusColor(status: string): "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning" {
+  switch (status) {
+    case 'Online': return 'success';
+    case 'Offline': return 'default';
+    case 'Degraded': return 'warning';
+    case 'Maintenance': return 'warning';
+    case 'Decommissioned': return 'error';
+    default: return 'default';
+  }
+}
 
 export default function DevicesPage() {
   const navigate = useNavigate();
@@ -28,172 +49,140 @@ export default function DevicesPage() {
   };
 
   return (
-    <div style={{ padding: 24, maxWidth: 1400 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#e0e0ff', margin: 0 }}>Devices</h1>
+    <Box>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+        <Typography variant="h4" sx={{ fontWeight: 700 }}>Devices</Typography>
         {canCreate && (
-          <button
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<AddIcon />}
             onClick={() => navigate('/devices/new')}
-            style={{
-              padding: '10px 20px',
-              borderRadius: 8,
-              background: 'linear-gradient(135deg, #60a5fa, #a78bfa)',
-              border: 'none',
-              color: '#fff',
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
           >
-            + New Device
-          </button>
+            New Device
+          </Button>
         )}
-      </div>
+      </Box>
 
       {/* Filters */}
-      <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
-        <input
-          type="text"
-          placeholder="Search devices..."
+      <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
+        <TextField
+          label="Search devices..."
+          variant="outlined"
+          size="small"
           value={search}
-          onChange={e => setSearch(e.target.value)}
-          style={{
-            flex: 1,
-            padding: '10px 14px',
-            borderRadius: 8,
-            background: '#1a1a2e',
-            border: '1px solid #2a2a4a',
-            color: '#e0e0ff',
-            fontSize: 14,
-            outline: 'none',
-          }}
+          onChange={(e) => setSearch(e.target.value)}
+          sx={{ flex: 1, maxWidth: 400 }}
         />
-        <select
+        <TextField
+          select
+          label="Status"
+          variant="outlined"
+          size="small"
           value={statusFilter}
-          onChange={e => setStatusFilter(e.target.value)}
-          style={{
-            padding: '10px 14px',
-            borderRadius: 8,
-            background: '#1a1a2e',
-            border: '1px solid #2a2a4a',
-            color: '#e0e0ff',
-            fontSize: 14,
-            outline: 'none',
-            minWidth: 150,
-          }}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          sx={{ minWidth: 150 }}
         >
-          <option value="">All Status</option>
-          <option value="Online">Online</option>
-          <option value="Offline">Offline</option>
-          <option value="Degraded">Degraded</option>
-          <option value="Maintenance">Maintenance</option>
-          <option value="Decommissioned">Decommissioned</option>
-        </select>
-      </div>
+          <MenuItem value="">All Status</MenuItem>
+          <MenuItem value="Online">Online</MenuItem>
+          <MenuItem value="Offline">Offline</MenuItem>
+          <MenuItem value="Degraded">Degraded</MenuItem>
+          <MenuItem value="Maintenance">Maintenance</MenuItem>
+          <MenuItem value="Decommissioned">Decommissioned</MenuItem>
+        </TextField>
+      </Box>
 
-      {isLoading && <div style={{ color: '#8888aa', padding: 24 }}>Loading devices...</div>}
-      {error && <div style={{ color: '#ef4444', padding: 24 }}>Error loading devices</div>}
+      {isLoading && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
+          <CircularProgress />
+        </Box>
+      )}
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 3 }}>Error loading devices</Alert>
+      )}
 
       {devices && (
-        <div style={{
-          background: '#1a1a2e',
-          borderRadius: 12,
-          border: '1px solid #2a2a4a',
-          overflow: 'hidden',
-        }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ borderBottom: '1px solid #2a2a4a' }}>
-                {['Name', 'Type', 'Manufacturer', 'Model', 'Status', 'Location', 'Actions'].map(h => (
-                  <th key={h} style={{
-                    padding: '12px 16px',
-                    textAlign: 'left',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    color: '#8888aa',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.05em',
-                  }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
+        <TableContainer component={Paper} elevation={2}>
+          <Table sx={{ minWidth: 650 }} aria-label="devices table">
+            <TableHead sx={{ backgroundColor: 'background.default' }}>
+              <TableRow>
+                <TableCell sx={{ fontWeight: 600 }}>Name</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Type</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Manufacturer</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Model</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>Location</TableCell>
+                <TableCell sx={{ fontWeight: 600 }} align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
               {devices.length === 0 ? (
-                <tr>
-                  <td colSpan={7} style={{ padding: 40, textAlign: 'center', color: '#8888aa' }}>
+                <TableRow>
+                  <TableCell colSpan={7} align="center" sx={{ py: 4, color: 'text.secondary' }}>
                     No devices found. Create your first device to get started.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ) : (
-                devices.map(device => (
-                  <tr key={device.id} style={{ borderBottom: '1px solid #2a2a4a' }}>
-                    <td style={{ padding: '12px 16px', fontSize: 14, fontWeight: 500, color: '#e0e0ff' }}>
+                devices.map((device) => (
+                  <TableRow
+                    key={device.id}
+                    sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { backgroundColor: 'action.hover' } }}
+                  >
+                    <TableCell component="th" scope="row" sx={{ fontWeight: 600 }}>
                       {device.deviceName}
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: 13, color: '#8888aa' }}>
-                      {device.deviceTypeId}
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: 13, color: '#8888aa' }}>
-                      {device.manufacturer}
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: 13, color: '#8888aa' }}>
-                      {device.model}
-                    </td>
-                    <td style={{ padding: '12px 16px' }}>
-                      <span style={{
-                        display: 'inline-block',
-                        padding: '3px 10px',
-                        borderRadius: 12,
-                        fontSize: 12,
-                        fontWeight: 500,
-                        background: `${statusColors[device.status] || '#8888aa'}22`,
-                        color: statusColors[device.status] || '#8888aa',
-                      }}>
-                        {device.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: '12px 16px', fontSize: 13, color: '#8888aa' }}>
-                      {device.deviceLocation || '-'}
-                    </td>
-                    <td style={{ padding: '12px 16px' }}>
-                      <div style={{ display: 'flex', gap: 8 }}>
-                        <button
+                    </TableCell>
+                    <TableCell color="text.secondary">{device.deviceTypeId}</TableCell>
+                    <TableCell color="text.secondary">{device.manufacturer}</TableCell>
+                    <TableCell color="text.secondary">{device.model}</TableCell>
+                    <TableCell>
+                      <Chip
+                        label={device.status}
+                        size="small"
+                        color={getStatusColor(device.status)}
+                        sx={{ fontWeight: 600 }}
+                      />
+                    </TableCell>
+                    <TableCell color="text.secondary">{device.deviceLocation || '-'}</TableCell>
+                    <TableCell align="right">
+                      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          color="success"
                           onClick={() => navigate(`/devices/${device.id}`)}
-                          style={{
-                            padding: '6px 12px', borderRadius: 6,
-                            background: '#1a1a3a', border: '1px solid #2a2a4a',
-                            color: '#22c55e', fontSize: 12, cursor: 'pointer',
-                          }}
-                        >View</button>
+                        >
+                          View
+                        </Button>
                         {canUpdate && (
-                          <button
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            color="primary"
                             onClick={() => navigate(`/devices/${device.id}/edit`)}
-                            style={{
-                              padding: '6px 12px', borderRadius: 6,
-                              background: '#1a1a3a', border: '1px solid #2a2a4a',
-                              color: '#60a5fa', fontSize: 12, cursor: 'pointer',
-                            }}
-                          >Edit</button>
+                          >
+                            Edit
+                          </Button>
                         )}
                         {canDelete && (
-                          <button
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            color="error"
                             onClick={() => handleDelete(device.id, device.deviceName)}
-                            style={{
-                              padding: '6px 12px', borderRadius: 6,
-                              background: '#1a1a3a', border: '1px solid #2a2a4a',
-                              color: '#ef4444', fontSize: 12, cursor: 'pointer',
-                            }}
-                          >Delete</button>
+                          >
+                            Delete
+                          </Button>
                         )}
-                      </div>
-                    </td>
-                  </tr>
+                      </Box>
+                    </TableCell>
+                  </TableRow>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
-    </div>
+    </Box>
   );
 }

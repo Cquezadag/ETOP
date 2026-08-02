@@ -1,14 +1,15 @@
-body {
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* Base resets are handled by MUI's CssBaseline */
+html, body {
   margin: 0;
   padding: 0;
-  background: #0d0d1a;
+  width: 100%;
+  height: 100%;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }

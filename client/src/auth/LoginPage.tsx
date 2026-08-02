@@ -1,5 +1,16 @@
 import React, { useState } from 'react';
 import { useAuth } from './AuthContext';
+import {
+  Box,
+  Card,
+  CardContent,
+  Typography,
+  TextField,
+  Button,
+  Alert,
+  Avatar,
+  Container,
+} from '@mui/material';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -23,128 +34,91 @@ export function LoginPage() {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: '#0d0d1a',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    }}>
-      <div style={{
-        background: '#12122a',
-        borderRadius: 16,
-        padding: 40,
-        width: 400,
-        border: '1px solid #2a2a4a',
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div style={{
-            width: 48,
-            height: 48,
-            borderRadius: 12,
-            background: 'linear-gradient(135deg, #60a5fa, #a78bfa)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 700,
-            fontSize: 20,
-            color: '#fff',
-            margin: '0 auto 16px',
-          }}>
-            E
-          </div>
-          <h1 style={{ color: '#e0e0ff', fontSize: 24, margin: 0 }}>ETOP Platform</h1>
-          <p style={{ color: '#8888aa', fontSize: 13, marginTop: 8 }}>Enterprise Telecom Observability</p>
-        </div>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: 'background.default',
+        backgroundImage: 'radial-gradient(circle at center, rgba(25, 118, 210, 0.05) 0%, transparent 100%)',
+      }}
+    >
+      <Container maxWidth="xs">
+        <Card elevation={4} sx={{ borderRadius: 4 }}>
+          <CardContent sx={{ p: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
+              <Avatar
+                variant="rounded"
+                sx={{
+                  bgcolor: 'primary.main',
+                  width: 56,
+                  height: 56,
+                  mb: 2,
+                  fontWeight: 700,
+                  fontSize: 24,
+                  background: 'linear-gradient(135deg, #1976d2, #9c27b0)',
+                  boxShadow: 2,
+                }}
+              >
+                E
+              </Avatar>
+              <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
+                ETOP Platform
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Enterprise Telecom Observability
+              </Typography>
+            </Box>
 
-        <form onSubmit={handleSubmit}>
-          <div style={{ marginBottom: 16 }}>
-            <label style={{ display: 'block', color: '#8888aa', fontSize: 12, marginBottom: 6 }}>Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              style={{
-                width: '100%',
-                padding: '10px 14px',
-                borderRadius: 8,
-                border: '1px solid #2a2a4a',
-                background: '#1a1a2e',
-                color: '#e0e0ff',
-                fontSize: 14,
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
-            />
-          </div>
+            <form onSubmit={handleSubmit}>
+              <TextField
+                label="Email Address"
+                variant="outlined"
+                fullWidth
+                margin="normal"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoFocus
+              />
+              <TextField
+                label="Password"
+                variant="outlined"
+                fullWidth
+                margin="normal"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
 
-          <div style={{ marginBottom: 24 }}>
-            <label style={{ display: 'block', color: '#8888aa', fontSize: 12, marginBottom: 6 }}>Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              style={{
-                width: '100%',
-                padding: '10px 14px',
-                borderRadius: 8,
-                border: '1px solid #2a2a4a',
-                background: '#1a1a2e',
-                color: '#e0e0ff',
-                fontSize: 14,
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
-            />
-          </div>
+              {error && (
+                <Alert severity="error" sx={{ mt: 2, mb: 2 }}>
+                  {error}
+                </Alert>
+              )}
 
-          {error && (
-            <div style={{
-              padding: '10px 14px',
-              borderRadius: 8,
-              background: '#7f1d1d',
-              color: '#fca5a5',
-              fontSize: 13,
-              marginBottom: 16,
-            }}>
-              {error}
-            </div>
-          )}
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                fullWidth
+                size="large"
+                disabled={loading}
+                sx={{ mt: 3, mb: 2, py: 1.5 }}
+              >
+                {loading ? 'Signing in...' : 'Sign In'}
+              </Button>
+            </form>
 
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: '100%',
-              padding: '12px',
-              borderRadius: 8,
-              border: 'none',
-              background: loading ? '#4a4a6a' : 'linear-gradient(135deg, #60a5fa, #a78bfa)',
-              color: '#fff',
-              fontSize: 14,
-              fontWeight: 600,
-              cursor: loading ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
-
-        <div style={{
-          marginTop: 24,
-          padding: 12,
-          background: '#1a1a2e',
-          borderRadius: 8,
-          color: '#8888aa',
-          fontSize: 11,
-          textAlign: 'center',
-        }}>
-          Sprint 7 — Internal Beta
-        </div>
-      </div>
-    </div>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center', mt: 3 }}>
+              Sprint 7 — Internal Beta
+            </Typography>
+          </CardContent>
+        </Card>
+      </Container>
+    </Box>
   );
 }

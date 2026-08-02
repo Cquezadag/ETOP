@@ -53,8 +53,9 @@ export default function NotificationPreferencesPage() {
   const handleSubmit = async () => {
     const payload = {
       ...form,
-      ruleId: form.ruleId || undefined,
-      severityFilter: form.severityFilter || undefined,
+      ruleId: form.ruleId || null,
+      severityFilter: form.severityFilter || null,
+      isEnabled: true,
     };
     if (editingPref) {
       await updatePref.mutateAsync({ id: editingPref.id, updates: payload });

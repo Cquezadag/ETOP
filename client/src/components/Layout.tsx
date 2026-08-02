@@ -1,109 +1,153 @@
 import React from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { useThemeContext } from '../ThemeContext';
+
+import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Avatar from '@mui/material/Avatar';
+import Tooltip from '@mui/material/Tooltip';
+import Container from '@mui/material/Container';
+import Chip from '@mui/material/Chip';
+
+import DashboardIcon from '@mui/material/Icon'; // We'll use specific icons
+import SpeedIcon from '@mui/icons-material/Speed';
+import RouterIcon from '@mui/icons-material/Router';
+import RuleIcon from '@mui/icons-material/Rule';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import GroupIcon from '@mui/icons-material/Group';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import LogoutIcon from '@mui/icons-material/Logout';
 
 const navItems = [
-  { to: '/', label: 'Dashboard', icon: 'D', permission: '' },
-  { to: '/devices', label: 'Devices', icon: 'M', permission: 'device:read' },
-  { to: '/rules', label: 'Alert Rules', icon: 'R', permission: 'alarm:read' },
-  { to: '/notifications', label: 'Notifications', icon: 'N', permission: 'alarm:read' },
-  { to: '/users', label: 'Users', icon: 'U', permission: 'user:read' },
+  { to: '/', label: 'Dashboard', icon: <SpeedIcon fontSize="small" />, permission: '' },
+  { to: '/devices', label: 'Devices', icon: <RouterIcon fontSize="small" />, permission: 'device:read' },
+  { to: '/rules', label: 'Alert Rules', icon: <RuleIcon fontSize="small" />, permission: 'alarm:read' },
+  { to: '/notifications', label: 'Notifications', icon: <NotificationsIcon fontSize="small" />, permission: 'alarm:read' },
+  { to: '/users', label: 'Users', icon: <GroupIcon fontSize="small" />, permission: 'user:read' },
 ];
 
 export default function Layout() {
   const { user, logout, hasPermission } = useAuth();
+  const { mode, toggleTheme } = useThemeContext();
+  const navigate = useNavigate();
 
   const visibleNavItems = navItems.filter(item => !item.permission || hasPermission(item.permission));
 
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: '#0d0d1a',
-      color: '#e0e0ff',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-      display: 'flex',
-    }}>
-      <aside style={{
-        width: 220,
-        background: '#12122a',
-        borderRight: '1px solid #2a2a4a',
-        display: 'flex',
-        flexDirection: 'column',
-        padding: '20px 0',
-        flexShrink: 0,
-      }}>
-        <div style={{ padding: '0 20px 20px', borderBottom: '1px solid #2a2a4a' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{
-              width: 32, height: 32, borderRadius: 8,
-              background: 'linear-gradient(135deg, #60a5fa, #a78bfa)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 700, fontSize: 14, color: '#fff',
-            }}>E</div>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#e0e0ff' }}>ETOP</div>
-              <div style={{ fontSize: 10, color: '#8888aa' }}>v0.8.0</div>
-            </div>
-          </div>
-        </div>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <AppBar position="sticky" color="default" elevation={1} sx={{ backgroundColor: 'background.paper' }}>
+        <Container maxWidth="xl">
+          <Toolbar disableGutters sx={{ justifyContent: 'space-between' }}>
+            {/* Logo Section */}
+            <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => navigate('/')}>
+              <Avatar
+                variant="rounded"
+                sx={{
+                  bgcolor: 'primary.main',
+                  width: 36,
+                  height: 36,
+                  mr: 1.5,
+                  fontWeight: 700,
+                  background: 'linear-gradient(135deg, #1976d2, #9c27b0)',
+                }}
+              >
+                E
+              </Avatar>
+              <Box>
+                <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+                  ETOP
+                </Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: 1 }}>
+                  V0.8.0
+                </Typography>
+              </Box>
+            </Box>
 
-        <nav style={{ flex: 1, padding: '12px 0' }}>
-          {visibleNavItems.map(item => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              style={({ isActive }) => ({
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '10px 20px',
-                color: isActive ? '#e0e0ff' : '#8888aa',
-                background: isActive ? '#1a1a3a' : 'transparent',
-                textDecoration: 'none',
-                fontSize: 14,
-                borderRight: isActive ? '3px solid #60a5fa' : '3px solid transparent',
-                transition: 'all 0.15s',
-              })}
-            >
-              <span style={{
-                width: 24, height: 24, borderRadius: 6,
-                background: '#1a1a3a',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 12, fontWeight: 600,
-              }}>{item.icon}</span>
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div style={{ padding: '16px 20px', borderTop: '1px solid #2a2a4a' }}>
-          {user?.roles && user.roles.length > 0 && (
-            <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
-              {user.roles.map(r => (
-                <span key={r} style={{
-                  padding: '2px 6px', borderRadius: 4,
-                  background: '#1a1a3a',
-                  color: r === 'Admin' ? '#ef4444' : '#8888aa',
-                  fontSize: 10, fontWeight: 600,
-                }}>
-                  {r}
-                </span>
+            {/* Navigation Links */}
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+              {visibleNavItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  style={{ textDecoration: 'none' }}
+                >
+                  {({ isActive }) => (
+                    <Button
+                      variant={isActive ? 'contained' : 'text'}
+                      color={isActive ? 'primary' : 'inherit'}
+                      startIcon={item.icon}
+                      disableElevation
+                      sx={{
+                        px: 2,
+                        borderRadius: 2,
+                        color: isActive ? 'primary.contrastText' : 'text.secondary',
+                        backgroundColor: isActive ? 'primary.main' : 'transparent',
+                        '&:hover': {
+                          backgroundColor: isActive ? 'primary.dark' : 'action.hover',
+                        },
+                      }}
+                    >
+                      {item.label}
+                    </Button>
+                  )}
+                </NavLink>
               ))}
-            </div>
-          )}
-          <div style={{ fontSize: 12, color: '#8888aa', marginBottom: 8 }}>{user?.email}</div>
-          <button onClick={logout} style={{
-            width: '100%', padding: '8px 0', borderRadius: 6,
-            background: '#1a1a3a', border: '1px solid #2a2a4a',
-            color: '#8888aa', fontSize: 12, cursor: 'pointer',
-          }}>Sign Out</button>
-        </div>
-      </aside>
+            </Box>
 
-      <main style={{ flex: 1, overflow: 'auto' }}>
-        <Outlet />
-      </main>
-    </div>
+            {/* Actions Section */}
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>
+                <IconButton onClick={toggleTheme} color="inherit">
+                  {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
+                </IconButton>
+              </Tooltip>
+
+              <Box sx={{ display: 'flex', alignItems: 'center', borderLeft: 1, borderColor: 'divider', pl: 2 }}>
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', mr: 2 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    {user?.email}
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 0.5, mt: 0.5 }}>
+                    {user?.roles?.map((r) => (
+                      <Chip
+                        key={r}
+                        label={r}
+                        size="small"
+                        color={r === 'Admin' ? 'error' : 'default'}
+                        variant={r === 'Admin' ? 'filled' : 'outlined'}
+                        sx={{ height: 20, fontSize: '0.65rem', fontWeight: 600 }}
+                      />
+                    ))}
+                  </Box>
+                </Box>
+                <Tooltip title="Logout">
+                  <IconButton onClick={handleLogout} color="error" size="small" sx={{ border: 1, borderColor: 'error.main' }}>
+                    <LogoutIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            </Box>
+          </Toolbar>
+        </Container>
+      </AppBar>
+
+      <Box component="main" sx={{ flexGrow: 1, p: 3, backgroundColor: 'background.default' }}>
+        <Container maxWidth="xl" disableGutters>
+          <Outlet />
+        </Container>
+      </Box>
+    </Box>
   );
 }
