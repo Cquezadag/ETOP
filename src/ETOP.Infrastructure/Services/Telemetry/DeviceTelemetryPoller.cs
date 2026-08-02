@@ -159,20 +159,18 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 
         if (CommandsInProgress.ContainsKey(device.Id)) return;
 
-        // CPAS - Phone Activity Status (check FIRST to determine poll mode)
+        // CPAS - Phone Activity Status
         var cpasResponse = await SendCommand(connection, "CPAS", cancellationToken);
+        int cpasValue = 0;
         if (cpasResponse != null && cpasResponse.Contains("OK"))
         {
             var data = ExtractData(cpasResponse);
-            var cpasValue = ParseCpasResponse(data);
-            state.IsInCall = cpasValue is 3 or 4;
+            cpasValue = ParseCpasResponse(data);
             telemetryBatch.Add(new TelemetryStream(
                 device.Id, "call-status", "phone-activity", cpasValue, "status", timestamp, 0, 4));
-            telemetryBatch.Add(new TelemetryStream(
-                device.Id, "call-status", "call-active", state.IsInCall ? 1.0 : 0.0, "bool", timestamp, 0, 1));
         }
 
-        // CSQ - Signal Quality (always poll)
+        // CSQ - Signal Quality
         var csqResponse = await SendCommand(connection, "CSQ", cancellationToken);
         if (csqResponse != null && csqResponse.Contains("OK"))
         {
@@ -184,10 +182,31 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                 int.TryParse(parts[0].Trim(), out int rssi) &&
                 int.TryParse(parts[1].Trim(), out int ber))
             {
+                bool wasInCall = state.IsInCall;
+                state.IsInCall = rssi != 55; // User says 55 means idle, 31 means in call
+
                 telemetryBatch.Add(new TelemetryStream(
-                    device.Id, "signal-quality", "rssi", rssi, "dBm", timestamp, 0, 31));
+                    device.Id, "signal-quality", "rssi", rssi, "dBm", timestamp, 0, 60)); // increased max to 60 to fit 55
                 telemetryBatch.Add(new TelemetryStream(
                     device.Id, "signal-quality", "ber", ber, "%", timestamp, 0, 7));
+                telemetryBatch.Add(new TelemetryStream(
+                    device.Id, "call-status", "call-active", state.IsInCall ? 1.0 : 0.0, "bool", timestamp, 0, 1));
+
+                // Force hangup if IDLE
+                if (!state.IsInCall)
+                {
+                    using var scope = _scopeFactory.CreateScope();
+                    var callService = scope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
+                    if (callService != null)
+                    {
+                        bool isAsteriskStuck = callService.IsCallActive && callService.CallStartedAt.HasValue && (DateTime.UtcNow - callService.CallStartedAt.Value).TotalSeconds > 90;
+                        if (wasInCall || isAsteriskStuck)
+                        {
+                            _logger.LogWarning("IsatDock reports IDLE (RSSI={Rssi}, wasInCall={WasInCall}, isStuck={IsStuck}). Forcing hangup to release FXO port.", rssi, wasInCall, isAsteriskStuck);
+                            await callService.ForceHangupActiveCallAsync(cancellationToken);
+                        }
+                    }
+                }
             }
         }
 

@@ -13,6 +13,7 @@ public class ScheduledCallConfiguration : IEntityTypeConfiguration<ScheduledCall
 
         builder.HasKey(e => e.Id);
         builder.Ignore(e => e.DomainEvents);
+        builder.Ignore(e => e.UpdatedAt);
 
         builder.HasIndex(e => e.TenantId).HasDatabaseName("idx_scheduledcalls_tenant");
         builder.HasIndex(e => new { e.TenantId, e.IsEnabled }).HasDatabaseName("idx_scheduledcalls_tenant_enabled");

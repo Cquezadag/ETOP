@@ -75,21 +75,21 @@ public class CommandDispatcher : ICommandDispatcher
                 var isVoiceCall = command.CommandType.Equals("ATD", StringComparison.OrdinalIgnoreCase);
                 var isHangup = command.CommandType.Equals("ATH", StringComparison.OrdinalIgnoreCase);
 
-                if (isHangup && _callService.IsCallActive && !string.IsNullOrEmpty(_callService.ActiveChannel))
+                if (isHangup)
                 {
-                    _logger.LogInformation("ATH via AMI Hangup: {Channel}", _callService.ActiveChannel);
-                    var hangupOk = await _callService.HangupAsync(_callService.ActiveChannel, cts.Token);
-                    var duration = DateTime.UtcNow - startTime;
-                    if (hangupOk)
+                    _logger.LogInformation("Deteniendo llamada en Asterisk para el canal activo (o forzando limpieza)");
+                    
+                    try 
                     {
-                        _diagnostics.LogCommandCompleted(adapterId, command.Id, duration, true);
-                        return CommandResult.Succeeded($"Hung up via Asterisk: {_callService.ActiveChannel}", duration);
+                        await _callService.ForceHangupActiveCallAsync(cts.Token);
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        _diagnostics.LogCommandCompleted(adapterId, command.Id, duration, false);
-                        return CommandResult.Failed("Hangup failed", "HANGUP_FAILED");
+                        _logger.LogWarning(ex, "Asterisk force hangup failed, proceeding to send ATH to device");
                     }
+                    
+                    _logger.LogInformation("Comando de colgado ejecutado en Asterisk. Procediendo a enviar ATH al equipo.");
+                    // DO NOT RETURN HERE, WE MUST SEND ATH TO THE DEVICE
                 }
 
                 if (isVoiceCall)
@@ -97,22 +97,19 @@ public class CommandDispatcher : ICommandDispatcher
                     var phoneNumber = command.Parameters?.GetValueOrDefault("number")?.ToString() ?? "unknown";
                     var tenantId = command.TenantId;
 
-                    _logger.LogInformation("ATD via AMI Originate: {Number} for device {DeviceId}", phoneNumber, command.DeviceId);
+                    _logger.LogInformation("Iniciando grabación y marcación en Asterisk para llamada a {Number} en {DeviceId}", phoneNumber, command.DeviceId);
+                    
                     var callResult = await _callService.DialAsync(tenantId, command.DeviceId, phoneNumber, cts.Token);
-
-                    var duration = DateTime.UtcNow - startTime;
                     if (callResult.Success)
                     {
-                        _diagnostics.LogCommandCompleted(adapterId, command.Id, duration, true);
-                        var output = $"Call initiated via Asterisk.\nChannel: {callResult.Channel}\nRecording: {callResult.RecordingId ?? "none"}";
-                        _logger.LogInformation("ATD Originate success: {Channel}", callResult.Channel);
-                        return CommandResult.Succeeded(output, duration);
+                        _diagnostics.LogCommandCompleted(adapterId, command.Id, DateTime.UtcNow - startTime, true);
+                        return CommandResult.Succeeded("OK", DateTime.UtcNow - startTime);
                     }
                     else
                     {
-                        _diagnostics.LogCommandCompleted(adapterId, command.Id, duration, false);
-                        _logger.LogWarning("ATD Originate failed: {Error}", callResult.Error);
-                        return CommandResult.Failed(callResult.Error ?? "Originate failed", "ORIGINATE_FAILED");
+                        _logger.LogError("Failed to initiate SIP call via Asterisk");
+                        _diagnostics.LogCommandCompleted(adapterId, command.Id, DateTime.UtcNow - startTime, false);
+                        return CommandResult.Failed("Failed to initiate call via Asterisk", "SIP_DIAL_FAILED");
                     }
                 }
 

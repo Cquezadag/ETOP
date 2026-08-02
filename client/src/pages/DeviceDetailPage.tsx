@@ -141,17 +141,27 @@ export default function DeviceDetailPage() {
     enabled: !!id,
   });
 
+  const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
+  const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
+  const isInCall = amiCallActive || (callActive && callActive.value === 1);
+
   useEffect(() => {
     if (activeCall && typeof activeCall.isActive === 'boolean') {
       setAmiCallActive(activeCall.isActive);
       if (activeCall.isActive) {
         if (activeCall.startedAt) {
-          callStartedAtRef.current = new Date(activeCall.startedAt).getTime();
-        } else if (!callStartedAtRef.current) {
-          callStartedAtRef.current = Date.now();
-        }
-        if (activeCall.phoneNumber) {
-          setCurrentPhoneNumber(activeCall.phoneNumber);
+          if (callStartedAtRef.current === null) {
+            // We use the backend's elapsedSeconds to calculate exactly when the call started relative to the LOCAL clock
+            // This completely eliminates any timezone/clock mismatch issues between server and client
+            const backendElapsed = activeCall.elapsedSeconds || 0;
+            callStartedAtRef.current = Date.now() - (backendElapsed * 1000);
+          }
+          if (activeCall.phoneNumber) {
+            setCurrentPhoneNumber(activeCall.phoneNumber);
+          }
+        } else {
+          callStartedAtRef.current = null;
+          setCurrentPhoneNumber('');
         }
       } else {
         callStartedAtRef.current = null;
@@ -159,10 +169,6 @@ export default function DeviceDetailPage() {
       }
     }
   }, [activeCall]);
-
-  const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
-  const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
-  const isInCall = amiCallActive || (callActive && callActive.value === 1);
   const rssi = recentTelemetry?.find((t: any) => t.metricName === 'rssi');
   const ber = recentTelemetry?.find((t: any) => t.metricName === 'ber');
 
@@ -870,29 +876,23 @@ export default function DeviceDetailPage() {
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       {rec.status === 'Completed' && (
-                        <button
-                          onClick={() => {
-                            if (playingRecordingId === rec.id && audioRef) {
-                              audioRef.pause();
-                              setPlayingRecordingId(null);
-                            } else {
-                              if (audioRef) audioRef.pause();
-                              const audio = new Audio(api.getRecordingAudioUrl(rec.id));
-                              audio.onended = () => setPlayingRecordingId(null);
-                              audio.play();
-                              setAudioRef(audio);
-                              setPlayingRecordingId(rec.id);
-                            }
-                          }}
-                          style={{
-                            padding: '5px 12px', borderRadius: 6,
-                            background: playingRecordingId === rec.id ? '#eab30822' : '#60a5fa22',
-                            border: `1px solid ${playingRecordingId === rec.id ? '#eab308' : '#60a5fa'}`,
-                            color: playingRecordingId === rec.id ? '#eab308' : '#60a5fa',
-                            fontSize: 11, fontWeight: 600, cursor: 'pointer',
-                          }}>
-                          {playingRecordingId === rec.id ? '&#9724; Stop' : '&#9654; Play'}
-                        </button>
+                        <audio 
+                          controls 
+                          src={api.getRecordingAudioUrl(rec.id)} 
+                          style={{ height: 32, outline: 'none', borderRadius: 4 }} 
+                        />
+                      )}
+                      {rec.maxBer !== undefined && rec.maxBer !== null && (
+                        <div style={{
+                          display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          padding: '0 12px', borderRadius: 6,
+                          background: rec.maxBer === 0 ? '#22c55e22' : rec.maxBer < 5 ? '#eab30822' : '#ef444422',
+                          border: `1px solid ${rec.maxBer === 0 ? '#22c55e' : rec.maxBer < 5 ? '#eab308' : '#ef4444'}`,
+                          color: rec.maxBer === 0 ? '#22c55e' : rec.maxBer < 5 ? '#eab308' : '#ef4444',
+                          fontWeight: 700, fontSize: 13, height: 32,
+                        }}>
+                          Max BER: {rec.maxBer}
+                        </div>
                       )}
                     </div>
                   </div>

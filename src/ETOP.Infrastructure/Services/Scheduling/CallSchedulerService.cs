@@ -265,7 +265,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             // Stop recording on Asterisk
             try
             {
-                await _recordingService.StopRecordingAsync(schedule.Id.ToString(), ct);
+                await _recordingService.StopRecordingAsync($"SIP/inmarsat-{schedule.PhoneNumber}", ct);
                 _logger.LogInformation("Schedule {Id}: Recording stopped", schedule.Id);
             }
             catch (Exception recEx)

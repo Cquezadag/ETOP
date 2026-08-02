@@ -11,6 +11,7 @@ public interface IAsteriskCallService
 {
     Task<CallResult> DialAsync(Guid tenantId, Guid deviceId, string phoneNumber, CancellationToken ct = default);
     Task<bool> HangupAsync(string channel, CancellationToken ct = default);
+    Task ForceHangupActiveCallAsync(CancellationToken ct = default);
     bool IsCallActive { get; }
     string? ActiveChannel { get; }
     string? ActivePhoneNumber { get; }
@@ -63,6 +64,14 @@ public class AsteriskCallService : IAsteriskCallService
     {
         try
         {
+            if (!IsCallActive) return;
+
+            // Grace period: allow 30 seconds for the channel to fully establish before we consider it dead
+            if (CallStartedAt.HasValue && (DateTime.UtcNow - CallStartedAt.Value).TotalSeconds < 30)
+            {
+                return;
+            }
+
             // Detect if backend says "in call" but the channel is gone
             if (IsCallActive && !string.IsNullOrEmpty(ActiveChannel))
             {
@@ -96,24 +105,23 @@ public class AsteriskCallService : IAsteriskCallService
     {
         try
         {
-            var result = await _amiClient.ExecuteCliCommandAsync(
-                "core show channels like PJSIP/addpac_isatdock", CancellationToken.None);
+            var result = await _amiClient.ExecuteCliCommandAsync("core show channels concise", CancellationToken.None);
             if (string.IsNullOrEmpty(result)) return false;
 
-            // Check if any channel is not in "Down" state
-            // Format: "PJSIP/addpac_isatdock-XXXX  Location  State  App"
-            // If a channel is Up/Ringing, the call is still active
             var lines = result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-            foreach (var raw in lines)
+            foreach (var line in lines)
             {
-                var line = raw.Trim();
-                if (!line.StartsWith("PJSIP/addpac_isatdock-")) continue;
-                if (line.Contains("Channel") && line.Contains("Location")) continue;
-                // If state is NOT "Down", the call is active
-                if (!line.Contains(" Down ") && !line.Contains("(None)"))
+                if (line.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase))
                 {
-                    _logger.LogDebug("Trunk channel still active: {Line}", line);
-                    return true;
+                    var parts = line.Split('!');
+                    if (parts.Length < 5) continue;
+
+                    var state = parts[4];
+                    if (!state.Equals("Down", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _logger.LogDebug("Trunk channel still active: {Line}", line);
+                        return true;
+                    }
                 }
             }
             return false;
@@ -134,17 +142,10 @@ public class AsteriskCallService : IAsteriskCallService
 
         try
         {
-            var result = await _amiClient.ExecuteCliCommandAsync(
-                "core show channels like PJSIP/addpac_isatdock", CancellationToken.None);
+            var result = await _amiClient.ExecuteCliCommandAsync("core show channels concise", CancellationToken.None);
+            if (string.IsNullOrEmpty(result)) return;
 
-            // If backend already has an active call, skip detection
-            if (IsCallActive) return;
-
-            // Parse output: look for lines that contain "PJSIP/addpac_isatdock-XXXXX"
-            // and have State != "Down" (i.e. they are in use)
-            var lines = (result ?? string.Empty)
-                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-
+            var lines = result.Split('\n', StringSplitOptions.RemoveEmptyEntries);
             bool foundExternal = false;
             string? externalChannel = null;
 
@@ -153,17 +154,17 @@ public class AsteriskCallService : IAsteriskCallService
                 var line = raw.Trim();
                 if (line.StartsWith("PJSIP/addpac_isatdock-"))
                 {
-                    // Skip header / footer / channel state "Down"
-                    if (line.Contains(" Down ") || line.Contains("(None)"))
-                        continue;
+                    // In concise mode, format is: Channel!Context!Exten!Priority!State!Application!Data!CallerIDNum!CallerIDName!AccountCode!AmaFlags!Duration!BridgedChannel
+                    var parts = line.Split('!');
+                    if (parts.Length < 5) continue;
 
-                    // Heuristic: a real call has non-empty "Location" and
-                    // State != Down. Examples that we want to pick up:
-                    //   PJSIP/addpac_isatdock-00000071  <ChannelId>  Up
-                    if (line.Contains(" Up ") || line.Contains(" Ring ") || line.Contains(" Ringing "))
+                    var channelName = parts[0];
+                    var state = parts[4];
+
+                    // Heuristic: a real call has State != Down
+                    if (!state.Equals("Down", StringComparison.OrdinalIgnoreCase))
                     {
-                        // Extract channel name (first token)
-                        externalChannel = line.Split(' ', 2)[0];
+                        externalChannel = channelName;
                         foundExternal = true;
                         break;
                     }
@@ -172,11 +173,14 @@ public class AsteriskCallService : IAsteriskCallService
 
             if (foundExternal && !string.IsNullOrEmpty(externalChannel))
             {
-                _logger.LogInformation("Detected external call on {Channel} (not originated by ETOP)", externalChannel);
-                ActiveChannel = externalChannel;
-                ActivePhoneNumber = "(external call)";
-                CallStartedAt = DateTime.UtcNow;
-                IsCallActive = true;
+                if (!IsCallActive || ActiveChannel != externalChannel)
+                {
+                    _logger.LogInformation("Detected external call on {Channel} (not originated by ETOP)", externalChannel);
+                    ActiveChannel = externalChannel;
+                    ActivePhoneNumber = "(external call)";
+                    CallStartedAt = DateTime.UtcNow;
+                    IsCallActive = true;
+                }
             }
         }
         catch (Exception ex)
@@ -275,7 +279,14 @@ public class AsteriskCallService : IAsteriskCallService
             return new CallResult { Success = false, Error = "Asterisk call routing is disabled" };
 
         if (!_amiClient.IsConnected)
-            return new CallResult { Success = false, Error = "AMI not connected" };
+        {
+            _logger.LogWarning("AMI not connected. Attempting quick reconnect before dialing...");
+            var connected = await _amiClient.ConnectAsync(ct);
+            if (!connected)
+            {
+                return new CallResult { Success = false, Error = "AMI not connected" };
+            }
+        }
 
         // Clean up any stale PJSIP/addpac_isatdock channels that may be stuck in BUSY
         // state from a previous call. This forces the ADDPAC to release its
@@ -317,44 +328,21 @@ public class AsteriskCallService : IAsteriskCallService
         // through FreePBX dialplan (pattern 9.) to route to the satellite trunk.
         // For ETOP, we pass the number directly to the Local channel.
         // The FreePBX Outbound Route has prepend 9 configured, so when
-        // the dialplan executes, it will prepend 9 to the number and
-        // route to addpac_isatdock. This creates only 1 PJSIP channel
-        // per call (no double-leg issue with the ADDPAC's 1 FXO port).
-        // However, since the user reports the 9 IS being prepended by ETOP
-        // (from the log), the actual FreePBX Outbound Route behavior is:
-        // when receiving "00870776999999" via Local channel, it processes
-        // the number and prepends 9, making it "900870776999999" which the
-        // dialplan routes to addpac_isatdock. The 9 is consumed by the
-        // dial pattern 9., leaving 00870776999999 for the ADDPAC.
-        // We keep the DialPrefix for now since removing it changes the
-        // number format that FreePBX expects.
-        // For ETOP: do NOT prepend the 9. The FreePBX Outbound Route
-        // is configured to consume the 9 prefix and prepend it back.
-        // The user reports that ETOP should send the international
-        // format directly (e.g. 0051946268130) without the 9 prefix.
-        // The FreePBX Outbound Route has pattern "9." which prepends
-        // the dial prefix 9 to match. We MUST prepend 9 so the
-        // dialplan matches the 9. pattern. The dialplan will then
-        // consume the 9 and dial the remaining 0051946268130 to the
-        // addpac_isatdock trunk. This is the only way the Outbound
+        // We MUST prepend 9 so the dialplan matches the 9. pattern.
+        // The dialplan will then consume the 9 and dial the remaining number
+        // to the addpac_isatdock trunk. This is the only way the Outbound
         // Route configured by the user will match the call.
-        var fullNumber = _config.DialPrefix + normalizedNumber;
-
+        // normalizedNumber is already calculated above.
+        var fullNumber = "9" + normalizedNumber;
+        
         // Use the /n flag (noshort) to prevent Asterisk from optimizing
         // the two Local channels (;1 and ;2) into one. This ensures the bridge
         // is properly maintained with the ADDPAC until the call ends.
-        // The ADDPAC AP200 only has 1 FXO port, so it can only handle
-        // 1 call at a time. Without /n, the two legs both try to
-        // grab the ADDPAC, causing BUSY (cause 17) on the second leg.
-        // Use the /n flag (noshort) to prevent Asterisk from optimizing
-        // the two Local channels (;1 and ;2) into one. This ensures the bridge
-        // is properly maintained with the ADDPAC until the call ends.
-        // The ADDPAC AP200 only has 1 FXO port, so it can only handle
-        // 1 call at a time. Without /n, the two legs both try to
-        // grab the ADDPAC, causing BUSY (cause 17) on the second leg.
         var originateChannel = $"Local/{fullNumber}@from-internal/n";
-        var application = (string?)null;
-        var data = (string?)null;
+        
+        // Execute Wait(3600) to keep the call alive indefinitely without playing anything
+        var application = "Wait";
+        var data = "3600";
         var callerId = $"\"{_config.OriginateExtension}\" <{_config.OriginateExtension}>";
 
         var capturedChannel = string.Empty;
@@ -366,13 +354,8 @@ public class AsteriskCallService : IAsteriskCallService
             {
                 if (evt.Headers.TryGetValue("Channel", out var ch) &&
                     ch.StartsWith("PJSIP/") &&
-                    ch.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase) &&
-                    // Match channels with Asterisk's standard unique ID format
-                    // like PJSIP/addpac_isatdock-000000b2 (8 hex chars at end)
-                    System.Text.RegularExpressions.Regex.IsMatch(ch, @"-[0-9a-f]{6,8}$"))
+                    ch.Contains("addpac"))
                 {
-                    capturedChannel = ch;
-                    _logger.LogInformation("Captured trunk channel from AMI event: {Channel}", ch);
                     tcs.TrySetResult(ch);
                 }
             }
@@ -395,6 +378,28 @@ public class AsteriskCallService : IAsteriskCallService
                 application: application,
                 data: data,
                 ct: ct);
+
+            if (result != "Success")
+            {
+                if (result.StartsWith("Error: ") && !_amiClient.IsConnected)
+                {
+                    _logger.LogWarning("AMI disconnected during Originate. Reconnecting and retrying once...");
+                    var connected = await _amiClient.ConnectAsync(ct);
+                    if (connected)
+                    {
+                        result = await _amiClient.OriginateCallAsync(
+                            channel: originateChannel,
+                            context: null,
+                            extension: null,
+                            timeout: _config.CallTimeoutSeconds,
+                            callerId: callerId,
+                            async: true,
+                            application: application,
+                            data: data,
+                            ct: ct);
+                    }
+                }
+            }
 
             if (result != "Success")
             {
@@ -450,22 +455,24 @@ public class AsteriskCallService : IAsteriskCallService
     {
         try
         {
-            var result = await _amiClient.ExecuteCliCommandAsync("core show channels like addpac_isatdock", ct);
-            _logger.LogInformation("CLI core show channels result: {Result}", result);
+            var result = await _amiClient.ExecuteCliCommandAsync("core show channels concise", ct);
+            _logger.LogInformation("CLI core show channels concise result: {Result}", result);
 
             if (string.IsNullOrEmpty(result)) return null;
 
             var lines = result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
             foreach (var line in lines)
             {
-                if (line.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase) &&
-                    (line.Contains("Up", StringComparison.OrdinalIgnoreCase) || line.Contains("Ring", StringComparison.OrdinalIgnoreCase)))
+                if (line.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase))
                 {
-                    var trimmedLine = line.Trim();
-                    var firstSpace = trimmedLine.IndexOf(' ');
-                    if (firstSpace > 0)
+                    var parts = line.Split('!');
+                    if (parts.Length < 5) continue;
+
+                    var channelName = parts[0];
+                    var state = parts[4];
+
+                    if (state == "Up" || state == "Ring" || state == "Ringing")
                     {
-                        var channelName = trimmedLine.Substring(0, firstSpace);
                         _logger.LogInformation("Discovered active trunk channel: {Channel}", channelName);
                         return channelName;
                     }
@@ -572,30 +579,77 @@ public class AsteriskCallService : IAsteriskCallService
         }
     }
 
+    public async Task ForceHangupActiveCallAsync(CancellationToken ct = default)
+    {
+        if (IsCallActive && !string.IsNullOrEmpty(ActiveChannel))
+        {
+            var channelToHangup = ActiveChannel;
+            _logger.LogWarning("ForceHangupActiveCallAsync called. Hanging up channel {Channel}", channelToHangup);
+            
+            // Clear state immediately to ensure the UI updates
+            IsCallActive = false;
+            ActiveChannel = null;
+            ActivePhoneNumber = null;
+            CallStartedAt = null;
+
+            try
+            {
+                await _amiClient.HangupChannelAsync(channelToHangup, ct);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Failed to hangup active channel {Channel} in Asterisk", channelToHangup);
+            }
+        }
+        else
+        {
+            var result = await _amiClient.ExecuteCliCommandAsync("core show channels concise", ct);
+            if (!string.IsNullOrEmpty(result))
+            {
+                var lines = result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (var line in lines)
+                {
+                    if (line.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase))
+                    {
+                        var parts = line.Split('!');
+                        if (parts.Length > 0)
+                        {
+                            _logger.LogWarning("Force hanging up orphaned channel {Channel}", parts[0]);
+                            await _amiClient.HangupChannelAsync(parts[0], ct);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private async Task ForceHangupAllRelatedChannelsAsync(CancellationToken ct)
     {
         try
         {
             // Get ALL active channels from Asterisk
-            var result = await _amiClient.ExecuteCliCommandAsync("core show channels", ct);
+            var result = await _amiClient.ExecuteCliCommandAsync("core show channels concise", ct);
             if (string.IsNullOrEmpty(result)) return;
 
             // Find and hangup any PJSIP/addpac_isatdock-* channels
-            // and any Local/*@from-internal channels that are part of
+            // and any Local/* channels that are part of
             // a call we originated. This releases the ADDPAC FXO port.
             var lines = result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
             foreach (var raw in lines)
             {
                 var line = raw.Trim();
                 if (string.IsNullOrEmpty(line)) continue;
-                if (line.Contains("Channel") && line.Contains("Location")) continue;
+
+                var parts = line.Split('!');
+                if (parts.Length < 1) continue;
+
+                var channelName = parts[0];
 
                 // Only hangup channels related to our addpac trunk
                 // or Local channels from from-internal context
-                if (line.StartsWith("PJSIP/addpac_isatdock-") ||
-                    (line.StartsWith("Local/") && line.Contains("@from-internal")))
+                if (channelName.StartsWith("PJSIP/addpac_isatdock-") ||
+                    (channelName.StartsWith("Local/") && channelName.Contains("@from-internal")))
                 {
-                    var channelName = line.Split(' ', 2)[0];
                     if (channelName.Contains("Channel")) continue;
                     _logger.LogInformation("Force-hangup: {Channel}", channelName);
                     try

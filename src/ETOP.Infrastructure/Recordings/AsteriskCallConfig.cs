@@ -7,6 +7,7 @@ public class AsteriskCallConfig
     public string OriginateContext { get; set; } = "from-internal";
     public string DialPrefix { get; set; } = "9";
     public string SipTrunk { get; set; } = "addpac_isatdock";
+    public string SipTrunkHost { get; set; } = "192.168.10.22";
     public int CallTimeoutSeconds { get; set; } = 30;
     public string RemoteRecordingPath { get; set; } = "/var/spool/asterisk/monitor";
     public string LocalRecordingPath { get; set; } = "C:\\ETOP\\recordings";

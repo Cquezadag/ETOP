@@ -125,7 +125,12 @@ public class DevicesController : ControllerBase
             isActive = _callService.IsCallActive,
             channel = _callService.ActiveChannel,
             phoneNumber = _callService.ActivePhoneNumber,
-            startedAt = _callService.IsCallActive ? _callService.CallStartedAt : (DateTime?)null
+            startedAt = _callService.IsCallActive && _callService.CallStartedAt.HasValue 
+                ? _callService.CallStartedAt.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") 
+                : null,
+            elapsedSeconds = _callService.IsCallActive && _callService.CallStartedAt.HasValue
+                ? (int)(DateTime.UtcNow - _callService.CallStartedAt.Value).TotalSeconds
+                : 0
         });
     }
 }

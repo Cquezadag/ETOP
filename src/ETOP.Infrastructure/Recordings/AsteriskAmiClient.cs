@@ -41,6 +41,7 @@ public class AsteriskAmiClient : IAsteriskAmiClient
     private StreamReader? _reader;
     private StreamWriter? _writer;
     private readonly SemaphoreSlim _sendLock = new(1, 1);
+    private readonly SemaphoreSlim _connectLock = new(1, 1);
     private CancellationTokenSource? _cts;
     private Task? _listenTask;
     private readonly ConcurrentDictionary<string, TaskCompletionSource<Dictionary<string, string>>> _pendingActions = new();
@@ -58,10 +59,15 @@ public class AsteriskAmiClient : IAsteriskAmiClient
 
     public async Task<bool> ConnectAsync(CancellationToken ct = default)
     {
+        await _connectLock.WaitAsync(ct);
         try
         {
-            _tcpClient = new TcpClient();
-            await _tcpClient.ConnectAsync(_config.Host, _config.Port, ct);
+            if (IsConnected) return true;
+
+            try
+            {
+                _tcpClient = new TcpClient();
+                await _tcpClient.ConnectAsync(_config.Host, _config.Port, ct);
             _stream = _tcpClient.GetStream();
             _reader = new StreamReader(_stream, Encoding.ASCII);
             _writer = new StreamWriter(_stream, Encoding.ASCII) { AutoFlush = true };
@@ -95,11 +101,16 @@ public class AsteriskAmiClient : IAsteriskAmiClient
             }
 
             return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to connect to Asterisk AMI at {Host}:{Port}", _config.Host, _config.Port);
+                return false;
+            }
         }
-        catch (Exception ex)
+        finally
         {
-            _logger.LogError(ex, "Failed to connect to Asterisk AMI at {Host}:{Port}", _config.Host, _config.Port);
-            return false;
+            _connectLock.Release();
         }
     }
 
@@ -111,14 +122,21 @@ public class AsteriskAmiClient : IAsteriskAmiClient
             if (_listenTask != null)
                 await Task.WhenAny(_listenTask, Task.Delay(2000));
 
-            if (_writer != null) await _writer.WriteLineAsync("Logoff");
+            if (_writer != null)
+            {
+                try { await _writer.WriteLineAsync("Logoff"); }
+                catch { }
+            }
+        }
+        catch { }
+        finally
+        {
             _reader?.Dispose();
             _writer?.Dispose();
             _stream?.Dispose();
             _tcpClient?.Dispose();
             _logger.LogInformation("AMI Disconnected");
         }
-        catch { }
     }
 
     public async Task<string> SendActionAsync(string action, Dictionary<string, string> parameters, CancellationToken ct = default)
@@ -153,11 +171,17 @@ public class AsteriskAmiClient : IAsteriskAmiClient
                 var result = await tcs.Task;
                 return result.TryGetValue("Response", out var resp) ? resp : "OK";
             }
+            _logger.LogWarning("AMI SendAction timeout: {Action}, disconnecting", action);
+            _ = DisconnectAsync();
             return "Error: Timeout";
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "AMI SendAction failed: {Action}", action);
+            if (ex is System.IO.IOException || ex is System.Net.Sockets.SocketException)
+            {
+                _ = DisconnectAsync();
+            }
             return $"Error: {ex.Message}";
         }
         finally
@@ -312,12 +336,20 @@ public class AsteriskAmiClient : IAsteriskAmiClient
             if (completed == tcs.Task)
             {
                 var headers = await tcs.Task;
-                var output = headers.TryGetValue("Output", out var out1) ? out1 : "";
-                if (headers.TryGetValue("Output", out var out2))
-                    output += "\n" + out2;
-                return output;
+                return headers.TryGetValue("Output", out var output) ? output : "";
             }
+            _logger.LogWarning("AMI ExecuteCliCommand timeout: {Command}, disconnecting", command);
+            _ = DisconnectAsync();
             return "Error: Timeout";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "AMI ExecuteCliCommand failed: {Command}", command);
+            if (ex is System.IO.IOException || ex is System.Net.Sockets.SocketException)
+            {
+                _ = DisconnectAsync();
+            }
+            return $"Error: {ex.Message}";
         }
         finally
         {
@@ -331,27 +363,45 @@ public class AsteriskAmiClient : IAsteriskAmiClient
         var tcs = new TaskCompletionSource<Dictionary<string, string>>();
         _pendingActions[actionId] = tcs;
 
-        await _sendLock.WaitAsync(ct);
         try
         {
-            await _writer!.WriteLineAsync("Action: GetVar");
-            await _writer.WriteLineAsync($"ActionID: {actionId}");
-            await _writer.WriteLineAsync($"Channel: {channel}");
-            await _writer.WriteLineAsync($"Variable: {variable}");
-            await _writer.WriteLineAsync();
+            await _sendLock.WaitAsync(ct);
+            try
+            {
+                await _writer!.WriteLineAsync("Action: GetVar");
+                await _writer.WriteLineAsync($"ActionID: {actionId}");
+                await _writer.WriteLineAsync($"Channel: {channel}");
+                await _writer.WriteLineAsync($"Variable: {variable}");
+                await _writer.WriteLineAsync();
+            }
+            finally
+            {
+                _sendLock.Release();
+            }
+
+            var completed = await Task.WhenAny(tcs.Task, Task.Delay(_config.CommandTimeoutMs, ct));
+            if (completed == tcs.Task)
+            {
+                var result = await tcs.Task;
+                return result;
+            }
+            _logger.LogWarning("AMI GetChannelVariable timeout: {Channel} {Variable}, disconnecting", channel, variable);
+            _ = DisconnectAsync();
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "AMI GetChannelVariable failed for {Channel} variable {Variable}", channel, variable);
+            if (ex is System.IO.IOException || ex is System.Net.Sockets.SocketException)
+            {
+                _ = DisconnectAsync();
+            }
+            return null;
         }
         finally
         {
-            _sendLock.Release();
+            _pendingActions.TryRemove(actionId, out _);
         }
-
-        var completed = await Task.WhenAny(tcs.Task, Task.Delay(_config.CommandTimeoutMs, ct));
-        if (completed == tcs.Task)
-        {
-            var result = await tcs.Task;
-            return result;
-        }
-        return null;
     }
 
     public async Task<List<Dictionary<string, string>>> GetChannelsAsync(CancellationToken ct = default)
@@ -401,7 +451,22 @@ public class AsteriskAmiClient : IAsteriskAmiClient
                         {
                             var key = headerLine[..colonIdx].Trim();
                             var value = headerLine[(colonIdx + 1)..].Trim();
-                            evt.Headers[key] = value;
+                            
+                            if (key == "Output")
+                            {
+                                if (evt.Headers.TryGetValue("Output", out var existing))
+                                {
+                                    evt.Headers["Output"] = existing + "\n" + value;
+                                }
+                                else
+                                {
+                                    evt.Headers["Output"] = value;
+                                }
+                            }
+                            else
+                            {
+                                evt.Headers[key] = value;
+                            }
                         }
                     }
 

@@ -10,7 +10,7 @@ namespace ETOP.Infrastructure.Recordings;
 public interface ICallRecordingService
 {
     Task<CallRecording?> StartRecordingAsync(Guid tenantId, Guid deviceId, string phoneNumber, string asteriskChannel, string asteriskUniqueId, CancellationToken ct = default);
-    Task StopRecordingAsync(string asteriskUniqueId, CancellationToken ct = default);
+    Task StopRecordingAsync(string asteriskChannel, CancellationToken ct = default);
     Task<List<CallRecording>> GetRecordingsAsync(Guid tenantId, Guid deviceId, CancellationToken ct = default);
     Task<CallRecording?> GetRecordingAsync(Guid id, CancellationToken ct = default);
 }
@@ -105,10 +105,10 @@ public class CallRecordingService : ICallRecordingService
 
         _logger.LogInformation("Hangup on {Channel} (ID: {Uniqueid})", channel, uniqueId);
 
-        if (_activeSessions.TryGetValue(uniqueId, out var session))
+        if (_activeSessions.TryGetValue(channel, out var session))
         {
             _ = FinalizeRecordingAsync(session);
-            _activeSessions.Remove(uniqueId);
+            _activeSessions.Remove(channel);
         }
     }
 
@@ -139,7 +139,7 @@ public class CallRecordingService : ICallRecordingService
             context.Set<CallRecording>().Add(recording);
             await context.SaveChangesAsync(ct);
 
-            _activeSessions[asteriskUniqueId] = new ActiveRecordingSession
+            _activeSessions[asteriskChannel] = new ActiveRecordingSession
             {
                 Channel = asteriskChannel,
                 UniqueId = asteriskUniqueId,
@@ -157,9 +157,9 @@ public class CallRecordingService : ICallRecordingService
         }
     }
 
-    public async Task StopRecordingAsync(string asteriskUniqueId, CancellationToken ct = default)
+    public async Task StopRecordingAsync(string asteriskChannel, CancellationToken ct = default)
     {
-        if (!_activeSessions.TryGetValue(asteriskUniqueId, out var session)) return;
+        if (!_activeSessions.TryGetValue(asteriskChannel, out var session)) return;
 
         try
         {
@@ -168,11 +168,11 @@ public class CallRecordingService : ICallRecordingService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to stop recording {UniqueId}", asteriskUniqueId);
+            _logger.LogError(ex, "Failed to stop recording for channel {Channel}", asteriskChannel);
         }
         finally
         {
-            _activeSessions.Remove(asteriskUniqueId);
+            _activeSessions.Remove(asteriskChannel);
         }
     }
 

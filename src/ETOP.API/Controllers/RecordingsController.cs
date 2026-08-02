@@ -1,9 +1,11 @@
 using ETOP.Application.Common.Interfaces;
 using ETOP.Domain.Recordings.Entities;
 using ETOP.Infrastructure.Recordings;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace ETOP.API.Controllers;
 
@@ -16,17 +18,20 @@ public class RecordingsController : ControllerBase
     private readonly ICurrentUserService _currentUser;
     private readonly IWebHostEnvironment _env;
     private readonly IRecordingSyncService _syncService;
+    private readonly AsteriskCallConfig _config;
 
     public RecordingsController(
         IApplicationDbContext context,
         ICurrentUserService currentUser,
         IWebHostEnvironment env,
-        IRecordingSyncService syncService)
+        IRecordingSyncService syncService,
+        IOptions<AsteriskCallConfig> config)
     {
         _context = context;
         _currentUser = currentUser;
         _env = env;
         _syncService = syncService;
+        _config = config.Value;
     }
 
     private Guid GetTenantId() => _currentUser.TenantId ?? throw new UnauthorizedAccessException();
@@ -34,11 +39,37 @@ public class RecordingsController : ControllerBase
     [HttpGet("device/{deviceId}")]
     public async Task<IActionResult> GetByDevice(Guid deviceId)
     {
+        var tenantId = GetTenantId();
         var recordings = await _context.Set<CallRecording>()
-            .Where(r => r.TenantId == GetTenantId() && r.DeviceId == deviceId)
+            .Where(r => r.TenantId == tenantId && r.DeviceId == deviceId)
             .OrderByDescending(r => r.StartedAt)
             .ToListAsync();
-        return Ok(recordings);
+
+        var result = new List<object>();
+        foreach (var r in recordings)
+        {
+            var endTime = r.EndedAt ?? DateTime.UtcNow;
+            var maxBer = await _context.Set<ETOP.Domain.Devices.Entities.TelemetryStream>()
+                .Where(t => t.DeviceId == deviceId && t.MetricName == "ber" && t.Timestamp >= r.StartedAt && t.Timestamp <= endTime)
+                .MaxAsync(t => (double?)t.Value);
+
+            result.Add(new
+            {
+                id = r.Id,
+                deviceId = r.DeviceId,
+                phoneNumber = r.PhoneNumber,
+                direction = r.Direction,
+                startedAt = r.StartedAt,
+                endedAt = r.EndedAt,
+                durationSeconds = r.DurationSeconds,
+                status = r.Status,
+                asteriskChannel = r.AsteriskChannel,
+                fileSizeBytes = r.FileSizeBytes,
+                maxBer = maxBer
+            });
+        }
+
+        return Ok(result);
     }
 
     [HttpGet("{id}")]
@@ -51,14 +82,30 @@ public class RecordingsController : ControllerBase
     }
 
     [HttpGet("{id}/audio")]
-    public async Task<IActionResult> GetAudio(Guid id)
+    [AllowAnonymous]
+    public async Task<IActionResult> GetAudio(Guid id, [FromQuery] string? token = null)
     {
+        // Validate token from query string (for <audio> tag which can't set headers)
+        if (!string.IsNullOrEmpty(token))
+        {
+            var validated = await ValidateTokenFromQueryAsync(token);
+            if (!validated)
+                return Unauthorized(new { error = "Invalid or expired token" });
+        }
+        else
+        {
+            // Fall back to standard auth (header/cookie)
+            var authResult = await HttpContext.AuthenticateAsync();
+            if (!authResult.Succeeded)
+                return Unauthorized();
+        }
+
         var recording = await _context.Set<CallRecording>()
-            .FirstOrDefaultAsync(r => r.Id == id && r.TenantId == GetTenantId());
+            .FirstOrDefaultAsync(r => r.Id == id);
         if (recording == null) return NotFound();
         if (string.IsNullOrEmpty(recording.RecordingPath)) return NotFound();
 
-        var recordingsDir = Path.Combine(_env.ContentRootPath, "recordings");
+        var recordingsDir = _config.LocalRecordingPath;
         var filePath = Path.Combine(recordingsDir, recording.RecordingPath);
 
         if (!System.IO.File.Exists(filePath))
@@ -77,6 +124,43 @@ public class RecordingsController : ControllerBase
 
         var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
         return File(fileBytes, "audio/wav", $"{recording.Id}.wav");
+    }
+
+    private Task<bool> ValidateTokenFromQueryAsync(string token)
+    {
+        try
+        {
+            var handler = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler();
+            var configuration = HttpContext.RequestServices.GetService<IConfiguration>();
+            if (configuration == null) return Task.FromResult(false);
+
+            var jwtKey = configuration["Jwt:Key"];
+            if (string.IsNullOrEmpty(jwtKey)) return Task.FromResult(false);
+
+            var validationParams = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = configuration["Jwt:Issuer"],
+                ValidAudience = configuration["Jwt:Audience"],
+                IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
+                    System.Text.Encoding.UTF8.GetBytes(jwtKey))
+            };
+
+            var principal = handler.ValidateToken(token, validationParams, out _);
+            if (principal?.Identity?.IsAuthenticated == true)
+            {
+                HttpContext.User = principal;
+                return Task.FromResult(true);
+            }
+            return Task.FromResult(false);
+        }
+        catch
+        {
+            return Task.FromResult(false);
+        }
     }
 
     [HttpGet("{id}/download")]
