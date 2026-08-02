@@ -327,20 +327,22 @@ public class AsteriskCallService : IAsteriskCallService
         // The 9 prefix is only needed when the phone extension 1003 dials
         // through FreePBX dialplan (pattern 9.) to route to the satellite trunk.
         // For ETOP, we pass the number directly to the Local channel.
-        // For ETOP, we bypass FreePBX outbound routes entirely to avoid 
-        // the Local channel causing busy tones or double-leg issues with the ADDPAC's 1 FXO port.
-        // We dial the PJSIP trunk directly with the international format.
-        var fullNumber = normalizedNumber;
-
-        // Dial the PJSIP trunk directly. No Local channel needed.
-        var originateChannel = $"PJSIP/{_config.SipTrunk}/{fullNumber}";
+        // The FreePBX Outbound Route has prepend 9 configured, so when
+        // We MUST prepend 9 so the dialplan matches the 9. pattern.
+        // The dialplan will then consume the 9 and dial the remaining number
+        // to the addpac_isatdock trunk. This is the only way the Outbound
+        // Route configured by the user will match the call.
+        // normalizedNumber is already calculated above.
+        var fullNumber = "9" + normalizedNumber;
         
-        // Connect the answered call to the etop-outbound context
-        // to keep it alive (e.g. MusicOnHold) and allow recording.
-        string? application = null;
-        string? data = null;
-        string context = "etop-outbound";
-        string extension = fullNumber;
+        // Use the /n flag (noshort) to prevent Asterisk from optimizing
+        // the two Local channels (;1 and ;2) into one. This ensures the bridge
+        // is properly maintained with the ADDPAC until the call ends.
+        var originateChannel = $"Local/{fullNumber}@from-internal/n";
+        
+        // Execute Wait(3600) to keep the call alive indefinitely without playing anything
+        var application = "Wait";
+        var data = "3600";
         var callerId = $"\"{_config.OriginateExtension}\" <{_config.OriginateExtension}>";
 
         var capturedChannel = string.Empty;
@@ -368,8 +370,8 @@ public class AsteriskCallService : IAsteriskCallService
 
             var result = await _amiClient.OriginateCallAsync(
                 channel: originateChannel,
-                context: context,
-                extension: extension,
+                context: null,
+                extension: null,
                 timeout: _config.CallTimeoutSeconds,
                 callerId: callerId,
                 async: true,
@@ -387,8 +389,8 @@ public class AsteriskCallService : IAsteriskCallService
                     {
                         result = await _amiClient.OriginateCallAsync(
                             channel: originateChannel,
-                            context: context,
-                            extension: extension,
+                            context: null,
+                            extension: null,
                             timeout: _config.CallTimeoutSeconds,
                             callerId: callerId,
                             async: true,
