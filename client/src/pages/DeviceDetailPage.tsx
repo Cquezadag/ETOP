@@ -19,7 +19,7 @@ const commandStatusColors: Record<string, string> = {
   Completed: '#22c55e',
   Failed: '#ef4444',
   TimedOut: '#f97316',
-  InProgress: '#60a5fa',
+  InProgress: '#3b82f6',
   Dispatched: '#a78bfa',
   Pending: 'var(--text-secondary)',
 };
@@ -33,7 +33,7 @@ const severityColors: Record<string, string> = {
 
 function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #1e1e3a' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid var(--border-color)' }}>
       <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{label}</span>
       <span style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>{value || '-'}</span>
     </div>
@@ -46,7 +46,7 @@ function StatCard({ label, value, color }: { label: string; value: number | stri
       background: 'var(--bg-paper)',
       borderRadius: 10,
       padding: '16px 20px',
-      border: '1px solid #2a2a4a',
+      border: '1px solid var(--border-hover)',
       textAlign: 'center',
     }}>
       <div style={{ fontSize: 28, fontWeight: 700, color }}>{value}</div>
@@ -211,7 +211,7 @@ export default function DeviceDetailPage() {
             onClick={() => navigate('/devices')}
             style={{
               padding: '8px 12px', borderRadius: 6,
-              background: 'var(--bg-surface)', border: '1px solid #2a2a4a',
+              background: 'var(--bg-surface)', border: '1px solid var(--border-hover)',
               color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer',
             }}
           >
@@ -239,7 +239,7 @@ export default function DeviceDetailPage() {
           {rssi && (
             <div style={{
               padding: '6px 12px', borderRadius: 8,
-              background: 'var(--bg-paper)', border: '1px solid #2a2a4a',
+              background: 'var(--bg-paper)', border: '1px solid var(--border-hover)',
               textAlign: 'center',
             }}>
               <div style={{ fontSize: 18, fontWeight: 700, color: rssi.value >= 20 ? '#22c55e' : rssi.value >= 10 ? '#eab308' : '#ef4444' }}>
@@ -251,7 +251,7 @@ export default function DeviceDetailPage() {
           {ber !== undefined && (
             <div style={{
               padding: '6px 12px', borderRadius: 8,
-              background: 'var(--bg-paper)', border: '1px solid #2a2a4a',
+              background: 'var(--bg-paper)', border: '1px solid var(--border-hover)',
               textAlign: 'center',
             }}>
               <div style={{ fontSize: 18, fontWeight: 700, color: ber.value === 0 ? '#22c55e' : '#eab308' }}>
@@ -265,8 +265,8 @@ export default function DeviceDetailPage() {
               onClick={() => navigate(`/devices/${id}/edit`)}
               style={{
                 padding: '8px 16px', borderRadius: 6,
-                background: 'var(--bg-surface)', border: '1px solid #2a2a4a',
-                color: '#60a5fa', fontSize: 13, fontWeight: 500, cursor: 'pointer',
+                background: 'var(--bg-surface)', border: '1px solid var(--border-hover)',
+                color: '#3b82f6', fontSize: 13, fontWeight: 500, cursor: 'pointer',
               }}
             >Edit</button>
           )}
@@ -279,7 +279,7 @@ export default function DeviceDetailPage() {
               }}
               style={{
                 padding: '8px 16px', borderRadius: 6,
-                background: 'var(--bg-surface)', border: '1px solid #2a2a4a',
+                background: 'var(--bg-surface)', border: '1px solid var(--border-hover)',
                 color: '#ef4444', fontSize: 13, fontWeight: 500, cursor: 'pointer',
               }}
             >Delete</button>
@@ -333,7 +333,7 @@ export default function DeviceDetailPage() {
               </span>
             </div>
             <div style={{ color: 'var(--text-secondary)', fontSize: 12, marginTop: 8 }}>
-              Calling: <span style={{ color: '#60a5fa', fontFamily: 'monospace' }}>{phoneNumber || 'Scheduled'}</span>
+              Calling: <span style={{ color: '#3b82f6', fontFamily: 'monospace' }}>{phoneNumber || 'Scheduled'}</span>
             </div>
           </div>
         )}
@@ -365,7 +365,7 @@ export default function DeviceDetailPage() {
             style={{
               padding: '10px 12px', borderRadius: 10,
               background: '#1e3a5f', border: '1px solid #2a5a8a',
-              color: '#60a5fa', fontSize: 12, fontWeight: 600,
+              color: '#3b82f6', fontSize: 12, fontWeight: 600,
               cursor: isInCall ? 'not-allowed' : 'pointer',
               opacity: isInCall ? 0.5 : 1,
               textAlign: 'center',
@@ -400,7 +400,7 @@ export default function DeviceDetailPage() {
               disabled={isInCall}
               style={{
                 padding: '14px 0', borderRadius: 12,
-                background: 'var(--bg-default)', border: '1px solid #2a2a4a',
+                background: 'var(--bg-default)', border: '1px solid var(--border-hover)',
                 color: 'var(--text-primary)', fontSize: 22, fontWeight: 500,
                 cursor: isInCall ? 'not-allowed' : 'pointer',
                 opacity: isInCall ? 0.5 : 1,
@@ -485,7 +485,7 @@ export default function DeviceDetailPage() {
       </div>
 
       {/* Tab Navigation */}
-      <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid #2a2a4a', paddingBottom: 4 }}>
+      <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid var(--border-hover)', paddingBottom: 4 }}>
         {(['overview', 'commands', 'schedule', 'recordings'] as const).map(tab => (
           <button
             key={tab}
@@ -496,7 +496,7 @@ export default function DeviceDetailPage() {
               background: activeTab === tab ? 'var(--bg-paper)' : 'transparent',
               border: 'none',
               borderBottom: activeTab === tab ? '2px solid #60a5fa' : '2px solid transparent',
-              color: activeTab === tab ? '#60a5fa' : 'var(--text-secondary)',
+              color: activeTab === tab ? '#3b82f6' : 'var(--text-secondary)',
               fontSize: 14,
               fontWeight: 500,
               cursor: 'pointer',
@@ -515,9 +515,9 @@ export default function DeviceDetailPage() {
           background: 'var(--bg-paper)',
           borderRadius: 12,
           padding: 20,
-          border: '1px solid #2a2a4a',
+          border: '1px solid var(--border-hover)',
         }}>
-          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Device Information</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Device Information</h3>
           <InfoRow label="Device Name" value={device.deviceName} />
           <InfoRow label="Serial Number" value={device.serialNumber} />
           <InfoRow label="Model" value={device.model} />
@@ -536,9 +536,9 @@ export default function DeviceDetailPage() {
           background: 'var(--bg-paper)',
           borderRadius: 12,
           padding: 20,
-          border: '1px solid #2a2a4a',
+          border: '1px solid var(--border-hover)',
         }}>
-          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Recent Telemetry</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Recent Telemetry</h3>
           {recentTelemetry.length === 0 ? (
             <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
               No telemetry data yet.
@@ -548,21 +548,21 @@ export default function DeviceDetailPage() {
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>
-                    <th style={{ textAlign: 'left', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Stream</th>
-                    <th style={{ textAlign: 'left', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Metric</th>
-                    <th style={{ textAlign: 'right', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Value</th>
-                    <th style={{ textAlign: 'right', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Time</th>
+                    <th style={{ textAlign: 'left', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid var(--border-hover)' }}>Stream</th>
+                    <th style={{ textAlign: 'left', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid var(--border-hover)' }}>Metric</th>
+                    <th style={{ textAlign: 'right', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid var(--border-hover)' }}>Value</th>
+                    <th style={{ textAlign: 'right', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid var(--border-hover)' }}>Time</th>
                   </tr>
                 </thead>
                 <tbody>
                   {recentTelemetry.map((t: any) => (
                     <tr key={t.id}>
-                      <td style={{ color: '#c0c0e0', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a' }}>{t.streamName}</td>
-                      <td style={{ color: '#c0c0e0', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a' }}>{t.metricName}</td>
-                      <td style={{ color: '#60a5fa', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right', fontWeight: 600 }}>
+                      <td style={{ color: 'var(--text-primary)', fontSize: 12, padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>{t.streamName}</td>
+                      <td style={{ color: 'var(--text-primary)', fontSize: 12, padding: '6px 0', borderBottom: '1px solid var(--border-color)' }}>{t.metricName}</td>
+                      <td style={{ color: '#3b82f6', fontSize: 12, padding: '6px 0', borderBottom: '1px solid var(--border-color)', textAlign: 'right', fontWeight: 600 }}>
                         {t.value != null ? t.value.toFixed(1) : '-'} {t.unit}
                       </td>
-                      <td style={{ color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right' }}>
+                      <td style={{ color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid var(--border-color)', textAlign: 'right' }}>
                         {new Date(t.timestamp).toLocaleTimeString()}
                       </td>
                     </tr>
@@ -580,9 +580,9 @@ export default function DeviceDetailPage() {
           background: 'var(--bg-paper)',
           borderRadius: 12,
           padding: 20,
-          border: '1px solid #2a2a4a',
+          border: '1px solid var(--border-hover)',
         }}>
-          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Recent Commands</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Recent Commands</h3>
           {recentCommands.length === 0 ? (
             <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
               No commands sent yet.
@@ -592,7 +592,7 @@ export default function DeviceDetailPage() {
               {recentCommands.map((cmd: any) => (
                 <div key={cmd.id} style={{
                   padding: '10px 0',
-                  borderBottom: '1px solid #2a2a4a',
+                  borderBottom: '1px solid var(--border-hover)',
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>{cmd.commandType}</span>
@@ -627,9 +627,9 @@ export default function DeviceDetailPage() {
           background: 'var(--bg-paper)',
           borderRadius: 12,
           padding: 20,
-          border: '1px solid #2a2a4a',
+          border: '1px solid var(--border-hover)',
         }}>
-          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Active Incidents</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Active Incidents</h3>
           {activeIncidents.length === 0 ? (
             <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
               No active incidents.
@@ -639,7 +639,7 @@ export default function DeviceDetailPage() {
               {activeIncidents.map((inc: any) => (
                 <div key={inc.id} style={{
                   padding: '10px 0',
-                  borderBottom: '1px solid #2a2a4a',
+                  borderBottom: '1px solid var(--border-hover)',
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>{inc.title}</span>
@@ -676,13 +676,13 @@ export default function DeviceDetailPage() {
       {activeTab === 'schedule' && (
         <div style={{ maxWidth: 800 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-            <h3 style={{ color: '#c0c0e0', fontSize: 18, fontWeight: 600 }}>Scheduled Calls</h3>
+            <h3 style={{ color: 'var(--text-primary)', fontSize: 18, fontWeight: 600 }}>Scheduled Calls</h3>
             {canUpdate && (
               <button
                 onClick={() => setShowScheduleForm(!showScheduleForm)}
                 style={{
                   padding: '8px 16px', borderRadius: 8,
-                  background: '#60a5fa', border: 'none',
+                  background: '#3b82f6', border: 'none',
                   color: '#fff', fontSize: 13, fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -695,49 +695,49 @@ export default function DeviceDetailPage() {
           {showScheduleForm && (
             <div style={{
               background: 'var(--bg-paper)', borderRadius: 12, padding: 20,
-              border: '1px solid #2a2a4a', marginBottom: 20,
+              border: '1px solid var(--border-hover)', marginBottom: 20,
             }}>
-              <h4 style={{ color: '#c0c0e0', fontSize: 15, marginBottom: 16 }}>New Schedule</h4>
+              <h4 style={{ color: 'var(--text-primary)', fontSize: 15, marginBottom: 16 }}>New Schedule</h4>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
                   <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Name</label>
                   <input value={scheduleForm.name} onChange={e => setScheduleForm(p => ({...p, name: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid var(--border-hover)', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
                   <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Phone Number</label>
                   <input value={scheduleForm.phoneNumber} onChange={e => setScheduleForm(p => ({...p, phoneNumber: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid var(--border-hover)', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
                   <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Start Date</label>
                   <input type="date" value={scheduleForm.startDate} onChange={e => setScheduleForm(p => ({...p, startDate: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid var(--border-hover)', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
                   <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>End Date</label>
                   <input type="date" value={scheduleForm.endDate} onChange={e => setScheduleForm(p => ({...p, endDate: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid var(--border-hover)', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
                   <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Call Duration (seconds)</label>
                   <input type="number" value={scheduleForm.callDurationSeconds} onChange={e => setScheduleForm(p => ({...p, callDurationSeconds: parseInt(e.target.value) || 300}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid var(--border-hover)', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
                   <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Rest Duration (seconds)</label>
                   <input type="number" value={scheduleForm.restDurationSeconds} onChange={e => setScheduleForm(p => ({...p, restDurationSeconds: parseInt(e.target.value) || 300}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid var(--border-hover)', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
                   <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Start Time (optional)</label>
                   <input type="time" value={scheduleForm.dayStartTime} onChange={e => setScheduleForm(p => ({...p, dayStartTime: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid var(--border-hover)', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
                   <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>End Time (optional)</label>
                   <input type="time" value={scheduleForm.dayEndTime} onChange={e => setScheduleForm(p => ({...p, dayEndTime: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid var(--border-hover)', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
               </div>
 
@@ -752,8 +752,8 @@ export default function DeviceDetailPage() {
                       }))}
                       style={{
                         padding: '6px 10px', borderRadius: 6,
-                        background: scheduleForm.activeDays.includes(day) ? '#60a5fa' : 'var(--bg-default)',
-                        border: `1px solid ${scheduleForm.activeDays.includes(day) ? '#60a5fa' : 'var(--border-color)'}`,
+                        background: scheduleForm.activeDays.includes(day) ? '#3b82f6' : 'var(--bg-default)',
+                        border: `1px solid ${scheduleForm.activeDays.includes(day) ? '#3b82f6' : 'var(--border-color)'}`,
                         color: scheduleForm.activeDays.includes(day) ? '#fff' : 'var(--text-secondary)',
                         fontSize: 11, fontWeight: 600, cursor: 'pointer',
                       }}>
@@ -778,7 +778,7 @@ export default function DeviceDetailPage() {
           )}
 
           {schedules.length === 0 ? (
-            <div style={{ color: 'var(--text-secondary)', fontSize: 14, textAlign: 'center', padding: 40, background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid #2a2a4a' }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 14, textAlign: 'center', padding: 40, background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid var(--border-hover)' }}>
               No schedules configured. Create one to automate calls.
             </div>
           ) : (
@@ -826,19 +826,19 @@ export default function DeviceDetailPage() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 8 }}>
                     <div style={{ fontSize: 12 }}>
                       <span style={{ color: 'var(--text-secondary)' }}>Period: </span>
-                      <span style={{ color: '#c0c0e0' }}>{s.startDate?.split('T')[0]} → {s.endDate?.split('T')[0]}</span>
+                      <span style={{ color: 'var(--text-primary)' }}>{s.startDate?.split('T')[0]} → {s.endDate?.split('T')[0]}</span>
                     </div>
                     <div style={{ fontSize: 12 }}>
                       <span style={{ color: 'var(--text-secondary)' }}>Call: </span>
-                      <span style={{ color: '#c0c0e0' }}>{Math.floor(s.callDurationSeconds / 60)}m</span>
+                      <span style={{ color: 'var(--text-primary)' }}>{Math.floor(s.callDurationSeconds / 60)}m</span>
                     </div>
                     <div style={{ fontSize: 12 }}>
                       <span style={{ color: 'var(--text-secondary)' }}>Rest: </span>
-                      <span style={{ color: '#c0c0e0' }}>{Math.floor(s.restDurationSeconds / 60)}m</span>
+                      <span style={{ color: 'var(--text-primary)' }}>{Math.floor(s.restDurationSeconds / 60)}m</span>
                     </div>
                     <div style={{ fontSize: 12 }}>
                       <span style={{ color: 'var(--text-secondary)' }}>Calls: </span>
-                      <span style={{ color: '#c0c0e0' }}>{s.totalCalls} ({s.totalCallMinutes}m total)</span>
+                      <span style={{ color: 'var(--text-primary)' }}>{s.totalCalls} ({s.totalCallMinutes}m total)</span>
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: '#666688', marginTop: 6 }}>
@@ -856,12 +856,12 @@ export default function DeviceDetailPage() {
       {activeTab === 'recordings' && (
         <div style={{ maxWidth: 800 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-            <h3 style={{ color: '#c0c0e0', fontSize: 18, fontWeight: 600 }}>Call Recordings</h3>
+            <h3 style={{ color: 'var(--text-primary)', fontSize: 18, fontWeight: 600 }}>Call Recordings</h3>
             <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{(recordings as any[]).length} recordings</span>
           </div>
 
           {(recordings as any[]).length === 0 ? (
-            <div style={{ color: 'var(--text-secondary)', fontSize: 14, textAlign: 'center', padding: 40, background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid #2a2a4a' }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 14, textAlign: 'center', padding: 40, background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid var(--border-hover)' }}>
               <div style={{ fontSize: 32, marginBottom: 12 }}>&#127908;</div>
               No recordings yet. Recordings are captured automatically when Asterisk records calls through the Inmarsat trunk.
               <div style={{ fontSize: 12, marginTop: 8, color: '#666688' }}>
@@ -912,23 +912,23 @@ export default function DeviceDetailPage() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 8 }}>
                     <div style={{ fontSize: 12 }}>
                       <span style={{ color: 'var(--text-secondary)' }}>Date: </span>
-                      <span style={{ color: '#c0c0e0' }}>{new Date(rec.startedAt).toLocaleString()}</span>
+                      <span style={{ color: 'var(--text-primary)' }}>{new Date(rec.startedAt).toLocaleString()}</span>
                     </div>
                     <div style={{ fontSize: 12 }}>
                       <span style={{ color: 'var(--text-secondary)' }}>Duration: </span>
-                      <span style={{ color: '#c0c0e0' }}>
+                      <span style={{ color: 'var(--text-primary)' }}>
                         {rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}
                       </span>
                     </div>
                     <div style={{ fontSize: 12 }}>
                       <span style={{ color: 'var(--text-secondary)' }}>Size: </span>
-                      <span style={{ color: '#c0c0e0' }}>
+                      <span style={{ color: 'var(--text-primary)' }}>
                         {rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}
                       </span>
                     </div>
                     <div style={{ fontSize: 12 }}>
                       <span style={{ color: 'var(--text-secondary)' }}>Channel: </span>
-                      <span style={{ color: '#c0c0e0', fontFamily: 'monospace', fontSize: 11 }}>
+                      <span style={{ color: 'var(--text-primary)', fontFamily: 'monospace', fontSize: 11 }}>
                         {rec.asteriskChannel || '-'}
                       </span>
                     </div>
