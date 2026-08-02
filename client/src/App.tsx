@@ -1,5 +1,5 @@
 import React, { Component, type ReactNode } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { LoginPage } from './auth/LoginPage';
@@ -39,6 +39,17 @@ const queryClient = new QueryClient({
 });
 
 function AppRoutes() {
+  const { isAuthenticated } = useAuth();
+  
+  if (!isAuthenticated) {
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
+  }
+
   return (
     <ErrorBoundary>
       <Routes>
@@ -51,6 +62,8 @@ function AppRoutes() {
           <Route path="/rules" element={<RulesPage />} />
           <Route path="/notifications" element={<NotificationPreferencesPage />} />
           <Route path="/users" element={<UsersPage />} />
+          {/* Catch-all for authenticated users to redirect to dashboard instead of blank page */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </ErrorBoundary>
@@ -58,8 +71,6 @@ function AppRoutes() {
 }
 
 function AppContent() {
-  const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) return <LoginPage />;
   return (
     <BrowserRouter>
       <AppRoutes />
