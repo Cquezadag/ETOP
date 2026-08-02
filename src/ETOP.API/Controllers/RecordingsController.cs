@@ -122,8 +122,7 @@ public class RecordingsController : ControllerBase
             }
         }
 
-        var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
-        return File(fileBytes, "audio/wav", $"{recording.Id}.wav");
+        return PhysicalFile(filePath, "audio/wav", enableRangeProcessing: true);
     }
 
     private Task<bool> ValidateTokenFromQueryAsync(string token)
