@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNotificationPreferences, useCreateNotificationPreference, useUpdateNotificationPreference, useDeleteNotificationPreference } from '../hooks/useRules';
 import { NotificationPreference } from '../api/types';
+import { useAuth } from '../auth/AuthContext';
 
 const channelIcons: Record<string, string> = {
   Console: '💻',
@@ -9,7 +10,7 @@ const channelIcons: Record<string, string> = {
   Slack: '💬',
 };
 
-function PrefRow({ pref, onEdit, onDelete }: { pref: NotificationPreference; onEdit: (p: NotificationPreference) => void; onDelete: (id: string) => void }) {
+function PrefRow({ pref, onEdit, onDelete, canUpdate, canDelete }: { pref: NotificationPreference; onEdit: (p: NotificationPreference) => void; onDelete: (id: string) => void; canUpdate: boolean; canDelete: boolean }) {
   return (
     <tr style={{ borderBottom: '1px solid #2a2a4a' }}>
       <td style={{ padding: '10px 12px', color: '#e0e0ff', fontSize: 13 }}>
@@ -27,14 +28,15 @@ function PrefRow({ pref, onEdit, onDelete }: { pref: NotificationPreference; onE
         }}>{pref.isEnabled ? 'Enabled' : 'Disabled'}</span>
       </td>
       <td style={{ padding: '10px 12px', display: 'flex', gap: 6 }}>
-        <button onClick={() => onEdit(pref)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>Edit</button>
-        <button onClick={() => onDelete(pref.id)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>Delete</button>
+        {canUpdate && <button onClick={() => onEdit(pref)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>Edit</button>}
+        {canDelete && <button onClick={() => onDelete(pref.id)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>Delete</button>}
       </td>
     </tr>
   );
 }
 
 export default function NotificationPreferencesPage() {
+  const { hasPermission } = useAuth();
   const { data: prefs, isLoading } = useNotificationPreferences();
   const createPref = useCreateNotificationPreference();
   const updatePref = useUpdateNotificationPreference();
@@ -44,6 +46,9 @@ export default function NotificationPreferencesPage() {
   const [form, setForm] = useState({
     channel: 'Console', recipient: 'admin@etop.local', ruleId: '', severityFilter: '',
   });
+  const canCreate = hasPermission('alarm:create');
+  const canUpdate = hasPermission('alarm:update');
+  const canDelete = hasPermission('alarm:delete');
 
   const handleSubmit = async () => {
     const payload = {
@@ -73,10 +78,12 @@ export default function NotificationPreferencesPage() {
     <div style={{ padding: 24, maxWidth: 1000 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <h1 style={{ fontSize: 22, fontWeight: 700, color: '#e0e0ff', margin: 0 }}>Notification Preferences</h1>
-        <button onClick={() => { setShowCreate(true); setEditingPref(null); }} style={{
-          padding: '8px 16px', borderRadius: 8, background: '#3b82f6', border: 'none',
-          color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-        }}>+ New Preference</button>
+        {canCreate && (
+          <button onClick={() => { setShowCreate(true); setEditingPref(null); }} style={{
+            padding: '8px 16px', borderRadius: 8, background: '#3b82f6', border: 'none',
+            color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+          }}>+ New Preference</button>
+        )}
       </div>
 
       {(showCreate || editingPref) && (
@@ -135,7 +142,7 @@ export default function NotificationPreferencesPage() {
           </thead>
           <tbody>
             {prefs?.map(pref => (
-              <PrefRow key={pref.id} pref={pref} onEdit={setEditingPref} onDelete={handleDelete} />
+              <PrefRow key={pref.id} pref={pref} onEdit={setEditingPref} onDelete={handleDelete} canUpdate={canUpdate} canDelete={canDelete} />
             ))}
           </tbody>
         </table>

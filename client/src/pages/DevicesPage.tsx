@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDevices, useDeleteDevice } from '../hooks/useDevices';
+import { useAuth } from '../auth/AuthContext';
 
 const statusColors: Record<string, string> = {
   Online: '#22c55e',
@@ -12,10 +13,14 @@ const statusColors: Record<string, string> = {
 
 export default function DevicesPage() {
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const { data: devices, isLoading, error } = useDevices(search || undefined, statusFilter || undefined);
   const deleteDevice = useDeleteDevice();
+  const canCreate = hasPermission('device:create');
+  const canUpdate = hasPermission('device:update');
+  const canDelete = hasPermission('device:delete');
 
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`Delete device "${name}"? This will mark it as decommissioned.`)) return;
@@ -26,21 +31,23 @@ export default function DevicesPage() {
     <div style={{ padding: 24, maxWidth: 1400 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ fontSize: 22, fontWeight: 700, color: '#e0e0ff', margin: 0 }}>Devices</h1>
-        <button
-          onClick={() => navigate('/devices/new')}
-          style={{
-            padding: '10px 20px',
-            borderRadius: 8,
-            background: 'linear-gradient(135deg, #60a5fa, #a78bfa)',
-            border: 'none',
-            color: '#fff',
-            fontSize: 14,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          + New Device
-        </button>
+        {canCreate && (
+          <button
+            onClick={() => navigate('/devices/new')}
+            style={{
+              padding: '10px 20px',
+              borderRadius: 8,
+              background: 'linear-gradient(135deg, #60a5fa, #a78bfa)',
+              border: 'none',
+              color: '#fff',
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            + New Device
+          </button>
+        )}
       </div>
 
       {/* Filters */}
@@ -158,22 +165,26 @@ export default function DevicesPage() {
                             color: '#22c55e', fontSize: 12, cursor: 'pointer',
                           }}
                         >View</button>
-                        <button
-                          onClick={() => navigate(`/devices/${device.id}/edit`)}
-                          style={{
-                            padding: '6px 12px', borderRadius: 6,
-                            background: '#1a1a3a', border: '1px solid #2a2a4a',
-                            color: '#60a5fa', fontSize: 12, cursor: 'pointer',
-                          }}
-                        >Edit</button>
-                        <button
-                          onClick={() => handleDelete(device.id, device.deviceName)}
-                          style={{
-                            padding: '6px 12px', borderRadius: 6,
-                            background: '#1a1a3a', border: '1px solid #2a2a4a',
-                            color: '#ef4444', fontSize: 12, cursor: 'pointer',
-                          }}
-                        >Delete</button>
+                        {canUpdate && (
+                          <button
+                            onClick={() => navigate(`/devices/${device.id}/edit`)}
+                            style={{
+                              padding: '6px 12px', borderRadius: 6,
+                              background: '#1a1a3a', border: '1px solid #2a2a4a',
+                              color: '#60a5fa', fontSize: 12, cursor: 'pointer',
+                            }}
+                          >Edit</button>
+                        )}
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDelete(device.id, device.deviceName)}
+                            style={{
+                              padding: '6px 12px', borderRadius: 6,
+                              background: '#1a1a3a', border: '1px solid #2a2a4a',
+                              color: '#ef4444', fontSize: 12, cursor: 'pointer',
+                            }}
+                          >Delete</button>
+                        )}
                       </div>
                     </td>
                   </tr>

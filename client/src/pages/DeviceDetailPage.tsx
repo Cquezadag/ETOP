@@ -5,6 +5,7 @@ import { useDeleteDevice } from '../hooks/useDevices';
 import { api } from '../api/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import CommandsTab from '../components/CommandsTab';
+import { useAuth } from '../auth/AuthContext';
 
 const statusColors: Record<string, string> = {
   Online: '#22c55e',
@@ -57,11 +58,15 @@ function StatCard({ label, value, color }: { label: string; value: number | stri
 export default function DeviceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
   const { data, isLoading, error } = useDeviceDetails(id || '');
   const deleteDevice = useDeleteDevice();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'overview' | 'commands' | 'schedule' | 'recordings'>('overview');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const canUpdate = hasPermission('device:update');
+  const canDelete = hasPermission('device:delete');
+  const canCommand = hasPermission('device:command');
   const sendCommandMutation = useMutation({
     mutationFn: ({ commandType, parameters }: { commandType: string; parameters?: Record<string, any> }) =>
       api.sendCommand(id || '', commandType, parameters),
@@ -255,26 +260,30 @@ export default function DeviceDetailPage() {
               <div style={{ fontSize: 10, color: '#8888aa' }}>BER</div>
             </div>
           )}
-          <button
-            onClick={() => navigate(`/devices/${id}/edit`)}
-            style={{
-              padding: '8px 16px', borderRadius: 6,
-              background: '#1a1a3a', border: '1px solid #2a2a4a',
-              color: '#60a5fa', fontSize: 13, fontWeight: 500, cursor: 'pointer',
-            }}
-          >Edit</button>
-          <button
-            onClick={() => {
-              if (confirm(`Delete device "${device.deviceName}"?`)) {
-                deleteDevice.mutate(id || '', { onSuccess: () => navigate('/devices') });
-              }
-            }}
-            style={{
-              padding: '8px 16px', borderRadius: 6,
-              background: '#1a1a3a', border: '1px solid #2a2a4a',
-              color: '#ef4444', fontSize: 13, fontWeight: 500, cursor: 'pointer',
-            }}
-          >Delete</button>
+          {canUpdate && (
+            <button
+              onClick={() => navigate(`/devices/${id}/edit`)}
+              style={{
+                padding: '8px 16px', borderRadius: 6,
+                background: '#1a1a3a', border: '1px solid #2a2a4a',
+                color: '#60a5fa', fontSize: 13, fontWeight: 500, cursor: 'pointer',
+              }}
+            >Edit</button>
+          )}
+          {canDelete && (
+            <button
+              onClick={() => {
+                if (confirm(`Delete device "${device.deviceName}"?`)) {
+                  deleteDevice.mutate(id || '', { onSuccess: () => navigate('/devices') });
+                }
+              }}
+              style={{
+                padding: '8px 16px', borderRadius: 6,
+                background: '#1a1a3a', border: '1px solid #2a2a4a',
+                color: '#ef4444', fontSize: 13, fontWeight: 500, cursor: 'pointer',
+              }}
+            >Delete</button>
+          )}
         </div>
       </div>
 
@@ -661,24 +670,26 @@ export default function DeviceDetailPage() {
       )}
 
       {activeTab === 'commands' && (
-        <CommandsTab deviceId={id || ''} />
+        <CommandsTab deviceId={id || ''} canExecute={canCommand} />
       )}
 
       {activeTab === 'schedule' && (
         <div style={{ maxWidth: 800 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <h3 style={{ color: '#c0c0e0', fontSize: 18, fontWeight: 600 }}>Scheduled Calls</h3>
-            <button
-              onClick={() => setShowScheduleForm(!showScheduleForm)}
-              style={{
-                padding: '8px 16px', borderRadius: 8,
-                background: '#60a5fa', border: 'none',
-                color: '#fff', fontSize: 13, fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              {showScheduleForm ? 'Cancel' : '+ New Schedule'}
-            </button>
+            {canUpdate && (
+              <button
+                onClick={() => setShowScheduleForm(!showScheduleForm)}
+                style={{
+                  padding: '8px 16px', borderRadius: 8,
+                  background: '#60a5fa', border: 'none',
+                  color: '#fff', fontSize: 13, fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {showScheduleForm ? 'Cancel' : '+ New Schedule'}
+              </button>
+            )}
           </div>
 
           {showScheduleForm && (
@@ -800,14 +811,16 @@ export default function DeviceDetailPage() {
                         }}>
                         {s.isEnabled ? 'Pause' : 'Resume'}
                       </button>
-                      <button onClick={() => { if (confirm('Delete this schedule?')) deleteScheduleMutation.mutate(s.id); }}
-                        style={{
-                          padding: '5px 12px', borderRadius: 6,
-                          background: '#ef444422', border: '1px solid #ef4444',
-                          color: '#ef4444', fontSize: 11, fontWeight: 600, cursor: 'pointer',
-                        }}>
+                      {canDelete && (
+                        <button onClick={() => { if (confirm('Delete this schedule?')) deleteScheduleMutation.mutate(s.id); }}
+                          style={{
+                            padding: '5px 12px', borderRadius: 6,
+                            background: '#ef444422', border: '1px solid #ef4444',
+                            color: '#ef4444', fontSize: 11, fontWeight: 600, cursor: 'pointer',
+                          }}>
                         Delete
                       </button>
+                      )}
                     </div>
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 8 }}>

@@ -9,6 +9,7 @@ using ETOP.Infrastructure.Persistence;
 using ETOP.RealTime.Extensions;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -83,7 +84,31 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             }
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    var allPermissions = new[]
+    {
+        "platform:admin",
+        "org:read", "org:update", "org:delete",
+        "tenant:read", "tenant:create", "tenant:update", "tenant:delete",
+        "user:read", "user:create", "user:update", "user:delete",
+        "role:read", "role:create", "role:update", "role:delete",
+        "device:read", "device:create", "device:update", "device:delete", "device:command",
+        "alarm:read", "alarm:acknowledge", "alarm:resolve",
+        "telemetry:read", "telemetry:ingest",
+        "workflow:read", "workflow:create", "workflow:execute",
+        "report:read", "report:create",
+        "config:read", "config:update"
+    };
+
+    foreach (var permission in allPermissions)
+    {
+        options.AddPolicy($"permission:{permission}", policy =>
+            policy.Requirements.Add(new ETOP.Infrastructure.Authorization.PermissionRequirement(permission)));
+    }
+});
+
+builder.Services.AddSingleton<IAuthorizationHandler, ETOP.Infrastructure.Authorization.PermissionAuthorizationHandler>();
 
 // Notification Configuration Validation
 var smtpHost = builder.Configuration["Notifications:Email:SmtpHost"];

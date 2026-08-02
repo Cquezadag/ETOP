@@ -2,8 +2,10 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 
 interface AuthState {
   token: string | null;
-  user: { email: string; displayName: string; tenantId: string } | null;
+  user: { email: string; displayName: string; tenantId: string; roles: string[]; permissions: string[] } | null;
   isAuthenticated: boolean;
+  hasPermission: (permission: string) => boolean;
+  hasRole: (role: string) => boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
 }
@@ -14,16 +16,33 @@ const API_BASE = '/api';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('etop_token'));
-  const [user, setUser] = useState<{ email: string; displayName: string; tenantId: string } | null>(null);
+  const [user, setUser] = useState<{ email: string; displayName: string; tenantId: string; roles: string[]; permissions: string[] } | null>(null);
 
   useEffect(() => {
     if (token) {
       try {
         const payload = JSON.parse(atob(token.split('.')[1]));
+        const roles: string[] = [];
+        const permissions: string[] = [];
+
+        if (Array.isArray(payload.role)) {
+          roles.push(...payload.role);
+        } else if (typeof payload.role === 'string') {
+          roles.push(payload.role);
+        }
+
+        if (Array.isArray(payload.permission)) {
+          permissions.push(...payload.permission);
+        } else if (typeof payload.permission === 'string') {
+          permissions.push(payload.permission);
+        }
+
         setUser({
           email: payload.email || '',
           displayName: payload.name || payload.email || 'User',
           tenantId: payload.tenant_id || payload.tenantId || '00000000-0000-0000-0000-000000000000',
+          roles,
+          permissions,
         });
       } catch {
         setToken(null);
@@ -59,8 +78,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
+  const hasPermission = (permission: string): boolean => {
+    if (!user) return false;
+    if (user.permissions.includes('platform:admin')) return true;
+    return user.permissions.includes(permission);
+  };
+
+  const hasRole = (role: string): boolean => {
+    if (!user) return false;
+    return user.roles.includes(role);
+  };
+
   return (
-    <AuthContext.Provider value={{ token, user, isAuthenticated: !!token, login, logout }}>
+    <AuthContext.Provider value={{ token, user, isAuthenticated: !!token, hasPermission, hasRole, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

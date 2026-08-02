@@ -24,7 +24,7 @@ const PRESET_COMMANDS = [
   { type: 'RESTART', label: 'Restart', description: 'Restart the device' },
 ];
 
-export default function CommandsTab({ deviceId }: { deviceId: string }) {
+export default function CommandsTab({ deviceId, canExecute = true }: { deviceId: string; canExecute?: boolean }) {
   const queryClient = useQueryClient();
   const [selectedCommand, setSelectedCommand] = useState('');
   const [customParams, setCustomParams] = useState('');
@@ -72,6 +72,7 @@ export default function CommandsTab({ deviceId }: { deviceId: string }) {
   return (
     <div>
       {/* Execute Command */}
+      {canExecute && (
       <div style={{
         background: '#1a1a2e',
         borderRadius: 12,
@@ -178,6 +179,7 @@ export default function CommandsTab({ deviceId }: { deviceId: string }) {
           </div>
         )}
       </div>
+      )}
 
       {/* Command History */}
       <div style={{

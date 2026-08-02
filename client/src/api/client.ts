@@ -1,4 +1,4 @@
-import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest, CallRecording, RecordingStats } from './types';
+import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest, CallRecording, RecordingStats, UserDto, RoleDto, PaginatedUsersResult } from './types';
 
 const API_BASE = '/api';
 
@@ -211,4 +211,33 @@ export const api = {
     if (!response.ok) throw new Error('Invalid credentials');
     return response.json();
   },
+
+  // Users
+  getUsers: (page = 1, pageSize = 20, search?: string) => {
+    const params = new URLSearchParams({ page: page.toString(), pageSize: pageSize.toString() });
+    if (search) params.append('search', search);
+    return fetchJson<PaginatedUsersResult>(`/users?${params}`);
+  },
+
+  getUserById: (id: string) =>
+    fetchJson<UserDto>(`/users/${id}`),
+
+  createUser: (data: { email: string; displayName: string; password: string; roleIds: string[] }) =>
+    postJson<{ id: string }>('/users', data),
+
+  updateUserRoles: (id: string, roleIds: string[]) =>
+    putJson(`/users/${id}/roles`, { userId: id, roleIds }),
+
+  activateUser: (id: string) =>
+    putJson(`/users/${id}/activate`, {}),
+
+  deactivateUser: (id: string) =>
+    putJson(`/users/${id}/deactivate`, {}),
+
+  changePassword: (id: string, newPassword: string) =>
+    putJson(`/users/${id}/password`, { userId: id, newPassword }),
+
+  // Roles
+  getRoles: () =>
+    fetchJson<RoleDto[]>('/users/roles'),
 };

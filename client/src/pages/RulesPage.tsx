@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useRules, useCreateRule, useUpdateRule, useDeleteRule } from '../hooks/useRules';
 import { AlertRule } from '../api/types';
+import { useAuth } from '../auth/AuthContext';
 
 const severityColors: Record<string, string> = {
   Critical: '#ef4444',
@@ -9,7 +10,7 @@ const severityColors: Record<string, string> = {
   Low: '#22c55e',
 };
 
-function RuleRow({ rule, onEdit, onDelete }: { rule: AlertRule; onEdit: (r: AlertRule) => void; onDelete: (id: string) => void }) {
+function RuleRow({ rule, onEdit, onDelete, canUpdate, canDelete }: { rule: AlertRule; onEdit: (r: AlertRule) => void; onDelete: (id: string) => void; canUpdate: boolean; canDelete: boolean }) {
   return (
     <tr style={{ borderBottom: '1px solid #2a2a4a' }}>
       <td style={{ padding: '10px 12px', color: '#e0e0ff', fontSize: 13 }}>
@@ -40,8 +41,8 @@ function RuleRow({ rule, onEdit, onDelete }: { rule: AlertRule; onEdit: (r: Aler
       <td style={{ padding: '10px 12px', display: 'flex', gap: 6 }}>
         {!rule.isDefault && (
           <>
-            <button onClick={() => onEdit(rule)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>Edit</button>
-            <button onClick={() => onDelete(rule.id)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>Delete</button>
+            {canUpdate && <button onClick={() => onEdit(rule)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>Edit</button>}
+            {canDelete && <button onClick={() => onDelete(rule.id)} style={{ padding: '4px 10px', borderRadius: 6, background: '#1a1a3a', border: '1px solid #2a2a4a', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>Delete</button>}
           </>
         )}
       </td>
@@ -50,6 +51,7 @@ function RuleRow({ rule, onEdit, onDelete }: { rule: AlertRule; onEdit: (r: Aler
 }
 
 export default function RulesPage() {
+  const { hasPermission } = useAuth();
   const { data: rules, isLoading } = useRules();
   const createRule = useCreateRule();
   const updateRule = useUpdateRule();
@@ -60,6 +62,9 @@ export default function RulesPage() {
     ruleId: '', name: '', description: '', streamName: '', metricName: '',
     operator: 'LessThan', threshold: 0, severity: 'Medium',
   });
+  const canCreate = hasPermission('alarm:create');
+  const canUpdate = hasPermission('alarm:update');
+  const canDelete = hasPermission('alarm:delete');
 
   const handleSubmit = async () => {
     if (editingRule) {
@@ -84,10 +89,12 @@ export default function RulesPage() {
     <div style={{ padding: 24, maxWidth: 1200 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <h1 style={{ fontSize: 22, fontWeight: 700, color: '#e0e0ff', margin: 0 }}>Alert Rules</h1>
-        <button onClick={() => { setShowCreate(true); setEditingRule(null); }} style={{
-          padding: '8px 16px', borderRadius: 8, background: '#3b82f6', border: 'none',
-          color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-        }}>+ New Rule</button>
+        {canCreate && (
+          <button onClick={() => { setShowCreate(true); setEditingRule(null); }} style={{
+            padding: '8px 16px', borderRadius: 8, background: '#3b82f6', border: 'none',
+            color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer',
+          }}>+ New Rule</button>
+        )}
       </div>
 
       {(showCreate || editingRule) && (
@@ -153,7 +160,7 @@ export default function RulesPage() {
           </thead>
           <tbody>
             {rules?.map(rule => (
-              <RuleRow key={rule.id} rule={rule} onEdit={setEditingRule} onDelete={handleDelete} />
+              <RuleRow key={rule.id} rule={rule} onEdit={setEditingRule} onDelete={handleDelete} canUpdate={canUpdate} canDelete={canDelete} />
             ))}
           </tbody>
         </table>

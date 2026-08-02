@@ -231,3 +231,29 @@ export interface RecordingStats {
   totalSizeBytes: number;
   lastRecordingAt: string | null;
 }
+
+export interface UserDto {
+  id: string;
+  email: string;
+  displayName: string;
+  status: string;
+  mfaEnabled: boolean;
+  createdAt: string;
+  lastLoginAt: string | null;
+  roles: RoleDto[];
+}
+
+export interface RoleDto {
+  id: string;
+  name: string;
+  description: string | null;
+  permissions: string[];
+}
+
+export interface PaginatedUsersResult {
+  users: UserDto[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}

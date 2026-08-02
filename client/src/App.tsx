@@ -10,6 +10,7 @@ import DeviceFormPage from './pages/DeviceFormPage';
 import DeviceDetailPage from './pages/DeviceDetailPage';
 import RulesPage from './pages/RulesPage';
 import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
+import UsersPage from './pages/UsersPage';
 
 class ErrorBoundary extends Component<{children: ReactNode}, {error: Error | null}> {
   state = { error: null as Error | null };
@@ -49,6 +50,7 @@ function AppRoutes() {
           <Route path="/devices/:id/edit" element={<DeviceFormPage />} />
           <Route path="/rules" element={<RulesPage />} />
           <Route path="/notifications" element={<NotificationPreferencesPage />} />
+          <Route path="/users" element={<UsersPage />} />
         </Route>
       </Routes>
     </ErrorBoundary>

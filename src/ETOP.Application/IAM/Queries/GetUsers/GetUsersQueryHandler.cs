@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ETOP.Application.IAM.Queries.GetUsers;
 
-public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, List<UserDto>>
+public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, PaginatedUsersResult>
 {
     private readonly IApplicationDbContext _context;
 
@@ -15,22 +15,31 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, List<UserDto>
         _context = context;
     }
 
-    public async Task<List<UserDto>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
+    public async Task<PaginatedUsersResult> Handle(GetUsersQuery request, CancellationToken cancellationToken)
     {
-        var users = _context.Set<User>().AsQueryable();
+        var query = _context.Set<User>()
+            .Include(u => u.Roles)
+            .ThenInclude(r => r.Permissions)
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(request.Search))
         {
-            users = users.Where(u =>
+            query = query.Where(u =>
                 u.Email.Value.Contains(request.Search) ||
                 u.DisplayName.Contains(request.Search));
         }
 
-        var result = await users
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var users = await query
             .OrderBy(u => u.CreatedAt)
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
-            .Select(u => new UserDto
+            .ToListAsync(cancellationToken);
+
+        return new PaginatedUsersResult
+        {
+            Users = users.Select(u => new UserDto
             {
                 Id = u.Id,
                 Email = u.Email.Value,
@@ -38,10 +47,18 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, List<UserDto>
                 Status = u.Status,
                 MfaEnabled = u.MfaEnabled,
                 CreatedAt = u.CreatedAt,
-                LastLoginAt = u.LastLoginAt
-            })
-            .ToListAsync(cancellationToken);
-
-        return result;
+                LastLoginAt = u.LastLoginAt,
+                Roles = u.Roles.Select(r => new RoleDto
+                {
+                    Id = r.Id,
+                    Name = r.Name,
+                    Description = r.Description,
+                    Permissions = r.Permissions.Select(p => p.Name).ToList()
+                }).ToList()
+            }).ToList(),
+            TotalCount = totalCount,
+            Page = request.Page,
+            PageSize = request.PageSize
+        };
     }
 }

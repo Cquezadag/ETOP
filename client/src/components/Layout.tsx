@@ -3,14 +3,17 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 const navItems = [
-  { to: '/', label: 'Dashboard', icon: 'D' },
-  { to: '/devices', label: 'Devices', icon: 'M' },
-  { to: '/rules', label: 'Alert Rules', icon: 'R' },
-  { to: '/notifications', label: 'Notifications', icon: 'N' },
+  { to: '/', label: 'Dashboard', icon: 'D', permission: '' },
+  { to: '/devices', label: 'Devices', icon: 'M', permission: 'device:read' },
+  { to: '/rules', label: 'Alert Rules', icon: 'R', permission: 'alarm:read' },
+  { to: '/notifications', label: 'Notifications', icon: 'N', permission: 'alarm:read' },
+  { to: '/users', label: 'Users', icon: 'U', permission: 'user:read' },
 ];
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user, logout, hasPermission } = useAuth();
+
+  const visibleNavItems = navItems.filter(item => !item.permission || hasPermission(item.permission));
 
   return (
     <div style={{
@@ -45,7 +48,7 @@ export default function Layout() {
         </div>
 
         <nav style={{ flex: 1, padding: '12px 0' }}>
-          {navItems.map(item => (
+          {visibleNavItems.map(item => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -75,6 +78,20 @@ export default function Layout() {
         </nav>
 
         <div style={{ padding: '16px 20px', borderTop: '1px solid #2a2a4a' }}>
+          {user?.roles && user.roles.length > 0 && (
+            <div style={{ display: 'flex', gap: 4, marginBottom: 8 }}>
+              {user.roles.map(r => (
+                <span key={r} style={{
+                  padding: '2px 6px', borderRadius: 4,
+                  background: '#1a1a3a',
+                  color: r === 'Admin' ? '#ef4444' : '#8888aa',
+                  fontSize: 10, fontWeight: 600,
+                }}>
+                  {r}
+                </span>
+              ))}
+            </div>
+          )}
           <div style={{ fontSize: 12, color: '#8888aa', marginBottom: 8 }}>{user?.email}</div>
           <button onClick={logout} style={{
             width: '100%', padding: '8px 0', borderRadius: 6,
