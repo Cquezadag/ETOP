@@ -20,6 +20,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     localStorage.setItem('etop-theme', mode);
+    document.documentElement.setAttribute('data-theme', mode);
   }, [mode]);
 
   const toggleTheme = () => {
@@ -32,15 +33,24 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         palette: {
           mode,
           primary: {
-            main: mode === 'dark' ? '#90caf9' : '#1976d2',
+            main: mode === 'dark' ? '#3b82f6' : '#2563eb', // Richer blues
+            light: mode === 'dark' ? '#60a5fa' : '#60a5fa',
+            dark: mode === 'dark' ? '#2563eb' : '#1d4ed8',
           },
           secondary: {
-            main: mode === 'dark' ? '#f48fb1' : '#dc004e',
+            main: mode === 'dark' ? '#a78bfa' : '#7c3aed', // Richer violets
+            light: mode === 'dark' ? '#c4b5fd' : '#8b5cf6',
+            dark: mode === 'dark' ? '#8b5cf6' : '#5b21b6',
           },
           background: {
-            default: mode === 'dark' ? '#0a1929' : '#f5f7fb',
-            paper: mode === 'dark' ? '#001e3c' : '#ffffff',
+            default: mode === 'dark' ? '#0f172a' : '#f8fafc', // Slate 900 / Slate 50
+            paper: mode === 'dark' ? '#1e293b' : '#ffffff',   // Slate 800 / White
           },
+          text: {
+            primary: mode === 'dark' ? '#f8fafc' : '#0f172a',
+            secondary: mode === 'dark' ? '#94a3b8' : '#475569',
+          },
+          divider: mode === 'dark' ? '#334155' : '#e2e8f0',
         },
         typography: {
           fontFamily: [

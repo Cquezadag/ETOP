@@ -9,7 +9,7 @@ import { useAuth } from '../auth/AuthContext';
 
 const statusColors: Record<string, string> = {
   Online: '#22c55e',
-  Offline: '#8888aa',
+  Offline: 'var(--text-secondary)',
   Degraded: '#eab308',
   Maintenance: '#f97316',
   Decommissioned: '#ef4444',
@@ -21,7 +21,7 @@ const commandStatusColors: Record<string, string> = {
   TimedOut: '#f97316',
   InProgress: '#60a5fa',
   Dispatched: '#a78bfa',
-  Pending: '#8888aa',
+  Pending: 'var(--text-secondary)',
 };
 
 const severityColors: Record<string, string> = {
@@ -34,8 +34,8 @@ const severityColors: Record<string, string> = {
 function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #1e1e3a' }}>
-      <span style={{ color: '#8888aa', fontSize: 13 }}>{label}</span>
-      <span style={{ color: '#e0e0ff', fontSize: 13, fontWeight: 500 }}>{value || '-'}</span>
+      <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{label}</span>
+      <span style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>{value || '-'}</span>
     </div>
   );
 }
@@ -43,14 +43,14 @@ function InfoRow({ label, value }: { label: string; value: string | null | undef
 function StatCard({ label, value, color }: { label: string; value: number | string; color: string }) {
   return (
     <div style={{
-      background: '#1a1a2e',
+      background: 'var(--bg-paper)',
       borderRadius: 10,
       padding: '16px 20px',
       border: '1px solid #2a2a4a',
       textAlign: 'center',
     }}>
       <div style={{ fontSize: 28, fontWeight: 700, color }}>{value}</div>
-      <div style={{ fontSize: 12, color: '#8888aa', marginTop: 4 }}>{label}</div>
+      <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>{label}</div>
     </div>
   );
 }
@@ -198,9 +198,9 @@ export default function DeviceDetailPage() {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  if (isLoading) return <div style={{ color: '#8888aa', padding: 24 }}>Loading device details...</div>;
+  if (isLoading) return <div style={{ color: 'var(--text-secondary)', padding: 24 }}>Loading device details...</div>;
   if (error) return <div style={{ color: '#ef4444', padding: 24 }}>Error loading device details</div>;
-  if (!data) return <div style={{ color: '#8888aa', padding: 24 }}>Device not found</div>;
+  if (!data) return <div style={{ color: 'var(--text-secondary)', padding: 24 }}>Device not found</div>;
 
   return (
     <div style={{ padding: 24, maxWidth: 1400 }}>
@@ -211,14 +211,14 @@ export default function DeviceDetailPage() {
             onClick={() => navigate('/devices')}
             style={{
               padding: '8px 12px', borderRadius: 6,
-              background: '#1a1a3a', border: '1px solid #2a2a4a',
-              color: '#8888aa', fontSize: 13, cursor: 'pointer',
+              background: 'var(--bg-surface)', border: '1px solid #2a2a4a',
+              color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer',
             }}
           >
             &larr; Back
           </button>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 700, color: '#e0e0ff', margin: 0 }}>{device.deviceName}</h1>
+            <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{device.deviceName}</h1>
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 4 }}>
               <span style={{
                 display: 'inline-block',
@@ -226,12 +226,12 @@ export default function DeviceDetailPage() {
                 borderRadius: 12,
                 fontSize: 12,
                 fontWeight: 600,
-                background: `${statusColors[device.status] || '#8888aa'}22`,
-                color: statusColors[device.status] || '#8888aa',
+                background: `${statusColors[device.status] || 'var(--text-secondary)'}22`,
+                color: statusColors[device.status] || 'var(--text-secondary)',
               }}>
                 {device.status}
               </span>
-              <span style={{ color: '#8888aa', fontSize: 12 }}>{device.serialNumber}</span>
+              <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{device.serialNumber}</span>
             </div>
           </div>
         </div>
@@ -239,25 +239,25 @@ export default function DeviceDetailPage() {
           {rssi && (
             <div style={{
               padding: '6px 12px', borderRadius: 8,
-              background: '#1a1a2e', border: '1px solid #2a2a4a',
+              background: 'var(--bg-paper)', border: '1px solid #2a2a4a',
               textAlign: 'center',
             }}>
               <div style={{ fontSize: 18, fontWeight: 700, color: rssi.value >= 20 ? '#22c55e' : rssi.value >= 10 ? '#eab308' : '#ef4444' }}>
                 {rssi.value}
               </div>
-              <div style={{ fontSize: 10, color: '#8888aa' }}>RSSI</div>
+              <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>RSSI</div>
             </div>
           )}
           {ber !== undefined && (
             <div style={{
               padding: '6px 12px', borderRadius: 8,
-              background: '#1a1a2e', border: '1px solid #2a2a4a',
+              background: 'var(--bg-paper)', border: '1px solid #2a2a4a',
               textAlign: 'center',
             }}>
               <div style={{ fontSize: 18, fontWeight: 700, color: ber.value === 0 ? '#22c55e' : '#eab308' }}>
                 {ber.value}
               </div>
-              <div style={{ fontSize: 10, color: '#8888aa' }}>BER</div>
+              <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>BER</div>
             </div>
           )}
           {canUpdate && (
@@ -265,7 +265,7 @@ export default function DeviceDetailPage() {
               onClick={() => navigate(`/devices/${id}/edit`)}
               style={{
                 padding: '8px 16px', borderRadius: 6,
-                background: '#1a1a3a', border: '1px solid #2a2a4a',
+                background: 'var(--bg-surface)', border: '1px solid #2a2a4a',
                 color: '#60a5fa', fontSize: 13, fontWeight: 500, cursor: 'pointer',
               }}
             >Edit</button>
@@ -279,7 +279,7 @@ export default function DeviceDetailPage() {
               }}
               style={{
                 padding: '8px 16px', borderRadius: 6,
-                background: '#1a1a3a', border: '1px solid #2a2a4a',
+                background: 'var(--bg-surface)', border: '1px solid #2a2a4a',
                 color: '#ef4444', fontSize: 13, fontWeight: 500, cursor: 'pointer',
               }}
             >Delete</button>
@@ -294,9 +294,9 @@ export default function DeviceDetailPage() {
         marginBottom: 24,
       }}>
       <div style={{
-        background: '#1a1a2e',
+        background: 'var(--bg-paper)',
         borderRadius: 16,
-        border: `1px solid ${isInCall ? '#22c55e44' : '#2a2a4a'}`,
+        border: `1px solid ${isInCall ? '#22c55e44' : 'var(--border-color)'}`,
         padding: 24,
         width: 400,
         boxShadow: isInCall ? '0 0 30px #22c55e15' : 'none',
@@ -323,7 +323,7 @@ export default function DeviceDetailPage() {
                 fontSize: 20,
                 fontWeight: 700,
                 color: '#22c55e',
-                background: '#22c55e22',
+                background: 'var(--success-bg)',
                 padding: '4px 14px',
                 borderRadius: 8,
                 border: '1px solid #22c55e44',
@@ -332,7 +332,7 @@ export default function DeviceDetailPage() {
                 {formatDuration(callDuration)}
               </span>
             </div>
-            <div style={{ color: '#8888aa', fontSize: 12, marginTop: 8 }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 12, marginTop: 8 }}>
               Calling: <span style={{ color: '#60a5fa', fontFamily: 'monospace' }}>{phoneNumber || 'Scheduled'}</span>
             </div>
           </div>
@@ -341,14 +341,14 @@ export default function DeviceDetailPage() {
         {/* Number Display */}
         <div style={{
           padding: '14px 18px', marginBottom: 14,
-          background: '#0f0f23', borderRadius: 12,
-          border: `1px solid ${isInCall ? '#22c55e44' : '#2a2a4a'}`,
+          background: 'var(--bg-default)', borderRadius: 12,
+          border: `1px solid ${isInCall ? '#22c55e44' : 'var(--border-color)'}`,
           textAlign: 'right',
           minHeight: 52,
           display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
         }}>
           <span style={{
-            color: isInCall ? '#22c55e' : '#e0e0ff',
+            color: isInCall ? '#22c55e' : 'var(--text-primary)',
             fontSize: 24, fontWeight: 500,
             fontFamily: 'monospace',
             letterSpacing: 1,
@@ -400,15 +400,15 @@ export default function DeviceDetailPage() {
               disabled={isInCall}
               style={{
                 padding: '14px 0', borderRadius: 12,
-                background: '#0f0f23', border: '1px solid #2a2a4a',
-                color: '#e0e0ff', fontSize: 22, fontWeight: 500,
+                background: 'var(--bg-default)', border: '1px solid #2a2a4a',
+                color: 'var(--text-primary)', fontSize: 22, fontWeight: 500,
                 cursor: isInCall ? 'not-allowed' : 'pointer',
                 opacity: isInCall ? 0.5 : 1,
                 transition: 'all 0.1s',
               }}
-              onMouseDown={e => { if (!isInCall) e.currentTarget.style.background = '#2a2a4a'; }}
-              onMouseUp={e => { e.currentTarget.style.background = '#0f0f23'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = '#0f0f23'; }}
+              onMouseDown={e => { if (!isInCall) e.currentTarget.style.background = 'var(--border-color)'; }}
+              onMouseUp={e => { e.currentTarget.style.background = 'var(--bg-default)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-default)'; }}
             >
               {key}
             </button>
@@ -422,8 +422,8 @@ export default function DeviceDetailPage() {
             disabled={isInCall || !phoneNumber}
             style={{
               flex: 1, padding: '14px 0', borderRadius: 12,
-              background: '#2a2a4a', border: '1px solid #3a3a5a',
-              color: '#8888aa', fontSize: 14, fontWeight: 600,
+              background: 'var(--border-color)', border: '1px solid #3a3a5a',
+              color: 'var(--text-secondary)', fontSize: 14, fontWeight: 600,
               cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
               opacity: isInCall || !phoneNumber ? 0.5 : 1,
             }}
@@ -463,8 +463,8 @@ export default function DeviceDetailPage() {
             disabled={isInCall || !phoneNumber}
             style={{
               flex: 1, padding: '14px 0', borderRadius: 12,
-              background: '#2a2a4a', border: '1px solid #3a3a5a',
-              color: '#8888aa', fontSize: 14, fontWeight: 600,
+              background: 'var(--border-color)', border: '1px solid #3a3a5a',
+              color: 'var(--text-secondary)', fontSize: 14, fontWeight: 600,
               cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
               opacity: isInCall || !phoneNumber ? 0.5 : 1,
             }}
@@ -493,10 +493,10 @@ export default function DeviceDetailPage() {
             style={{
               padding: '10px 20px',
               borderRadius: '8px 8px 0 0',
-              background: activeTab === tab ? '#1a1a2e' : 'transparent',
+              background: activeTab === tab ? 'var(--bg-paper)' : 'transparent',
               border: 'none',
               borderBottom: activeTab === tab ? '2px solid #60a5fa' : '2px solid transparent',
-              color: activeTab === tab ? '#60a5fa' : '#8888aa',
+              color: activeTab === tab ? '#60a5fa' : 'var(--text-secondary)',
               fontSize: 14,
               fontWeight: 500,
               cursor: 'pointer',
@@ -512,7 +512,7 @@ export default function DeviceDetailPage() {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, marginBottom: 24 }}>
         {/* Device Info */}
         <div style={{
-          background: '#1a1a2e',
+          background: 'var(--bg-paper)',
           borderRadius: 12,
           padding: 20,
           border: '1px solid #2a2a4a',
@@ -533,14 +533,14 @@ export default function DeviceDetailPage() {
 
         {/* Recent Telemetry */}
         <div style={{
-          background: '#1a1a2e',
+          background: 'var(--bg-paper)',
           borderRadius: 12,
           padding: 20,
           border: '1px solid #2a2a4a',
         }}>
           <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Recent Telemetry</h3>
           {recentTelemetry.length === 0 ? (
-            <div style={{ color: '#8888aa', fontSize: 13, textAlign: 'center', padding: 20 }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
               No telemetry data yet.
             </div>
           ) : (
@@ -548,10 +548,10 @@ export default function DeviceDetailPage() {
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr>
-                    <th style={{ textAlign: 'left', color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Stream</th>
-                    <th style={{ textAlign: 'left', color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Metric</th>
-                    <th style={{ textAlign: 'right', color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Value</th>
-                    <th style={{ textAlign: 'right', color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Time</th>
+                    <th style={{ textAlign: 'left', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Stream</th>
+                    <th style={{ textAlign: 'left', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Metric</th>
+                    <th style={{ textAlign: 'right', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Value</th>
+                    <th style={{ textAlign: 'right', color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #2a2a4a' }}>Time</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -562,7 +562,7 @@ export default function DeviceDetailPage() {
                       <td style={{ color: '#60a5fa', fontSize: 12, padding: '6px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right', fontWeight: 600 }}>
                         {t.value != null ? t.value.toFixed(1) : '-'} {t.unit}
                       </td>
-                      <td style={{ color: '#8888aa', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right' }}>
+                      <td style={{ color: 'var(--text-secondary)', fontSize: 11, padding: '6px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right' }}>
                         {new Date(t.timestamp).toLocaleTimeString()}
                       </td>
                     </tr>
@@ -577,14 +577,14 @@ export default function DeviceDetailPage() {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
         {/* Recent Commands */}
         <div style={{
-          background: '#1a1a2e',
+          background: 'var(--bg-paper)',
           borderRadius: 12,
           padding: 20,
           border: '1px solid #2a2a4a',
         }}>
           <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Recent Commands</h3>
           {recentCommands.length === 0 ? (
-            <div style={{ color: '#8888aa', fontSize: 13, textAlign: 'center', padding: 20 }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
               No commands sent yet.
             </div>
           ) : (
@@ -595,20 +595,20 @@ export default function DeviceDetailPage() {
                   borderBottom: '1px solid #2a2a4a',
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ color: '#e0e0ff', fontSize: 13, fontWeight: 500 }}>{cmd.commandType}</span>
+                    <span style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>{cmd.commandType}</span>
                     <span style={{
                       padding: '2px 8px', borderRadius: 8,
                       fontSize: 11, fontWeight: 500,
-                      background: `${commandStatusColors[cmd.status] || '#8888aa'}22`,
-                      color: commandStatusColors[cmd.status] || '#8888aa',
+                      background: `${commandStatusColors[cmd.status] || 'var(--text-secondary)'}22`,
+                      color: commandStatusColors[cmd.status] || 'var(--text-secondary)',
                     }}>
                       {cmd.status}
                     </span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                    <span style={{ color: '#8888aa', fontSize: 11 }}>{new Date(cmd.sentAt).toLocaleString()}</span>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: 11 }}>{new Date(cmd.sentAt).toLocaleString()}</span>
                     {cmd.executionTime && (
-                      <span style={{ color: '#8888aa', fontSize: 11 }}>
+                      <span style={{ color: 'var(--text-secondary)', fontSize: 11 }}>
                         {(cmd.executionTime.totalSeconds || 0).toFixed(1)}s
                       </span>
                     )}
@@ -624,14 +624,14 @@ export default function DeviceDetailPage() {
 
         {/* Active Incidents */}
         <div style={{
-          background: '#1a1a2e',
+          background: 'var(--bg-paper)',
           borderRadius: 12,
           padding: 20,
           border: '1px solid #2a2a4a',
         }}>
           <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Active Incidents</h3>
           {activeIncidents.length === 0 ? (
-            <div style={{ color: '#8888aa', fontSize: 13, textAlign: 'center', padding: 20 }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
               No active incidents.
             </div>
           ) : (
@@ -642,7 +642,7 @@ export default function DeviceDetailPage() {
                   borderBottom: '1px solid #2a2a4a',
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ color: '#e0e0ff', fontSize: 13, fontWeight: 500 }}>{inc.title}</span>
+                    <span style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>{inc.title}</span>
                     <span style={{
                       padding: '2px 8px', borderRadius: 8,
                       fontSize: 11, fontWeight: 600,
@@ -656,7 +656,7 @@ export default function DeviceDetailPage() {
                       {inc.severity}
                     </span>
                   </div>
-                  <div style={{ color: '#8888aa', fontSize: 12, marginTop: 4 }}>{inc.description}</div>
+                  <div style={{ color: 'var(--text-secondary)', fontSize: 12, marginTop: 4 }}>{inc.description}</div>
                   <div style={{ color: '#666688', fontSize: 11, marginTop: 4 }}>
                     {new Date(inc.createdAt).toLocaleString()}
                   </div>
@@ -694,55 +694,55 @@ export default function DeviceDetailPage() {
 
           {showScheduleForm && (
             <div style={{
-              background: '#1a1a2e', borderRadius: 12, padding: 20,
+              background: 'var(--bg-paper)', borderRadius: 12, padding: 20,
               border: '1px solid #2a2a4a', marginBottom: 20,
             }}>
               <h4 style={{ color: '#c0c0e0', fontSize: 15, marginBottom: 16 }}>New Schedule</h4>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <div>
-                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Name</label>
+                  <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Name</label>
                   <input value={scheduleForm.name} onChange={e => setScheduleForm(p => ({...p, name: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Phone Number</label>
+                  <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Phone Number</label>
                   <input value={scheduleForm.phoneNumber} onChange={e => setScheduleForm(p => ({...p, phoneNumber: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Start Date</label>
+                  <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Start Date</label>
                   <input type="date" value={scheduleForm.startDate} onChange={e => setScheduleForm(p => ({...p, startDate: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>End Date</label>
+                  <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>End Date</label>
                   <input type="date" value={scheduleForm.endDate} onChange={e => setScheduleForm(p => ({...p, endDate: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Call Duration (seconds)</label>
+                  <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Call Duration (seconds)</label>
                   <input type="number" value={scheduleForm.callDurationSeconds} onChange={e => setScheduleForm(p => ({...p, callDurationSeconds: parseInt(e.target.value) || 300}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Rest Duration (seconds)</label>
+                  <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Rest Duration (seconds)</label>
                   <input type="number" value={scheduleForm.restDurationSeconds} onChange={e => setScheduleForm(p => ({...p, restDurationSeconds: parseInt(e.target.value) || 300}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>Start Time (optional)</label>
+                  <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>Start Time (optional)</label>
                   <input type="time" value={scheduleForm.dayStartTime} onChange={e => setScheduleForm(p => ({...p, dayStartTime: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
                 <div>
-                  <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 4 }}>End Time (optional)</label>
+                  <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 4 }}>End Time (optional)</label>
                   <input type="time" value={scheduleForm.dayEndTime} onChange={e => setScheduleForm(p => ({...p, dayEndTime: e.target.value}))}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: '#0f0f23', border: '1px solid #2a2a4a', color: '#e0e0ff', fontSize: 13, outline: 'none' }} />
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: 8, background: 'var(--bg-default)', border: '1px solid #2a2a4a', color: 'var(--text-primary)', fontSize: 13, outline: 'none' }} />
                 </div>
               </div>
 
               <div style={{ marginTop: 12 }}>
-                <label style={{ color: '#8888aa', fontSize: 12, display: 'block', marginBottom: 8 }}>Active Days</label>
+                <label style={{ color: 'var(--text-secondary)', fontSize: 12, display: 'block', marginBottom: 8 }}>Active Days</label>
                 <div style={{ display: 'flex', gap: 6 }}>
                   {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day => (
                     <button key={day}
@@ -752,9 +752,9 @@ export default function DeviceDetailPage() {
                       }))}
                       style={{
                         padding: '6px 10px', borderRadius: 6,
-                        background: scheduleForm.activeDays.includes(day) ? '#60a5fa' : '#0f0f23',
-                        border: `1px solid ${scheduleForm.activeDays.includes(day) ? '#60a5fa' : '#2a2a4a'}`,
-                        color: scheduleForm.activeDays.includes(day) ? '#fff' : '#8888aa',
+                        background: scheduleForm.activeDays.includes(day) ? '#60a5fa' : 'var(--bg-default)',
+                        border: `1px solid ${scheduleForm.activeDays.includes(day) ? '#60a5fa' : 'var(--border-color)'}`,
+                        color: scheduleForm.activeDays.includes(day) ? '#fff' : 'var(--text-secondary)',
                         fontSize: 11, fontWeight: 600, cursor: 'pointer',
                       }}>
                       {day}
@@ -778,33 +778,33 @@ export default function DeviceDetailPage() {
           )}
 
           {schedules.length === 0 ? (
-            <div style={{ color: '#8888aa', fontSize: 14, textAlign: 'center', padding: 40, background: '#1a1a2e', borderRadius: 12, border: '1px solid #2a2a4a' }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 14, textAlign: 'center', padding: 40, background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid #2a2a4a' }}>
               No schedules configured. Create one to automate calls.
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {(schedules as any[]).map((s: any) => (
                 <div key={s.id} style={{
-                  background: '#1a1a2e', borderRadius: 12, padding: 16,
-                  border: `1px solid ${s.isEnabled ? '#22c55e44' : '#2a2a4a'}`,
+                  background: 'var(--bg-paper)', borderRadius: 12, padding: 16,
+                  border: `1px solid ${s.isEnabled ? '#22c55e44' : 'var(--border-color)'}`,
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <span style={{
                         padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600,
-                        background: s.isEnabled ? '#22c55e22' : '#8888aa22',
-                        color: s.isEnabled ? '#22c55e' : '#8888aa',
+                        background: s.isEnabled ? 'var(--success-bg)' : 'var(--disabled-bg)',
+                        color: s.isEnabled ? '#22c55e' : 'var(--text-secondary)',
                       }}>
                         {s.isEnabled ? 'ACTIVE' : 'PAUSED'}
                       </span>
-                      <span style={{ color: '#e0e0ff', fontSize: 14, fontWeight: 600 }}>{s.name}</span>
-                      <span style={{ color: '#8888aa', fontSize: 12 }}>{s.phoneNumber}</span>
+                      <span style={{ color: 'var(--text-primary)', fontSize: 14, fontWeight: 600 }}>{s.name}</span>
+                      <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{s.phoneNumber}</span>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button onClick={() => toggleScheduleMutation.mutate(s.id)}
                         style={{
                           padding: '5px 12px', borderRadius: 6,
-                          background: s.isEnabled ? '#eab30822' : '#22c55e22',
+                          background: s.isEnabled ? 'var(--warning-bg)' : 'var(--success-bg)',
                           border: `1px solid ${s.isEnabled ? '#eab308' : '#22c55e'}`,
                           color: s.isEnabled ? '#eab308' : '#22c55e',
                           fontSize: 11, fontWeight: 600, cursor: 'pointer',
@@ -815,7 +815,7 @@ export default function DeviceDetailPage() {
                         <button onClick={() => { if (confirm('Delete this schedule?')) deleteScheduleMutation.mutate(s.id); }}
                           style={{
                             padding: '5px 12px', borderRadius: 6,
-                            background: '#ef444422', border: '1px solid #ef4444',
+                            background: 'var(--error-bg)', border: '1px solid #ef4444',
                             color: '#ef4444', fontSize: 11, fontWeight: 600, cursor: 'pointer',
                           }}>
                         Delete
@@ -825,19 +825,19 @@ export default function DeviceDetailPage() {
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 8 }}>
                     <div style={{ fontSize: 12 }}>
-                      <span style={{ color: '#8888aa' }}>Period: </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>Period: </span>
                       <span style={{ color: '#c0c0e0' }}>{s.startDate?.split('T')[0]} → {s.endDate?.split('T')[0]}</span>
                     </div>
                     <div style={{ fontSize: 12 }}>
-                      <span style={{ color: '#8888aa' }}>Call: </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>Call: </span>
                       <span style={{ color: '#c0c0e0' }}>{Math.floor(s.callDurationSeconds / 60)}m</span>
                     </div>
                     <div style={{ fontSize: 12 }}>
-                      <span style={{ color: '#8888aa' }}>Rest: </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>Rest: </span>
                       <span style={{ color: '#c0c0e0' }}>{Math.floor(s.restDurationSeconds / 60)}m</span>
                     </div>
                     <div style={{ fontSize: 12 }}>
-                      <span style={{ color: '#8888aa' }}>Calls: </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>Calls: </span>
                       <span style={{ color: '#c0c0e0' }}>{s.totalCalls} ({s.totalCallMinutes}m total)</span>
                     </div>
                   </div>
@@ -857,11 +857,11 @@ export default function DeviceDetailPage() {
         <div style={{ maxWidth: 800 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <h3 style={{ color: '#c0c0e0', fontSize: 18, fontWeight: 600 }}>Call Recordings</h3>
-            <span style={{ color: '#8888aa', fontSize: 13 }}>{(recordings as any[]).length} recordings</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{(recordings as any[]).length} recordings</span>
           </div>
 
           {(recordings as any[]).length === 0 ? (
-            <div style={{ color: '#8888aa', fontSize: 14, textAlign: 'center', padding: 40, background: '#1a1a2e', borderRadius: 12, border: '1px solid #2a2a4a' }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 14, textAlign: 'center', padding: 40, background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid #2a2a4a' }}>
               <div style={{ fontSize: 32, marginBottom: 12 }}>&#127908;</div>
               No recordings yet. Recordings are captured automatically when Asterisk records calls through the Inmarsat trunk.
               <div style={{ fontSize: 12, marginTop: 8, color: '#666688' }}>
@@ -872,20 +872,20 @@ export default function DeviceDetailPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {(recordings as any[]).map((rec: any) => (
                 <div key={rec.id} style={{
-                  background: '#1a1a2e', borderRadius: 12, padding: 16,
-                  border: `1px solid ${rec.status === 'Recording' ? '#22c55e44' : '#2a2a4a'}`,
+                  background: 'var(--bg-paper)', borderRadius: 12, padding: 16,
+                  border: `1px solid ${rec.status === 'Recording' ? '#22c55e44' : 'var(--border-color)'}`,
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <span style={{
                         padding: '3px 10px', borderRadius: 12, fontSize: 11, fontWeight: 600,
-                        background: rec.status === 'Completed' ? '#22c55e22' : rec.status === 'Recording' ? '#eab30822' : '#ef444422',
+                        background: rec.status === 'Completed' ? 'var(--success-bg)' : rec.status === 'Recording' ? 'var(--warning-bg)' : 'var(--error-bg)',
                         color: rec.status === 'Completed' ? '#22c55e' : rec.status === 'Recording' ? '#eab308' : '#ef4444',
                       }}>
                         {rec.status}
                       </span>
-                      <span style={{ color: '#e0e0ff', fontSize: 14, fontWeight: 600 }}>{rec.phoneNumber}</span>
-                      <span style={{ color: '#8888aa', fontSize: 12 }}>{rec.direction}</span>
+                      <span style={{ color: 'var(--text-primary)', fontSize: 14, fontWeight: 600 }}>{rec.phoneNumber}</span>
+                      <span style={{ color: 'var(--text-secondary)', fontSize: 12 }}>{rec.direction}</span>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       {rec.status === 'Completed' && (
@@ -899,7 +899,7 @@ export default function DeviceDetailPage() {
                         <div style={{
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                           padding: '0 12px', borderRadius: 6,
-                          background: rec.maxBer === 0 ? '#22c55e22' : rec.maxBer < 5 ? '#eab30822' : '#ef444422',
+                          background: rec.maxBer === 0 ? 'var(--success-bg)' : rec.maxBer < 5 ? 'var(--warning-bg)' : 'var(--error-bg)',
                           border: `1px solid ${rec.maxBer === 0 ? '#22c55e' : rec.maxBer < 5 ? '#eab308' : '#ef4444'}`,
                           color: rec.maxBer === 0 ? '#22c55e' : rec.maxBer < 5 ? '#eab308' : '#ef4444',
                           fontWeight: 700, fontSize: 13, height: 32,
@@ -911,23 +911,23 @@ export default function DeviceDetailPage() {
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 8 }}>
                     <div style={{ fontSize: 12 }}>
-                      <span style={{ color: '#8888aa' }}>Date: </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>Date: </span>
                       <span style={{ color: '#c0c0e0' }}>{new Date(rec.startedAt).toLocaleString()}</span>
                     </div>
                     <div style={{ fontSize: 12 }}>
-                      <span style={{ color: '#8888aa' }}>Duration: </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>Duration: </span>
                       <span style={{ color: '#c0c0e0' }}>
                         {rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}
                       </span>
                     </div>
                     <div style={{ fontSize: 12 }}>
-                      <span style={{ color: '#8888aa' }}>Size: </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>Size: </span>
                       <span style={{ color: '#c0c0e0' }}>
                         {rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}
                       </span>
                     </div>
                     <div style={{ fontSize: 12 }}>
-                      <span style={{ color: '#8888aa' }}>Channel: </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>Channel: </span>
                       <span style={{ color: '#c0c0e0', fontFamily: 'monospace', fontSize: 11 }}>
                         {rec.asteriskChannel || '-'}
                       </span>
