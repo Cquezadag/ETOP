@@ -14,10 +14,11 @@ services:
       - ASPNETCORE_URLS=http://+:5000
       # Use the Linux device path for the serial port
       - IsatPhonePort=/dev/ttyUSB0
-    devices:
+    volumes:
       # Map the physical USB to Serial device from the host into the container
       # Adjust /dev/ttyUSB0 if Proxmox assigns a different name like /dev/ttyACM0
-      - "/dev/ttyUSB0:/dev/ttyUSB0"
+      - /dev/ttyUSB0:/dev/ttyUSB0
+    privileged: true
 
   etop-client:
     build:
