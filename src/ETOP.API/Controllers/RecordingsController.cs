@@ -246,10 +246,12 @@ public class RecordingsController : ControllerBase
         // Delete file if exists
         if (!string.IsNullOrEmpty(recording.RecordingPath))
         {
-            var recordingsDir = Path.Combine(_env.ContentRootPath, "recordings");
-            var filePath = Path.Combine(recordingsDir, recording.RecordingPath);
+            var filePath = Path.Combine(_config.LocalRecordingPath, recording.RecordingPath);
             if (System.IO.File.Exists(filePath))
                 System.IO.File.Delete(filePath);
+                
+            // Attempt to delete from remote
+            _ = _syncService.DeleteRemoteRecordingAsync(recording.RecordingPath);
         }
 
         _context.Set<CallRecording>().Remove(recording);

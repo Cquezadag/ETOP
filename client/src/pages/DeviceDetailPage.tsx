@@ -86,7 +86,7 @@ function AudioPlayerWithControls({ src }: { src: string }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, p: 0.5, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
       <Button size="small" onClick={() => handleSeek(-10)} sx={{ minWidth: 0, px: 1, fontSize: '0.7rem' }}>-10s</Button>
-      <audio ref={audioRef} controls src={src} style={{ height: 28, outline: 'none' }} />
+      <audio ref={audioRef} controls src={src} preload="none" style={{ height: 28, outline: 'none' }} />
       <Button size="small" onClick={() => handleSeek(10)} sx={{ minWidth: 0, px: 1, fontSize: '0.7rem' }}>+10s</Button>
     </Box>
   );
@@ -104,7 +104,15 @@ export default function DeviceDetailPage() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const canUpdate = hasPermission('device:update');
   const canDelete = hasPermission('device:delete');
-  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const { data: recordings = [] } = useQuery({ queryKey: ['recordings', id], queryFn: () => api.getRecordings(id || ''), enabled: !!id });
+
+  const deleteRecordingMutation = useMutation({
+    mutationFn: (recordingId: string) => api.deleteRecording(recordingId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recordings', id] });
+    }
+  });  const [confirmOpen, setConfirmOpen] = useState(false);
   const confirmDelete = async () => {
     await deleteDevice.mutateAsync(id || '', { onSuccess: () => navigate('/devices') });
     setConfirmOpen(false);
@@ -465,6 +473,20 @@ export default function DeviceDetailPage() {
                     </Box>
                     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                       {rec.status === 'Completed' && <AudioPlayerWithControls src={api.getRecordingAudioUrl(rec.id)} />}
+                      {canDelete && (
+                        <IconButton
+                          size="small"
+                          color="error"
+                          onClick={() => {
+                            if (window.confirm('¿Está seguro de eliminar esta grabación?')) {
+                              deleteRecordingMutation.mutate(rec.id);
+                            }
+                          }}
+                          disabled={deleteRecordingMutation.isPending}
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      )}
                       {rec.maxBer !== undefined && rec.maxBer !== null && (
                         <Chip label={`Max BER: ${rec.maxBer}`} size="small" color={rec.maxBer === 0 ? 'success' : rec.maxBer < 5 ? 'warning' : 'error'} sx={{ fontWeight: 700, fontSize: '0.7rem' }} />
                       )}

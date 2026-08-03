@@ -9,6 +9,7 @@ public interface IRecordingSyncService
     Task<bool> SyncRecordingAsync(string remoteFileName, CancellationToken ct = default);
     Task<bool> TestConnectionAsync(CancellationToken ct = default);
     Task<List<string>> ListRemoteRecordingsAsync(CancellationToken ct = default);
+    Task<bool> DeleteRemoteRecordingAsync(string remoteFileName, CancellationToken ct = default);
 }
 
 public class SshRecordingSyncService : IRecordingSyncService
@@ -125,6 +126,37 @@ public class SshRecordingSyncService : IRecordingSyncService
             {
                 _logger.LogError(ex, "Failed to list remote recordings");
                 return new List<string>();
+            }
+        }, ct);
+    }
+
+    public Task<bool> DeleteRemoteRecordingAsync(string remoteFileName, CancellationToken ct = default)
+    {
+        return Task.Run(() =>
+        {
+            try
+            {
+                using var client = CreateClient();
+                client.Connect();
+
+                using var sftp = new SftpClient(client.ConnectionInfo);
+                sftp.Connect();
+
+                var remotePath = _config.RemoteRecordingPath.TrimEnd('/') + "/" + remoteFileName;
+                if (sftp.Exists(remotePath))
+                {
+                    sftp.DeleteFile(remotePath);
+                    _logger.LogInformation("Deleted remote recording {File}", remotePath);
+                }
+
+                sftp.Disconnect();
+                client.Disconnect();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to delete remote recording {File}", remoteFileName);
+                return false;
             }
         }, ct);
     }
