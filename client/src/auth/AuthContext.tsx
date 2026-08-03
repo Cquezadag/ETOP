@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 
 interface AuthState {
   token: string | null;
-  user: { email: string; displayName: string; tenantId: string; roles: string[]; permissions: string[] } | null;
+  user: { id: string; email: string; displayName: string; tenantId: string; roles: string[]; permissions: string[] } | null;
   isAuthenticated: boolean;
   hasPermission: (permission: string) => boolean;
   hasRole: (role: string) => boolean;
@@ -16,7 +16,7 @@ const API_BASE = '/api';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('etop_token'));
-  const [user, setUser] = useState<{ email: string; displayName: string; tenantId: string; roles: string[]; permissions: string[] } | null>(null);
+  const [user, setUser] = useState<{ id: string; email: string; displayName: string; tenantId: string; roles: string[]; permissions: string[] } | null>(null);
 
   useEffect(() => {
     if (token) {
@@ -25,21 +25,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const roles: string[] = [];
         const permissions: string[] = [];
 
-        if (Array.isArray(payload.role)) {
-          roles.push(...payload.role);
-        } else if (typeof payload.role === 'string') {
-          roles.push(payload.role);
+        const roleClaimKey = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
+        const rawRole = payload.role || payload[roleClaimKey];
+        if (Array.isArray(rawRole)) {
+          roles.push(...rawRole);
+        } else if (typeof rawRole === 'string') {
+          roles.push(rawRole);
         }
 
-        if (Array.isArray(payload.permission)) {
-          permissions.push(...payload.permission);
-        } else if (typeof payload.permission === 'string') {
-          permissions.push(payload.permission);
+        const rawPermission = payload.permission;
+        if (Array.isArray(rawPermission)) {
+          permissions.push(...rawPermission);
+        } else if (typeof rawPermission === 'string') {
+          permissions.push(rawPermission);
         }
 
         setUser({
-          email: payload.email || '',
-          displayName: payload.name || payload.email || 'User',
+          id: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier'] || payload.sub || payload.id || '',
+          email: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'] || payload.email || '',
+          displayName: payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'] || payload.name || payload.email || 'User',
           tenantId: payload.tenant_id || payload.tenantId || '00000000-0000-0000-0000-000000000000',
           roles,
           permissions,

@@ -29,24 +29,35 @@ public class DashboardQueryService : IDashboardQueryService
         _logger = logger;
     }
 
-    public async Task<DashboardSummaryDto> GetSummaryAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    public async Task<DashboardSummaryDto> GetSummaryAsync(Guid? tenantId, CancellationToken cancellationToken = default)
     {
-        var devices = await _context.Set<Device>()
-            .Where(d => d.TenantId == tenantId)
-            .ToListAsync(cancellationToken);
+        var devicesQuery = _context.Set<Device>().AsQueryable();
+        if (tenantId.HasValue)
+        {
+            devicesQuery = devicesQuery.Where(d => d.TenantId == tenantId.Value);
+        }
+
+        var devices = await devicesQuery.ToListAsync(cancellationToken);
 
         var totalDevices = devices.Count;
         var onlineDevices = devices.Count(d => d.Status == DeviceStatus.Online);
         var offlineDevices = devices.Count(d => d.Status == DeviceStatus.Offline);
         var warningDevices = devices.Count(d => d.Status == DeviceStatus.Degraded);
         var maintenanceDevices = devices.Count(d => d.Status == DeviceStatus.Maintenance);
-        var activeIncidents = await _incidentService.GetActiveIncidentCountAsync(tenantId, cancellationToken);
+        var activeIncidents = tenantId.HasValue 
+            ? await _incidentService.GetActiveIncidentCountAsync(tenantId.Value, cancellationToken)
+            : await _context.Set<Incident>().CountAsync(i => i.Status != IncidentStatus.Closed, cancellationToken);
 
         var deviceIds = devices.Select(d => d.Id).ToList();
         var latestTelemetry = await _telemetryRepository.GetLatestBatchForDevicesAsync(deviceIds, cancellationToken);
 
-        var recentIncidents = await _context.Set<Incident>()
-            .Where(i => i.TenantId == tenantId)
+        var incidentsQuery = _context.Set<Incident>().AsQueryable();
+        if (tenantId.HasValue)
+        {
+            incidentsQuery = incidentsQuery.Where(i => i.TenantId == tenantId.Value);
+        }
+
+        var recentIncidents = await incidentsQuery
             .OrderByDescending(i => i.CreatedAt)
             .Take(10)
             .Select(i => new RecentEventDto
@@ -98,10 +109,15 @@ public class DashboardQueryService : IDashboardQueryService
         }).ToList();
     }
 
-    public async Task<IReadOnlyList<RecentEventDto>> GetRecentEventsAsync(Guid tenantId, int limit = 20, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<RecentEventDto>> GetRecentEventsAsync(Guid? tenantId, int limit = 20, CancellationToken cancellationToken = default)
     {
-        return await _context.Set<Incident>()
-            .Where(i => i.TenantId == tenantId)
+        var incidentsQuery = _context.Set<Incident>().AsQueryable();
+        if (tenantId.HasValue)
+        {
+            incidentsQuery = incidentsQuery.Where(i => i.TenantId == tenantId.Value);
+        }
+
+        return await incidentsQuery
             .OrderByDescending(i => i.CreatedAt)
             .Take(limit)
             .Select(i => new RecentEventDto

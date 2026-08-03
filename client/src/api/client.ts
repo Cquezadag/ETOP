@@ -76,6 +76,7 @@ export const api = {
     fetchJson<any>(`/devices/${id}`),
 
   createDevice: (device: {
+    tenantId?: string;
     deviceName: string;
     serialNumber: string;
     model: string;
@@ -83,7 +84,11 @@ export const api = {
     deviceTypeId: string;
     description?: string;
     location?: string;
-  }) => postJson<{ id: string }>('/devices', device),
+  }) => {
+    // Mapping frontend tenantId to backend TargetTenantId
+    const payload = { ...device, targetTenantId: device.tenantId };
+    return postJson<{ id: string }>('/devices', payload);
+  },
 
   updateDevice: (id: string, device: {
     deviceName: string;
@@ -95,6 +100,9 @@ export const api = {
     location?: string;
     status?: string;
   }) => putJson(`/devices/${id}`, { deviceId: id, ...device }),
+
+  assignDevice: (id: string, targetTenantId: string) =>
+    putJson(`/devices/${id}/assign`, { targetTenantId }),
 
   deleteDevice: (id: string) =>
     deleteJson(`/devices/${id}`),

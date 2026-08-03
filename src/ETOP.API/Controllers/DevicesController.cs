@@ -37,9 +37,10 @@ public class DevicesController : ControllerBase
         [FromQuery] string? status = null,
         [FromQuery] string? deviceTypeId = null)
     {
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
         var result = await _sender.Send(new GetDevicesQuery
         {
-            TenantId = GetTenantId(),
+            TenantId = tenantId,
             SearchTerm = search,
             Status = status,
             DeviceTypeId = deviceTypeId
@@ -48,9 +49,10 @@ public class DevicesController : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> GetDeviceById(Guid id)
+    public async Task<IActionResult> GetDevice(Guid id)
     {
-        var result = await _sender.Send(new GetDeviceByIdQuery { DeviceId = id, TenantId = GetTenantId() });
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        var result = await _sender.Send(new GetDeviceByIdQuery { DeviceId = id, TenantId = tenantId });
         if (result == null) return NotFound();
         return Ok(result);
     }
@@ -59,31 +61,48 @@ public class DevicesController : ControllerBase
     [Authorize(Roles = "Admin,Operator")]
     public async Task<IActionResult> RegisterDevice([FromBody] RegisterDeviceCommand command)
     {
-        command.TenantId = GetTenantId();
+        if (User.IsInRole("Admin") && command.TargetTenantId.HasValue && command.TargetTenantId.Value != Guid.Empty)
+        {
+            command.TenantId = command.TargetTenantId.Value;
+        }
+        else
+        {
+            command.TenantId = GetTenantId();
+        }
+        
         var deviceId = await _sender.Send(command);
-        return CreatedAtAction(nameof(GetDeviceById), new { id = deviceId }, new { id = deviceId });
+        return CreatedAtAction(nameof(GetDevice), new { id = deviceId }, new { id = deviceId });
     }
 
     [HttpPut("{id:guid}")]
     [Authorize(Roles = "Admin,Operator")]
-    public async Task<IActionResult> UpdateDevice(Guid id, [FromBody] UpdateDeviceCommand command)
+    public async Task<IActionResult> UpdateDevice(Guid id, [FromBody] ETOP.Application.Devices.Commands.UpdateDevice.UpdateDeviceCommand command)
     {
-        if (id != command.DeviceId)
-            return BadRequest(new { message = "Device ID in URL does not match request body." });
-
-        command.TenantId = GetTenantId();
+        command.DeviceId = id;
+        command.TenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
         var success = await _sender.Send(command);
         if (!success) return NotFound();
-        return Ok();
+        return NoContent();
     }
 
     [HttpDelete("{id:guid}")]
     [Authorize(Roles = "Admin,Operator")]
     public async Task<IActionResult> DeleteDevice(Guid id)
     {
-        var success = await _sender.Send(new DeleteDeviceCommand { TenantId = GetTenantId(), DeviceId = id });
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        var success = await _sender.Send(new DeleteDeviceCommand { DeviceId = id, TenantId = tenantId });
         if (!success) return NotFound();
-        return Ok();
+        return NoContent();
+    }
+
+    [HttpPut("{id:guid}/assign")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> AssignDevice(Guid id, [FromBody] ETOP.Application.Devices.Commands.AssignDevice.AssignDeviceCommand command)
+    {
+        command.DeviceId = id;
+        var success = await _sender.Send(command);
+        if (!success) return NotFound();
+        return NoContent();
     }
 
     [HttpGet("{id:guid}/commands")]

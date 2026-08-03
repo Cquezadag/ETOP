@@ -122,6 +122,7 @@ public static class DependencyInjection
         services.AddScoped<IDashboardQueryService, DashboardQueryService>();
         services.AddHostedService<TelemetryProcessorService>();
         services.AddHostedService<DeviceTelemetryPoller>();
+        services.AddHostedService<DeviceStatusMonitorService>();
         services.AddHostedService<ETOP.Infrastructure.Services.Scheduling.CallSchedulerService>();
 
         services.Configure<ETOP.Infrastructure.Recordings.AsteriskAmiConfig>(

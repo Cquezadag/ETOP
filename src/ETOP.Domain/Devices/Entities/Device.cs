@@ -7,7 +7,7 @@ namespace ETOP.Domain.Devices.Entities;
 
 public class Device : AggregateRoot
 {
-    public Guid TenantId { get; }
+    public Guid TenantId { get; private set; }
     public string DeviceName { get; private set; } = string.Empty;
     public string SerialNumber { get; private set; } = string.Empty;
     public string Model { get; private set; } = string.Empty;
@@ -110,6 +110,11 @@ public class Device : AggregateRoot
     {
         LastTelemetryAt = DateTime.UtcNow;
         LastSeenAt = DateTime.UtcNow;
+
+        if (Status != DeviceStatus.Online)
+        {
+            SetStatus(DeviceStatus.Online);
+        }
     }
 
     public void SetStatus(DeviceStatus status)
@@ -152,5 +157,10 @@ public class Device : AggregateRoot
         Manufacturer = manufacturer;
         SerialNumber = serialNumber;
         DeviceTypeId = deviceTypeId;
+    }
+
+    public void AssignToTenant(Guid newTenantId)
+    {
+        TenantId = newTenantId;
     }
 }

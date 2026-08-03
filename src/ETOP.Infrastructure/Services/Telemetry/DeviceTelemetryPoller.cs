@@ -78,7 +78,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         var telemetryRepo = scope.ServiceProvider.GetRequiredService<ITelemetryRepository>();
 
         var devices = await context.Set<Device>()
-            .Where(d => d.Status == DeviceStatus.Online &&
+            .Where(d => d.Status != DeviceStatus.Decommissioned && 
                         !string.IsNullOrEmpty(d.AdapterId))
             .ToListAsync(cancellationToken);
 

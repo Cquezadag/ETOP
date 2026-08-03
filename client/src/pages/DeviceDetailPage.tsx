@@ -58,6 +58,33 @@ function StatCard({ label, value, color }: { label: string; value: number | stri
   );
 }
 
+function AudioPlayerWithControls({ src }: { src: string }) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const handleSeek = (amount: number) => {
+    if (audioRef.current) {
+      audioRef.current.currentTime += amount;
+    }
+  };
+
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'var(--bg-paper)', borderRadius: 8, padding: '4px', border: '1px solid var(--border-color)' }}>
+      <button 
+        onClick={() => handleSeek(-10)} 
+        title="Retroceder 10s" 
+        style={{ padding: '4px 8px', borderRadius: 4, background: 'var(--bg-color)', border: '1px solid var(--border-color)', cursor: 'pointer', color: 'var(--text-primary)', fontWeight: 'bold' }}>
+        -10s
+      </button>
+      <audio ref={audioRef} controls src={src} style={{ height: 32, outline: 'none' }} />
+      <button 
+        onClick={() => handleSeek(10)} 
+        title="Adelantar 10s" 
+        style={{ padding: '4px 8px', borderRadius: 4, background: 'var(--bg-color)', border: '1px solid var(--border-color)', cursor: 'pointer', color: 'var(--text-primary)', fontWeight: 'bold' }}>
+        +10s
+      </button>
+    </div>
+  );
+}
+
 export default function DeviceDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
@@ -71,6 +98,10 @@ export default function DeviceDetailPage() {
   const canUpdate = hasPermission('device:update');
   const canDelete = hasPermission('device:delete');
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const confirmDelete = async () => {
+    await deleteDevice.mutateAsync(id || '', { onSuccess: () => navigate('/devices') });
+    setConfirmOpen(false);
+  };
   const canCommand = hasPermission('device:command');
   const sendCommandMutation = useMutation({
     mutationFn: ({ commandType, parameters }: { commandType: string; parameters?: Record<string, any> }) =>
@@ -277,11 +308,7 @@ export default function DeviceDetailPage() {
           )}
           {canDelete && (
             <button
-              onClick={() => {
-                if (confirm(`Delete device "${device.deviceName}"?`)) {
-                  deleteDevice.mutate(id || '', { onSuccess: () => navigate('/devices') });
-                }
-              }}
+              onClick={() => setConfirmOpen(true)}
               style={{
                 padding: '8px 16px', borderRadius: 6,
                 background: 'var(--bg-surface)', border: '1px solid var(--border-hover)',
@@ -905,11 +932,7 @@ export default function DeviceDetailPage() {
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
                       {rec.status === 'Completed' && (
-                        <audio 
-                          controls 
-                          src={api.getRecordingAudioUrl(rec.id)} 
-                          style={{ height: 32, outline: 'none', borderRadius: 4 }} 
-                        />
+                        <AudioPlayerWithControls src={api.getRecordingAudioUrl(rec.id)} />
                       )}
                       {rec.maxBer !== undefined && rec.maxBer !== null && (
                         <div style={{

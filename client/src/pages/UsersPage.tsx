@@ -110,9 +110,13 @@ export default function UsersPage() {
     }
   };
 
-  const handleUpdateRoles = async (userId: string, roleIds: string[]) => {
+  const handleUpdateRoles = async (userId: string, roleIds: string[], newPassword?: string) => {
     try {
       await api.updateUserRoles(userId, roleIds);
+      if (newPassword) {
+        await api.changePassword(userId, newPassword);
+      }
+      setEditingUser(null);
       loadUsers();
     } catch (e: any) {
       alert(e.message);
@@ -238,7 +242,7 @@ export default function UsersPage() {
                                 Edit
                               </Button>
                             )}
-                            {canDeleteUsers && u.id !== currentUser?.tenantId && (
+                            {canDeleteUsers && u.id !== currentUser?.id && (
                               <Button
                                 size="small"
                                 variant="outlined"
@@ -359,22 +363,14 @@ export default function UsersPage() {
           onClose={() => setEditingUser(null)}
         />
       )}
-      <ConfirmModal
-        open={confirmState.open}
-        title={t("dashboard.delete")}
-        content={`Are you sure you want to delete user "${confirmState.name}"? This action cannot be undone.`}
-        confirmText={t("dashboard.delete")}
-        cancelText={t("rules.cancel")}
-        confirmColor="error"
-        onConfirm={confirmDelete}
-        onCancel={() => setConfirmState({ open: false, id: '', name: '' })}
-      />
+
     </Box>
   );
 }
 
-function EditUserModal({ user, roles, onSave, onClose }: { user: UserDto; roles: RoleDto[]; onSave: (userId: string, roleIds: string[]) => Promise<void>; onClose: () => void }) {
+function EditUserModal({ user, roles, onSave, onClose }: { user: UserDto; roles: RoleDto[]; onSave: (userId: string, roleIds: string[], newPassword?: string) => Promise<void>; onClose: () => void }) {
   const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>(user.roles.map(r => r.id));
+  const [newPassword, setNewPassword] = useState<string>('');
 
   const toggleRole = (roleId: string) => {
     setSelectedRoleIds(prev =>
@@ -412,13 +408,22 @@ function EditUserModal({ user, roles, onSave, onClose }: { user: UserDto; roles:
             ))}
           </FormGroup>
         </Paper>
+        <Typography variant="subtitle2" sx={{ mt: 2, mb: 1, fontWeight: 600 }}>Change Password (Optional)</Typography>
+        <TextField
+          fullWidth
+          type="password"
+          placeholder="Enter new password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          helperText="Leave blank if you don't want to change the password. Passwords must be at least 8 characters, include an uppercase letter, lowercase letter, and a number."
+        />
       </DialogContent>
       <DialogActions sx={{ p: 2 }}>
         <Button onClick={onClose} color="inherit">
           Cancel
         </Button>
         <Button
-          onClick={() => onSave(user.id, selectedRoleIds)}
+          onClick={() => onSave(user.id, selectedRoleIds, newPassword)}
           variant="contained"
           color="primary"
         >

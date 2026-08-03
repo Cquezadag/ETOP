@@ -39,8 +39,5 @@ public class UpdateDeviceCommandValidator : AbstractValidator<UpdateDeviceComman
         RuleFor(x => x.Location)
             .MaximumLength(500);
 
-        RuleFor(x => x.Status)
-            .Must(s => string.IsNullOrEmpty(s) || new[] { "Online", "Offline", "Degraded", "Maintenance", "Decommissioned" }.Contains(s))
-            .WithMessage("Status must be one of: Online, Offline, Degraded, Maintenance, Decommissioned");
     }
 }

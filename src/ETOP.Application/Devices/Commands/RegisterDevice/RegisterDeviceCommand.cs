@@ -14,4 +14,5 @@ public class RegisterDeviceCommand : IRequest<Guid>
     public string Description { get; set; } = string.Empty;
     public string Location { get; set; } = string.Empty;
     public string? AdapterId { get; set; }
+    public Guid? TargetTenantId { get; set; }
 }

@@ -40,7 +40,14 @@ public class IsatPhoneSerialConnection : IConnection
     public Task<ConnectionTestResult> TestConnectionAsync(CancellationToken cancellationToken = default)
     {
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
-        _lock.Wait(TimeSpan.FromSeconds(5));
+        if (!_lock.Wait(TimeSpan.FromSeconds(5)))
+        {
+            return Task.FromResult(new ConnectionTestResult
+            {
+                Success = false,
+                Error = "Could not acquire COM port lock"
+            });
+        }
         try
         {
             if (_serialPort == null || !_serialPort.IsOpen)
@@ -82,7 +89,8 @@ public class IsatPhoneSerialConnection : IConnection
 
     public Task SendAsync(byte[] data, CancellationToken cancellationToken = default)
     {
-        _lock.Wait(TimeSpan.FromSeconds(5));
+        if (!_lock.Wait(TimeSpan.FromSeconds(5)))
+            throw new TimeoutException("Could not acquire COM port lock");
         try
         {
             if (_serialPort == null || !_serialPort.IsOpen)
@@ -97,7 +105,8 @@ public class IsatPhoneSerialConnection : IConnection
 
     public Task<byte[]> ReceiveAsync(CancellationToken cancellationToken = default)
     {
-        _lock.Wait(TimeSpan.FromSeconds(5));
+        if (!_lock.Wait(TimeSpan.FromSeconds(5)))
+            throw new TimeoutException("Could not acquire COM port lock");
         try
         {
             if (_serialPort == null || !_serialPort.IsOpen)
@@ -193,14 +202,17 @@ public class IsatPhoneSerialConnection : IConnection
 
     public void Open(int baudRate = 19200, int dataBits = 8, Parity parity = Parity.None, StopBits stopBits = StopBits.One)
     {
-        _lock.Wait(TimeSpan.FromSeconds(5));
+        if (!_lock.Wait(TimeSpan.FromSeconds(5)))
+            throw new TimeoutException("Could not acquire COM port lock");
         try
         {
             var portName = Endpoint;
             _serialPort = new SerialPort(portName, baudRate, parity, dataBits, stopBits)
             {
                 ReadTimeout = 500,
-                WriteTimeout = 500
+                WriteTimeout = 500,
+                DtrEnable = true,
+                RtsEnable = true
             };
             _serialPort.Open();
             _serialPort.DiscardInBuffer();
@@ -211,7 +223,8 @@ public class IsatPhoneSerialConnection : IConnection
 
     public void Close()
     {
-        _lock.Wait(TimeSpan.FromSeconds(5));
+        if (!_lock.Wait(TimeSpan.FromSeconds(5)))
+            throw new TimeoutException("Could not acquire COM port lock");
         try
         {
             if (_serialPort?.IsOpen == true)
@@ -226,7 +239,8 @@ public class IsatPhoneSerialConnection : IConnection
 
     public string SendAtCommand(string command, TimeSpan? timeout = null)
     {
-        _lock.Wait(TimeSpan.FromSeconds(5));
+        if (!_lock.Wait(TimeSpan.FromSeconds(5)))
+            throw new TimeoutException("Could not acquire COM port lock");
         try
         {
             if (_serialPort == null || !_serialPort.IsOpen)

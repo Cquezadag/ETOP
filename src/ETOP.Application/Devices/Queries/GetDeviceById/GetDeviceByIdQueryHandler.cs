@@ -20,8 +20,14 @@ public class GetDeviceByIdQueryHandler : IRequestHandler<GetDeviceByIdQuery, Dev
 
     public async Task<DeviceDetailsPageDto?> Handle(GetDeviceByIdQuery request, CancellationToken cancellationToken)
     {
-        var device = await _context.Set<Device>()
-            .FirstOrDefaultAsync(d => d.Id == request.DeviceId && d.TenantId == request.TenantId, cancellationToken);
+        var query = _context.Set<Device>().AsQueryable();
+
+        if (request.TenantId.HasValue)
+        {
+            query = query.Where(d => d.TenantId == request.TenantId.Value);
+        }
+
+        var device = await query.FirstOrDefaultAsync(d => d.Id == request.DeviceId, cancellationToken);
 
         if (device is null)
             return null;

@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { RoleDto, PermissionDto } from '../api/types';
 import { useTranslation } from 'react-i18next';
+import { ConfirmModal } from '../components/ConfirmModal';
 
 import {
   Box,
@@ -340,16 +341,7 @@ export default function RolesPage() {
           </Button>
         </DialogActions>
       </Dialog>
-      <ConfirmModal
-        open={confirmState.open}
-        title={t("dashboard.delete")}
-        content={`Are you sure you want to delete role "${confirmState.name}"? This action cannot be undone.`}
-        confirmText={t("dashboard.delete")}
-        cancelText={t("rules.cancel")}
-        confirmColor="error"
-        onConfirm={confirmDelete}
-        onCancel={() => setConfirmState({ open: false, id: '', name: '' })}
-      />
+
     </Box>
   );
 }

@@ -42,10 +42,17 @@ public class IncidentService : IIncidentService
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Incident>> GetActiveIncidentsAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Incident>> GetActiveIncidentsAsync(Guid? tenantId, CancellationToken cancellationToken = default)
     {
-        return await _context.Set<Incident>()
-            .Where(i => i.TenantId == tenantId && i.Status != IncidentStatus.Resolved && i.Status != IncidentStatus.Closed)
+        var query = _context.Set<Incident>()
+            .Where(i => i.Status != IncidentStatus.Resolved && i.Status != IncidentStatus.Closed);
+
+        if (tenantId.HasValue)
+        {
+            query = query.Where(i => i.TenantId == tenantId.Value);
+        }
+
+        return await query
             .OrderByDescending(i => i.CreatedAt)
             .ToListAsync(cancellationToken);
     }
@@ -80,9 +87,16 @@ public class IncidentService : IIncidentService
         }
     }
 
-    public async Task<int> GetActiveIncidentCountAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    public async Task<int> GetActiveIncidentCountAsync(Guid? tenantId, CancellationToken cancellationToken = default)
     {
-        return await _context.Set<Incident>()
-            .CountAsync(i => i.TenantId == tenantId && i.Status != IncidentStatus.Resolved && i.Status != IncidentStatus.Closed, cancellationToken);
+        var query = _context.Set<Incident>()
+            .Where(i => i.Status != IncidentStatus.Resolved && i.Status != IncidentStatus.Closed);
+
+        if (tenantId.HasValue)
+        {
+            query = query.Where(i => i.TenantId == tenantId.Value);
+        }
+
+        return await query.CountAsync(cancellationToken);
     }
 }

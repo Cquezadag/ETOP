@@ -12,7 +12,7 @@ const channelIcons: Record<string, string> = {
   Slack: '💬',
 };
 
-function PrefRow({ pref, onEdit, onDelete, canUpdate, canDelete }: { pref: NotificationPreference; onEdit: (p: NotificationPreference) => void; onDelete: (id: string) => void; canUpdate: boolean; canDelete: boolean }) {
+function PrefRow({ pref, onEdit, onDelete, canUpdate, canDelete }: { pref: NotificationPreference; onEdit: (p: NotificationPreference) => void; onDelete: (id: string, name: string) => void; canUpdate: boolean; canDelete: boolean }) {
   const { t } = useTranslation();
   return (
     <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
@@ -32,7 +32,7 @@ function PrefRow({ pref, onEdit, onDelete, canUpdate, canDelete }: { pref: Notif
       </td>
       <td style={{ padding: '10px 12px', display: 'flex', gap: 6 }}>
         {canUpdate && <button onClick={() => onEdit(pref)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>{t('devices.edit')}</button>}
-        {canDelete && <button onClick={() => onDelete(pref.id)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>{t('devices.delete')}</button>}
+        {canDelete && <button onClick={() => onDelete(pref.id, pref.recipient)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>{t('devices.delete')}</button>}
       </td>
     </tr>
   );
@@ -45,7 +45,7 @@ export default function NotificationPreferencesPage() {
   const createPref = useCreateNotificationPreference();
   const updatePref = useUpdateNotificationPreference();
   const deletePref = useDeleteNotificationPreference();
-  const [confirmState, setConfirmState] = useState({ open: false, id: '' });
+  const [confirmState, setConfirmState] = useState({ open: false, id: '', name: '' });
   const [editingPref, setEditingPref] = useState<NotificationPreference | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState({
@@ -72,9 +72,14 @@ export default function NotificationPreferencesPage() {
     setForm({ channel: 'Console', recipient: 'admin@etop.local', ruleId: '', severityFilter: '' });
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Delete this notification preference?')) {
-      await deletePref.mutateAsync(id);
+  const handleDelete = (id: string, name: string) => {
+    setConfirmState({ open: true, id, name });
+  };
+
+  const confirmDelete = async () => {
+    if (confirmState.id) {
+      await deletePref.mutateAsync(confirmState.id);
+      setConfirmState({ open: false, id: '', name: '' });
     }
   };
 

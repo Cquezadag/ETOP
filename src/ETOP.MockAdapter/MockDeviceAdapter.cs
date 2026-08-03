@@ -325,6 +325,19 @@ public class MockConnection : ConnectionBase
         if (upperCommand == "GET_BATTERY") return $"BATTERY:{_state.BatteryLevel}";
         if (upperCommand == "GET_GPS") return $"GPS:{_state.Latitude:F6},{_state.Longitude:F6}";
 
+        // Mock AT Commands for Poller
+        if (upperCommand == "CPAS")
+            return $"+CPAS: 0\r\nOK";
+            
+        if (upperCommand == "CSQ")
+            return $"+CSQ: {_state.Rssi},99\r\nOK";
+            
+        if (upperCommand == "CREG")
+            return $"+CREG: 0,1\r\nOK";
+            
+        if (upperCommand == "CPIN")
+            return $"+CPIN: READY\r\nOK";
+
         if (upperCommand == "GET_ALARMS")
             return _state.ActiveAlarms.Count > 0
                 ? $"ALARMS:{string.Join(";", _state.ActiveAlarms.Select(a => $"{a.AlarmType}:{a.Severity}"))}"

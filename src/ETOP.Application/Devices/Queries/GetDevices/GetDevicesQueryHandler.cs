@@ -17,8 +17,12 @@ public class GetDevicesQueryHandler : IRequestHandler<GetDevicesQuery, IReadOnly
 
     public async Task<IReadOnlyList<DeviceDto>> Handle(GetDevicesQuery request, CancellationToken cancellationToken)
     {
-        var query = _context.Set<Device>()
-            .Where(d => d.TenantId == request.TenantId);
+        var query = _context.Set<Device>().AsQueryable();
+
+        if (request.TenantId.HasValue)
+        {
+            query = query.Where(d => d.TenantId == request.TenantId.Value);
+        }
 
         if (!string.IsNullOrWhiteSpace(request.SearchTerm))
         {

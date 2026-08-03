@@ -33,7 +33,8 @@ public class DashboardController : ControllerBase
     public async Task<ActionResult<DashboardSummaryDto>> GetSummary(
         CancellationToken cancellationToken = default)
     {
-        var summary = await _dashboardQueryService.GetSummaryAsync(GetTenantId(), cancellationToken);
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        var summary = await _dashboardQueryService.GetSummaryAsync(tenantId, cancellationToken);
         return Ok(summary);
     }
 
@@ -51,7 +52,8 @@ public class DashboardController : ControllerBase
         [FromQuery] int limit = 20,
         CancellationToken cancellationToken = default)
     {
-        var events = await _dashboardQueryService.GetRecentEventsAsync(GetTenantId(), limit, cancellationToken);
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        var events = await _dashboardQueryService.GetRecentEventsAsync(tenantId, limit, cancellationToken);
         return Ok(events);
     }
 
@@ -59,7 +61,8 @@ public class DashboardController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<Incident>>> GetActiveIncidents(
         CancellationToken cancellationToken = default)
     {
-        var incidents = await _incidentService.GetActiveIncidentsAsync(GetTenantId(), cancellationToken);
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        var incidents = await _incidentService.GetActiveIncidentsAsync(tenantId, cancellationToken);
         return Ok(incidents);
     }
 }

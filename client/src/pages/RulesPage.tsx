@@ -12,41 +12,44 @@ const severityColors: Record<string, string> = {
   Low: '#22c55e',
 };
 
-function RuleRow({ rule, onEdit, onDelete, canUpdate, canDelete }: { rule: AlertRule; onEdit: (r: AlertRule) => void; onDelete: (id: string) => void; canUpdate: boolean; canDelete: boolean }) {
+function RuleRow({ rule, onEdit, onDelete, canUpdate, canDelete }: { rule: AlertRule; onEdit: (r: AlertRule) => void; onDelete: (id: string, name: string) => void; canUpdate: boolean; canDelete: boolean }) {
+  const { t } = useTranslation();
   return (
     <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-      <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>
-        <span style={{ fontWeight: 600 }}>{rule.ruleId}</span>
-        {rule.isDefault && (
-          <span style={{ marginLeft: 8, padding: '2px 6px', borderRadius: 4, background: 'var(--bg-surface)', color: '#60a5fa', fontSize: 10 }}>Default</span>
-        )}
+      <td style={{ padding: '12px', fontSize: 13, color: 'var(--text-primary)' }}>{rule.ruleId}</td>
+      <td style={{ padding: '12px', fontSize: 13, color: 'var(--text-primary)', fontWeight: 500 }}>{rule.name}</td>
+      <td style={{ padding: '12px', fontSize: 13, color: 'var(--text-secondary)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <span>{rule.streamName}</span>
+          <span style={{ fontSize: 11 }}>{rule.metricName}</span>
+        </div>
       </td>
-      <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>{rule.name}</td>
-      <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>{rule.streamName}/{rule.metricName}</td>
-      <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>{rule.operator} {rule.threshold}</td>
-      <td style={{ padding: '10px 12px' }}>
+      <td style={{ padding: '12px', fontSize: 13, color: 'var(--text-secondary)' }}>
+        {rule.operator} {rule.threshold}
+      </td>
+      <td style={{ padding: '12px' }}>
         <span style={{
-          padding: '2px 8px', borderRadius: 6,
-          fontSize: 11, fontWeight: 600,
-          background: `${severityColors[rule.severity] || 'var(--text-secondary)'}22`,
-          color: severityColors[rule.severity] || 'var(--text-secondary)',
-        }}>{rule.severity}</span>
+          padding: '4px 8px', borderRadius: 12, fontSize: 11, fontWeight: 600,
+          background: rule.severity === 'Critical' ? '#fee2e2' : rule.severity === 'High' ? '#ffedd5' : rule.severity === 'Medium' ? '#fef3c7' : '#dcfce3',
+          color: rule.severity === 'Critical' ? '#991b1b' : rule.severity === 'High' ? '#9a3412' : rule.severity === 'Medium' ? '#92400e' : '#166534'
+        }}>
+          {rule.severity}
+        </span>
       </td>
-      <td style={{ padding: '10px 12px' }}>
+      <td style={{ padding: '12px' }}>
         <span style={{
-          padding: '2px 8px', borderRadius: 6,
-          fontSize: 11, fontWeight: 600,
-          background: rule.isActive ? '#22c55e22' : 'var(--error-bg)',
-          color: rule.isActive ? '#22c55e' : '#ef4444',
-        }}>{rule.isActive ? 'Active' : 'Inactive'}</span>
+          padding: '4px 8px', borderRadius: 12, fontSize: 11, fontWeight: 600,
+          background: rule.isActive ? '#dcfce3' : '#f1f5f9',
+          color: rule.isActive ? '#166534' : '#64748b'
+        }}>
+          {rule.isActive ? 'Active' : 'Inactive'}
+        </span>
       </td>
-      <td style={{ padding: '10px 12px', display: 'flex', gap: 6 }}>
-        {!rule.isDefault && (
-          <>
-            {canUpdate && <button onClick={() => onEdit(rule)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>{t("rules.edit")}</button>}
-            {canDelete && <button onClick={() => onDelete(rule.id)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>{t("rules.delete")}</button>}
-          </>
-        )}
+      <td style={{ padding: '12px', textAlign: 'right' }}>
+        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+          {canUpdate && <button onClick={() => onEdit(rule)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: 11, cursor: 'pointer' }}>{t("rules.edit")}</button>}
+          {canDelete && <button onClick={() => onDelete(rule.id, rule.name)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>{t("rules.delete")}</button>}
+        </div>
       </td>
     </tr>
   );
@@ -59,7 +62,7 @@ export default function RulesPage() {
   const createRule = useCreateRule();
   const updateRule = useUpdateRule();
   const deleteRule = useDeleteRule();
-  const [confirmState, setConfirmState] = useState({ open: false, id: '' });
+  const [confirmState, setConfirmState] = useState({ open: false, id: '', name: '' });
   const [editingRule, setEditingRule] = useState<AlertRule | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState({
@@ -82,9 +85,14 @@ export default function RulesPage() {
     setForm({ ruleId: '', name: '', description: '', streamName: '', metricName: '', operator: 'LessThan', threshold: 0, severity: 'Medium', isActive: true, duration: "00:01:00", deviceType: null });
   };
 
-  const handleDelete = async (id: string) => {
-    if (confirm('Delete this rule?')) {
-      await deleteRule.mutateAsync(id);
+  const handleDelete = (id: string, name: string) => {
+    setConfirmState({ open: true, id, name });
+  };
+
+  const confirmDelete = async () => {
+    if (confirmState.id) {
+      await deleteRule.mutateAsync(confirmState.id);
+      setConfirmState({ open: false, id: '', name: '' });
     }
   };
 

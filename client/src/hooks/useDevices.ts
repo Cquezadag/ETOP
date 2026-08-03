@@ -49,3 +49,13 @@ export function useDeleteDevice() {
     },
   });
 }
+
+export function useAssignDevice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, tenantId }: { id: string; tenantId: string }) => api.assignDevice(id, tenantId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['devices'] });
+    }
+  });
+}

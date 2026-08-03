@@ -17,8 +17,14 @@ public class UpdateDeviceCommandHandler : IRequestHandler<UpdateDeviceCommand, b
 
     public async Task<bool> Handle(UpdateDeviceCommand request, CancellationToken cancellationToken)
     {
-        var device = await _context.Set<Device>()
-            .FirstOrDefaultAsync(d => d.Id == request.DeviceId && d.TenantId == request.TenantId, cancellationToken);
+        var query = _context.Set<Device>().AsQueryable();
+
+        if (request.TenantId.HasValue)
+        {
+            query = query.Where(d => d.TenantId == request.TenantId.Value);
+        }
+
+        var device = await query.FirstOrDefaultAsync(d => d.Id == request.DeviceId, cancellationToken);
 
         if (device == null)
             return false;
@@ -26,10 +32,7 @@ public class UpdateDeviceCommandHandler : IRequestHandler<UpdateDeviceCommand, b
         device.UpdateInfo(request.DeviceName, request.Description, request.Location);
         device.UpdateDetails(request.Model, request.Manufacturer, request.SerialNumber, request.DeviceTypeId);
 
-        if (Enum.TryParse<DeviceStatus>(request.Status, out var newStatus))
-        {
-            device.SetStatus(newStatus);
-        }
+
 
         await _context.SaveChangesAsync(cancellationToken);
         return true;

@@ -16,8 +16,14 @@ public class DeleteDeviceCommandHandler : IRequestHandler<DeleteDeviceCommand, b
 
     public async Task<bool> Handle(DeleteDeviceCommand request, CancellationToken cancellationToken)
     {
-        var device = await _context.Set<Device>()
-            .FirstOrDefaultAsync(d => d.Id == request.DeviceId && d.TenantId == request.TenantId, cancellationToken);
+        var query = _context.Set<Device>().AsQueryable();
+
+        if (request.TenantId.HasValue)
+        {
+            query = query.Where(d => d.TenantId == request.TenantId.Value);
+        }
+
+        var device = await query.FirstOrDefaultAsync(d => d.Id == request.DeviceId, cancellationToken);
 
         if (device == null)
             return false;

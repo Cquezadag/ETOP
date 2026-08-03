@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useDevice, useCreateDevice, useUpdateDevice } from '../hooks/useDevices';
+import { useDevice, useCreateDevice, useUpdateDevice, useAssignDevice } from '../hooks/useDevices';
+import { useAuth } from '../auth/AuthContext';
+import { api } from '../api/client';
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -35,6 +37,14 @@ export default function DeviceFormPage() {
   const { data: existingDevice, isLoading: loadingDevice } = useDevice(id || '');
   const createDevice = useCreateDevice();
   const updateDevice = useUpdateDevice();
+  const assignDevice = useAssignDevice();
+  const { hasRole, user } = useAuth();
+  const isAdmin = hasRole('Admin');
+  const [users, setUsers] = useState<any[]>([]);
+
+  useEffect(() => {
+    api.getUsers().then(res => setUsers(res.users || [])).catch(console.error);
+  }, []);
 
   const [form, setForm] = useState({
     deviceName: '',
@@ -45,6 +55,7 @@ export default function DeviceFormPage() {
     description: '',
     location: '',
     status: 'Offline',
+    tenantId: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -59,6 +70,7 @@ export default function DeviceFormPage() {
         description: existingDevice.device.description || '',
         location: existingDevice.device.deviceLocation || '',
         status: existingDevice.device.status || 'Offline',
+        tenantId: existingDevice.device.tenantId || '',
       });
     }
   }, [isEdit, existingDevice]);
@@ -82,8 +94,14 @@ export default function DeviceFormPage() {
     try {
       if (isEdit && id) {
         await updateDevice.mutateAsync({ id, ...form });
+        if (form.tenantId && existingDevice?.device?.tenantId !== form.tenantId) {
+          await assignDevice.mutateAsync({ id, tenantId: form.tenantId });
+        }
       } else {
-        await createDevice.mutateAsync(form);
+        const res = await createDevice.mutateAsync(form);
+        if (form.tenantId && form.tenantId !== user?.tenantId) {
+          await assignDevice.mutateAsync({ id: res.id, tenantId: form.tenantId });
+        }
       }
       navigate('/devices');
     } catch (err: any) {
@@ -189,22 +207,26 @@ export default function DeviceFormPage() {
           />
         </div>
 
-        {isEdit && (
           <div style={fieldStyle}>
-            <label style={labelStyle}>Status</label>
+            <label style={labelStyle}>Asignar a Usuario</label>
             <select
-              style={inputStyle}
-              value={form.status}
-              onChange={e => update('status', e.target.value)}
+              style={{ ...inputStyle, appearance: 'auto' }}
+              value={form.tenantId}
+              onChange={e => update('tenantId', e.target.value)}
             >
-              <option value="Online">Online</option>
-              <option value="Offline">Offline</option>
-              <option value="Degraded">Degraded</option>
-              <option value="Maintenance">Maintenance</option>
-              <option value="Decommissioned">Decommissioned</option>
+              <option value="">-- Assign to User (Default: Self) --</option>
+              {users.map(u => (
+                <option key={u.id} value={u.id}>{u.displayName} ({u.email})</option>
+              ))}
             </select>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 12, marginTop: 4 }}>
+              Assigning a device to a user places it in their isolated workspace.
+            </div>
+            {/* DEBUG INFO */}
+            <div style={{ fontSize: 10, color: 'gray' }}>
+              DEBUG: roles={JSON.stringify(user?.roles)}
+            </div>
           </div>
-        )}
 
         {errors.submit && (
           <div style={{ color: '#ef4444', fontSize: 13, marginBottom: 16, padding: 10, background: 'var(--error-bg)', borderRadius: 6 }}>
