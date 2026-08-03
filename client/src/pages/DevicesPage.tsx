@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useDevices, useDeleteDevice } from '../hooks/useDevices';
 import { useAuth } from '../auth/AuthContext';
+import { ConfirmModal } from '../components/ConfirmModal';
 import {
   Box,
   Typography,
@@ -33,25 +35,31 @@ function getStatusColor(status: string): "default" | "primary" | "secondary" | "
 }
 
 export default function DevicesPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const { data: devices, isLoading, error } = useDevices(search || undefined, statusFilter || undefined);
   const deleteDevice = useDeleteDevice();
+  const [confirmState, setConfirmState] = useState({ open: false, id: '', name: '' });
   const canCreate = hasPermission('device:create');
   const canUpdate = hasPermission('device:update');
   const canDelete = hasPermission('device:delete');
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`Delete device "${name}"? This will mark it as decommissioned.`)) return;
-    deleteDevice.mutate(id);
+  const handleDelete = (id: string, name: string) => {
+    setConfirmState({ open: true, id, name });
+  };
+
+  const confirmDelete = () => {
+    if (confirmState.id) deleteDevice.mutate(confirmState.id);
+    setConfirmState({ open: false, id: '', name: '' });
   };
 
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 700 }}>Devices</Typography>
+        <Typography variant="h4" sx={{ fontWeight: 700 }}>{t('devices.title')}</Typography>
         {canCreate && (
           <Button
             variant="contained"
@@ -67,7 +75,7 @@ export default function DevicesPage() {
       {/* Filters */}
       <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
         <TextField
-          label="Search devices..."
+          label={t("devices.search")}
           variant="outlined"
           size="small"
           value={search}
@@ -76,19 +84,19 @@ export default function DevicesPage() {
         />
         <TextField
           select
-          label="Status"
+          label={t("devices.status")}
           variant="outlined"
           size="small"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           sx={{ minWidth: 150 }}
         >
-          <MenuItem value="">All Status</MenuItem>
-          <MenuItem value="Online">Online</MenuItem>
-          <MenuItem value="Offline">Offline</MenuItem>
-          <MenuItem value="Degraded">Degraded</MenuItem>
-          <MenuItem value="Maintenance">Maintenance</MenuItem>
-          <MenuItem value="Decommissioned">Decommissioned</MenuItem>
+          <MenuItem value="">{t("devices.allStatus")}</MenuItem>
+          <MenuItem value="Online">{t("dashboard.online")}</MenuItem>
+          <MenuItem value="Offline">{t("dashboard.offline")}</MenuItem>
+          <MenuItem value="Degraded">{t("dashboard.warning")}</MenuItem>
+          <MenuItem value="Maintenance">{t("dashboard.maintenance")}</MenuItem>
+          <MenuItem value="Decommissioned">{t("dashboard.levels.critical")}</MenuItem>
         </TextField>
       </Box>
 
@@ -99,7 +107,7 @@ export default function DevicesPage() {
       )}
 
       {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>Error loading devices</Alert>
+        <Alert severity="error" sx={{ mb: 3 }}>{t("devices.loadingError")}</Alert>
       )}
 
       {devices && (
@@ -107,21 +115,19 @@ export default function DevicesPage() {
           <Table sx={{ minWidth: 650 }} aria-label="devices table">
             <TableHead sx={{ backgroundColor: 'background.default' }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>Name</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Type</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Manufacturer</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Model</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.name")}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.type")}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.manufacturer")}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.model")}</TableCell>
                 <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Location</TableCell>
-                <TableCell sx={{ fontWeight: 600 }} align="right">Actions</TableCell>
+                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.location")}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }} align="right">{t("devices.table.actions")}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {devices.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                    No devices found. Create your first device to get started.
-                  </TableCell>
+                  <TableCell colSpan={7} align="center" sx={{ py: 4, color: 'text.secondary' }}>{t("devices.noDevices")}</TableCell>
                 </TableRow>
               ) : (
                 devices.map((device) => (
@@ -137,7 +143,7 @@ export default function DevicesPage() {
                     <TableCell color="text.secondary">{device.model}</TableCell>
                     <TableCell>
                       <Chip
-                        label={device.status}
+                        label={t(`dashboard.${device.status.toLowerCase()}`, device.status)}
                         size="small"
                         color={getStatusColor(device.status)}
                         sx={{ fontWeight: 600 }}

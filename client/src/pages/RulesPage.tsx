@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useRules, useCreateRule, useUpdateRule, useDeleteRule } from '../hooks/useRules';
 import { AlertRule } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
+import { ConfirmModal } from '../components/ConfirmModal';
 
 const severityColors: Record<string, string> = {
   Critical: '#ef4444',
@@ -41,8 +43,8 @@ function RuleRow({ rule, onEdit, onDelete, canUpdate, canDelete }: { rule: Alert
       <td style={{ padding: '10px 12px', display: 'flex', gap: 6 }}>
         {!rule.isDefault && (
           <>
-            {canUpdate && <button onClick={() => onEdit(rule)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>Edit</button>}
-            {canDelete && <button onClick={() => onDelete(rule.id)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>Delete</button>}
+            {canUpdate && <button onClick={() => onEdit(rule)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>{t("rules.edit")}</button>}
+            {canDelete && <button onClick={() => onDelete(rule.id)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>{t("rules.delete")}</button>}
           </>
         )}
       </td>
@@ -51,11 +53,13 @@ function RuleRow({ rule, onEdit, onDelete, canUpdate, canDelete }: { rule: Alert
 }
 
 export default function RulesPage() {
+  const { t } = useTranslation();
   const { hasPermission } = useAuth();
   const { data: rules, isLoading } = useRules();
   const createRule = useCreateRule();
   const updateRule = useUpdateRule();
   const deleteRule = useDeleteRule();
+  const [confirmState, setConfirmState] = useState({ open: false, id: '' });
   const [editingRule, setEditingRule] = useState<AlertRule | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState({
@@ -84,17 +88,17 @@ export default function RulesPage() {
     }
   };
 
-  if (isLoading) return <div style={{ color: 'var(--text-secondary)', padding: 24 }}>Loading rules...</div>;
+  if (isLoading) return <div style={{ color: 'var(--text-secondary)', padding: 24 }}>{t("rules.loading")}</div>;
 
   return (
     <div style={{ padding: 24, maxWidth: 1200 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>Alert Rules</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{t('rules.title')}</h1>
         {canCreate && (
           <button onClick={() => { setShowCreate(true); setEditingRule(null); }} style={{
             padding: '8px 16px', borderRadius: 8, background: '#3b82f6', border: 'none',
             color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-          }}>+ New Rule</button>
+          }}>{t('rules.newRule')}</button>
         )}
       </div>
 
@@ -145,7 +149,7 @@ export default function RulesPage() {
             <button onClick={handleSubmit} style={{ padding: '8px 20px', borderRadius: 8, background: '#3b82f6', border: 'none', color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
               {editingRule ? 'Update' : 'Create'}
             </button>
-            <button onClick={() => { setShowCreate(false); setEditingRule(null); }} style={{ padding: '8px 20px', borderRadius: 8, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer' }}>Cancel</button>
+            <button onClick={() => { setShowCreate(false); setEditingRule(null); }} style={{ padding: '8px 20px', borderRadius: 8, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer' }}>{t("rules.cancel")}</button>
           </div>
         </div>
       )}

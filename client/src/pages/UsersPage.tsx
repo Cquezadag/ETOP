@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
+import { ConfirmModal } from '../components/ConfirmModal';
 import { api } from '../api/client';
 import { UserDto, RoleDto, PaginatedUsersResult } from '../api/types';
 import {
@@ -40,12 +42,14 @@ function getStatusColor(status: string): "default" | "primary" | "secondary" | "
 }
 
 export default function UsersPage() {
+  const { t } = useTranslation();
   const { user: currentUser, hasPermission } = useAuth();
   const [data, setData] = useState<PaginatedUsersResult | null>(null);
   const [roles, setRoles] = useState<RoleDto[]>([]);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [confirmState, setConfirmState] = useState({ open: false, id: '' });
   const [error, setError] = useState('');
   
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -118,7 +122,7 @@ export default function UsersPage() {
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 700 }}>Users</Typography>
+        <Typography variant="h4" sx={{ fontWeight: 700 }}>{t('users.title')}</Typography>
         {canCreateUsers && (
           <Button
             variant="contained"
@@ -134,7 +138,7 @@ export default function UsersPage() {
       {/* Search */}
       <Box sx={{ mb: 3 }}>
         <TextField
-          label="Search users..."
+          label={t("users.search")}
           variant="outlined"
           size="small"
           value={search}
@@ -161,9 +165,9 @@ export default function UsersPage() {
                 <TableRow>
                   <TableCell sx={{ fontWeight: 600 }}>User</TableCell>
                   <TableCell sx={{ fontWeight: 600 }}>Roles</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>{t("users.table.status")}</TableCell>
                   <TableCell sx={{ fontWeight: 600 }}>Last Login</TableCell>
-                  {canManageUsers && <TableCell align="right" sx={{ fontWeight: 600 }}>Actions</TableCell>}
+                  {canManageUsers && <TableCell align="right" sx={{ fontWeight: 600 }}>{t("users.table.actions")}</TableCell>}
                 </TableRow>
               </TableHead>
               <TableBody>

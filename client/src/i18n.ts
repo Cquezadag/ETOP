@@ -3,6 +3,70 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
 const en = {
+    notifications: {
+      title: "Notification Preferences",
+      newPreference: "+ New Preference",
+      create: "Create Preference",
+      edit: "Edit Preference",
+      channel: "Channel",
+      recipient: "Recipient",
+      ruleId: "Rule ID (blank = all)",
+      severityFilter: "Severity Filter (blank = all)",
+      allSeverities: "All Severities",
+      criticalOnly: "Critical Only",
+      highPlus: "High+",
+      mediumPlus: "Medium+",
+      updateBtn: "Update",
+      createBtn: "Create",
+      cancel: "Cancel",
+      loading: "Loading notification preferences...",
+      table: {
+        channel: "Channel",
+        recipient: "Recipient",
+        rule: "Rule",
+        severity: "Severity",
+        status: "Status"
+      },
+      enabled: "Enabled",
+      disabled: "Disabled"
+    },
+    devices: {
+      title: "Devices",
+      newDevice: "New Device",
+      search: "Search devices...",
+      status: "Status",
+      allStatus: "All Status",
+      loadingError: "Error loading devices",
+      noDevices: "No devices found. Create your first device to get started.",
+      table: {
+        name: "Name",
+        type: "Type",
+        manufacturer: "Manufacturer",
+        model: "Model",
+        status: "Status",
+        location: "Location",
+        actions: "Actions"
+      },
+      view: "View",
+      edit: "Edit",
+      delete: "Delete"
+    },
+    users: {
+      title: "Users",
+      newUser: "New User",
+      search: "Search users...",
+      role: "Role",
+      allRoles: "All Roles",
+      table: {
+        name: "Name",
+        email: "Email",
+        role: "Role",
+        status: "Status",
+        actions: "Actions"
+      },
+      active: "Active",
+      inactive: "Inactive"
+    },
   dashboard: {
     title: "NOC Dashboard",
     totalDevices: "Total Devices",
@@ -130,6 +194,70 @@ const en = {
 };
 
 const es = {
+    notifications: {
+      title: "Preferencias de Notificación",
+      newPreference: "+ Nueva Preferencia",
+      create: "Crear Preferencia",
+      edit: "Editar Preferencia",
+      channel: "Canal",
+      recipient: "Destinatario",
+      ruleId: "ID Regla (vacío = todas)",
+      severityFilter: "Filtro Severidad (vacío = todas)",
+      allSeverities: "Todas",
+      criticalOnly: "Solo Crítico",
+      highPlus: "Alto+",
+      mediumPlus: "Medio+",
+      updateBtn: "Actualizar",
+      createBtn: "Crear",
+      cancel: "Cancelar",
+      loading: "Cargando preferencias...",
+      table: {
+        channel: "Canal",
+        recipient: "Destinatario",
+        rule: "Regla",
+        severity: "Severidad",
+        status: "Estado"
+      },
+      enabled: "Activo",
+      disabled: "Inactivo"
+    },
+    devices: {
+      title: "Dispositivos",
+      newDevice: "Nuevo Dispositivo",
+      search: "Buscar dispositivos...",
+      status: "Estado",
+      allStatus: "Todos los estados",
+      loadingError: "Error al cargar dispositivos",
+      noDevices: "No se encontraron dispositivos. Crea tu primer dispositivo para empezar.",
+      table: {
+        name: "Nombre",
+        type: "Tipo",
+        manufacturer: "Fabricante",
+        model: "Modelo",
+        status: "Estado",
+        location: "Ubicación",
+        actions: "Acciones"
+      },
+      view: "Ver",
+      edit: "Editar",
+      delete: "Eliminar"
+    },
+    users: {
+      title: "Usuarios",
+      newUser: "Nuevo Usuario",
+      search: "Buscar usuarios...",
+      role: "Rol",
+      allRoles: "Todos los Roles",
+      table: {
+        name: "Nombre",
+        email: "Correo",
+        role: "Rol",
+        status: "Estado",
+        actions: "Acciones"
+      },
+      active: "Activo",
+      inactive: "Inactivo"
+    },
   dashboard: {
     title: "Panel NOC",
     totalDevices: "Total de Dispositivos",
@@ -257,6 +385,70 @@ const es = {
 };
 
 const fr = {
+    notifications: {
+      title: "Préférences de Notification",
+      newPreference: "+ Nouvelle Préférence",
+      create: "Créer une Préférence",
+      edit: "Modifier la Préférence",
+      channel: "Canal",
+      recipient: "Destinataire",
+      ruleId: "ID Règle (vide = toutes)",
+      severityFilter: "Filtre de Gravité (vide = toutes)",
+      allSeverities: "Toutes",
+      criticalOnly: "Critique uniquement",
+      highPlus: "Élevée+",
+      mediumPlus: "Moyenne+",
+      updateBtn: "Mettre à jour",
+      createBtn: "Créer",
+      cancel: "Annuler",
+      loading: "Chargement des préférences...",
+      table: {
+        channel: "Canal",
+        recipient: "Destinataire",
+        rule: "Règle",
+        severity: "Gravité",
+        status: "Statut"
+      },
+      enabled: "Activé",
+      disabled: "Désactivé"
+    },
+    devices: {
+      title: "Appareils",
+      newDevice: "Nouvel Appareil",
+      search: "Rechercher des appareils...",
+      status: "Statut",
+      allStatus: "Tous les statuts",
+      loadingError: "Erreur de chargement des appareils",
+      noDevices: "Aucun appareil trouvé. Créez votre premier appareil pour commencer.",
+      table: {
+        name: "Nom",
+        type: "Type",
+        manufacturer: "Fabricant",
+        model: "Modèle",
+        status: "Statut",
+        location: "Emplacement",
+        actions: "Actions"
+      },
+      view: "Voir",
+      edit: "Modifier",
+      delete: "Supprimer"
+    },
+    users: {
+      title: "Utilisateurs",
+      newUser: "Nouvel Utilisateur",
+      search: "Rechercher des utilisateurs...",
+      role: "Rôle",
+      allRoles: "Tous les rôles",
+      table: {
+        name: "Nom",
+        email: "Email",
+        role: "Rôle",
+        status: "Statut",
+        actions: "Actions"
+      },
+      active: "Actif",
+      inactive: "Inactif"
+    },
   dashboard: {
     title: "Tableau de Bord NOC",
     totalDevices: "Total des Appareils",
@@ -384,6 +576,70 @@ const fr = {
 };
 
 const id = {
+    notifications: {
+      title: "Preferensi Notifikasi",
+      newPreference: "+ Preferensi Baru",
+      create: "Buat Preferensi",
+      edit: "Edit Preferensi",
+      channel: "Saluran",
+      recipient: "Penerima",
+      ruleId: "ID Aturan (kosong = semua)",
+      severityFilter: "Filter Keparahan (kosong = semua)",
+      allSeverities: "Semua",
+      criticalOnly: "Hanya Kritis",
+      highPlus: "Tinggi+",
+      mediumPlus: "Sedang+",
+      updateBtn: "Perbarui",
+      createBtn: "Buat",
+      cancel: "Batal",
+      loading: "Memuat preferensi...",
+      table: {
+        channel: "Saluran",
+        recipient: "Penerima",
+        rule: "Aturan",
+        severity: "Keparahan",
+        status: "Status"
+      },
+      enabled: "Aktif",
+      disabled: "Nonaktif"
+    },
+    devices: {
+      title: "Perangkat",
+      newDevice: "Perangkat Baru",
+      search: "Cari perangkat...",
+      status: "Status",
+      allStatus: "Semua Status",
+      loadingError: "Kesalahan memuat perangkat",
+      noDevices: "Tidak ada perangkat yang ditemukan. Buat perangkat pertama Anda untuk memulai.",
+      table: {
+        name: "Nama",
+        type: "Tipe",
+        manufacturer: "Pabrikan",
+        model: "Model",
+        status: "Status",
+        location: "Lokasi",
+        actions: "Tindakan"
+      },
+      view: "Lihat",
+      edit: "Edit",
+      delete: "Hapus"
+    },
+    users: {
+      title: "Pengguna",
+      newUser: "Pengguna Baru",
+      search: "Cari pengguna...",
+      role: "Peran",
+      allRoles: "Semua Peran",
+      table: {
+        name: "Nama",
+        email: "Email",
+        role: "Peran",
+        status: "Status",
+        actions: "Tindakan"
+      },
+      active: "Aktif",
+      inactive: "Tidak Aktif"
+    },
   dashboard: {
     title: "Dasbor NOC",
     totalDevices: "Total Perangkat",
@@ -511,6 +767,70 @@ const id = {
 };
 
 const it = {
+    notifications: {
+      title: "Preferenze di Notifica",
+      newPreference: "+ Nuova Preferenza",
+      create: "Crea Preferenza",
+      edit: "Modifica Preferenza",
+      channel: "Canale",
+      recipient: "Destinatario",
+      ruleId: "ID Regola (vuoto = tutte)",
+      severityFilter: "Filtro Gravità (vuoto = tutte)",
+      allSeverities: "Tutte",
+      criticalOnly: "Solo Critico",
+      highPlus: "Alta+",
+      mediumPlus: "Media+",
+      updateBtn: "Aggiorna",
+      createBtn: "Crea",
+      cancel: "Annulla",
+      loading: "Caricamento preferenze...",
+      table: {
+        channel: "Canale",
+        recipient: "Destinatario",
+        rule: "Regola",
+        severity: "Gravità",
+        status: "Stato"
+      },
+      enabled: "Abilitato",
+      disabled: "Disabilitato"
+    },
+    devices: {
+      title: "Dispositivi",
+      newDevice: "Nuovo Dispositivo",
+      search: "Cerca dispositivi...",
+      status: "Stato",
+      allStatus: "Tutti gli stati",
+      loadingError: "Errore nel caricamento dei dispositivi",
+      noDevices: "Nessun dispositivo trovato. Crea il tuo primo dispositivo per iniziare.",
+      table: {
+        name: "Nome",
+        type: "Tipo",
+        manufacturer: "Produttore",
+        model: "Modello",
+        status: "Stato",
+        location: "Posizione",
+        actions: "Azioni"
+      },
+      view: "Visualizza",
+      edit: "Modifica",
+      delete: "Elimina"
+    },
+    users: {
+      title: "Utenti",
+      newUser: "Nuovo Utente",
+      search: "Cerca utenti...",
+      role: "Ruolo",
+      allRoles: "Tutti i ruoli",
+      table: {
+        name: "Nome",
+        email: "Email",
+        role: "Ruolo",
+        status: "Stato",
+        actions: "Azioni"
+      },
+      active: "Attivo",
+      inactive: "Inattivo"
+    },
   dashboard: {
     title: "Dashboard NOC",
     totalDevices: "Dispositivi Totali",

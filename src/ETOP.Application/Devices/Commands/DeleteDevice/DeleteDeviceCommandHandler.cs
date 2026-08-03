@@ -22,7 +22,7 @@ public class DeleteDeviceCommandHandler : IRequestHandler<DeleteDeviceCommand, b
         if (device == null)
             return false;
 
-        device.Disable();
+        _context.Set<Device>().Remove(device);
         await _context.SaveChangesAsync(cancellationToken);
         return true;
     }

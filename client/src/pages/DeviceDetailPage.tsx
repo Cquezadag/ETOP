@@ -8,6 +8,7 @@ import { api } from '../api/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import CommandsTab from '../components/CommandsTab';
 import { useAuth } from '../auth/AuthContext';
+import { ConfirmModal } from '../components/ConfirmModal';
 
 const statusColors: Record<string, string> = {
   Online: '#22c55e',
@@ -69,6 +70,7 @@ export default function DeviceDetailPage() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const canUpdate = hasPermission('device:update');
   const canDelete = hasPermission('device:delete');
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const canCommand = hasPermission('device:command');
   const sendCommandMutation = useMutation({
     mutationFn: ({ commandType, parameters }: { commandType: string; parameters?: Record<string, any> }) =>
@@ -271,7 +273,7 @@ export default function DeviceDetailPage() {
                 background: 'var(--bg-surface)', border: '1px solid var(--border-hover)',
                 color: '#3b82f6', fontSize: 13, fontWeight: 500, cursor: 'pointer',
               }}
-            >Edit</button>
+            >{t('device.edit')}</button>
           )}
           {canDelete && (
             <button
@@ -531,7 +533,7 @@ export default function DeviceDetailPage() {
           padding: 20,
           border: '1px solid var(--border-hover)',
         }}>
-          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Device Information</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>{t('device.information')}</h3>
           <InfoRow label="Device Name" value={device.deviceName} />
           <InfoRow label="Serial Number" value={device.serialNumber} />
           <InfoRow label="Model" value={device.model} />
@@ -552,7 +554,7 @@ export default function DeviceDetailPage() {
           padding: 20,
           border: '1px solid var(--border-hover)',
         }}>
-          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Recent Telemetry</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>{t('device.recentTelemetry')}</h3>
           {recentTelemetry.length === 0 ? (
             <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
               No telemetry data yet.
@@ -596,7 +598,7 @@ export default function DeviceDetailPage() {
           padding: 20,
           border: '1px solid var(--border-hover)',
         }}>
-          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Recent Commands</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>{t('device.recentCommands')}</h3>
           {recentCommands.length === 0 ? (
             <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
               No commands sent yet.

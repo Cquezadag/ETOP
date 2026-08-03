@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useDevice, useCreateDevice, useUpdateDevice } from '../hooks/useDevices';
 
 const inputStyle: React.CSSProperties = {
@@ -26,6 +27,7 @@ const fieldStyle: React.CSSProperties = {
 };
 
 export default function DeviceFormPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const isEdit = !!id;
@@ -95,7 +97,7 @@ export default function DeviceFormPage() {
   };
 
   if (isEdit && loadingDevice) {
-    return <div style={{ padding: 24, color: 'var(--text-secondary)' }}>Loading device...</div>;
+    return <div style={{ padding: 24, color: 'var(--text-secondary)' }}>{t("rules.loading")}</div>;
   }
 
   return (
