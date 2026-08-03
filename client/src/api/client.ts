@@ -68,7 +68,7 @@ export const api = {
   },
 
   getDeviceById: (id: string) =>
-    fetchJson<DeviceDetail>(`/devices/${id}`),
+    fetchJson<any>(`/devices/${id}`),
 
   getDeviceDetails: (id: string) =>
     fetchJson<any>(`/devices/${id}`),

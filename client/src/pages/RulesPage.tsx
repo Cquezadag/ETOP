@@ -16,12 +16,12 @@ function RuleRow({ rule, onEdit, onDelete, canUpdate, canDelete }: { rule: Alert
       <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>
         <span style={{ fontWeight: 600 }}>{rule.ruleId}</span>
         {rule.isDefault && (
-          <span style={{ marginLeft: 8, padding: '2px 6px', borderRadius: 4, background: '#1e3a5f', color: '#60a5fa', fontSize: 10 }}>Default</span>
+          <span style={{ marginLeft: 8, padding: '2px 6px', borderRadius: 4, background: 'var(--bg-surface)', color: '#60a5fa', fontSize: 10 }}>Default</span>
         )}
       </td>
-      <td style={{ padding: '10px 12px', color: '#c0c0e0', fontSize: 13 }}>{rule.name}</td>
+      <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>{rule.name}</td>
       <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>{rule.streamName}/{rule.metricName}</td>
-      <td style={{ padding: '10px 12px', color: '#c0c0e0', fontSize: 13 }}>{rule.operator} {rule.threshold}</td>
+      <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>{rule.operator} {rule.threshold}</td>
       <td style={{ padding: '10px 12px' }}>
         <span style={{
           padding: '2px 8px', borderRadius: 6,
@@ -100,7 +100,7 @@ export default function RulesPage() {
 
       {(showCreate || editingRule) && (
         <div style={{ background: 'var(--bg-paper)', borderRadius: 12, padding: 20, border: '1px solid var(--border-color)', marginBottom: 20 }}>
-          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>{editingRule ? 'Edit Rule' : 'Create Rule'}</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>{editingRule ? 'Edit Rule' : 'Create Rule'}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
             {[
               { label: 'Rule ID', key: 'ruleId', type: 'text' },
@@ -116,14 +116,14 @@ export default function RulesPage() {
                   type={type}
                   value={(form as any)[key]}
                   onChange={e => setForm({ ...form, [key]: type === 'number' ? parseFloat(e.target.value) : e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}
                 />
               </div>
             ))}
             <div>
               <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Operator</label>
               <select value={form.operator} onChange={e => setForm({ ...form, operator: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
+                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
                 <option value="LessThan">LessThan</option>
                 <option value="GreaterThan">GreaterThan</option>
                 <option value="Equals">Equals</option>
@@ -133,7 +133,7 @@ export default function RulesPage() {
             <div>
               <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Severity</label>
               <select value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
+                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
                 <option value="Critical">Critical</option>
                 <option value="High">High</option>
                 <option value="Medium">Medium</option>
@@ -153,7 +153,7 @@ export default function RulesPage() {
       <div style={{ background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid var(--border-color)', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ background: '#0d0d1a' }}>
+            <tr style={{ background: 'var(--bg-default)' }}>
               {['Rule ID', 'Name', 'Stream/Metric', 'Condition', 'Severity', 'Status', ''].map(h => (
                 <th key={h} style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600 }}>{h}</th>
               ))}

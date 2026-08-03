@@ -61,7 +61,7 @@ export function DashboardSummaryWidget() {
 
       {data.latestTelemetry && data.latestTelemetry.length > 0 && (
         <div style={{ marginBottom: 24 }}>
-          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 12 }}>Signal Quality</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 12 }}>Signal Quality</h3>
           <div style={{
             background: 'var(--bg-paper)',
             borderRadius: 12,
@@ -100,7 +100,7 @@ export function DashboardSummaryWidget() {
 
       {incidents && incidents.length > 0 && (
         <div>
-          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 12 }}>Active Incidents</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 12 }}>Active Incidents</h3>
           <div style={{
             background: 'var(--bg-paper)',
             borderRadius: 12,
@@ -135,7 +135,7 @@ export function DashboardSummaryWidget() {
                     fontWeight: 600,
                     background: inc.severity === 'Critical' ? '#7f1d1d' :
                       inc.severity === 'High' ? '#92400e' :
-                      inc.severity === 'Medium' ? '#854d0e' : '#1e3a5f',
+                      inc.severity === 'Medium' ? '#854d0e' : 'var(--bg-surface)',
                     color: inc.severity === 'Critical' ? '#fca5a5' :
                       inc.severity === 'High' ? '#fcd34d' :
                       inc.severity === 'Medium' ? '#fde047' : '#93c5fd',
@@ -167,7 +167,7 @@ export function TelemetryChartWidget({ deviceId }: { deviceId: string }) {
       padding: 20,
       border: '1px solid var(--border-color)',
     }}>
-      <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Latest Telemetry</h3>
+      <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Latest Telemetry</h3>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
@@ -180,8 +180,8 @@ export function TelemetryChartWidget({ deviceId }: { deviceId: string }) {
         <tbody>
           {telemetry.map((t, i) => (
             <tr key={i}>
-              <td style={{ color: '#c0c0e0', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #1e1e3a' }}>{t.streamName}</td>
-              <td style={{ color: '#c0c0e0', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #1e1e3a' }}>{t.metricName}</td>
+              <td style={{ color: 'var(--text-primary)', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #1e1e3a' }}>{t.streamName}</td>
+              <td style={{ color: 'var(--text-primary)', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #1e1e3a' }}>{t.metricName}</td>
               <td style={{ color: '#60a5fa', fontSize: 13, padding: '8px 0', borderBottom: '1px solid #1e1e3a', textAlign: 'right', fontWeight: 600 }}>
                 {t.latestValue != null ? t.latestValue.toFixed(1) : '-'}
               </td>
@@ -224,7 +224,7 @@ export function EventsTimelineWidget() {
       padding: 20,
       border: '1px solid var(--border-color)',
     }}>
-      <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Recent Events</h3>
+      <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Recent Events</h3>
       {events.length === 0 ? (
         <div style={{ color: 'var(--text-secondary)', fontSize: 14, padding: '16px 0', textAlign: 'center' }}>
           No events recorded yet. Events appear as devices connect and send telemetry.

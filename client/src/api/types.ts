@@ -73,6 +73,15 @@ export interface Device {
   createdAt: string;
 }
 
+
+export interface DeviceDetailsPageDto {
+  device: DeviceDetail;
+  recentTelemetry: TelemetryDto[];
+  recentCommands: CommandHistory[];
+  activeIncidents: Incident[];
+  stats: any;
+}
+
 export interface DeviceDetail extends Device {
   capabilities: any;
   location: any;

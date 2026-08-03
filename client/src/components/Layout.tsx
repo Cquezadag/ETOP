@@ -27,7 +27,7 @@ import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import LogoutIcon from '@mui/icons-material/Logout';
 
-import TranslateIcon from '@mui/icons-material/Translate';
+import PublicIcon from '@mui/icons-material/Public';
 import { useTranslation } from 'react-i18next';
 
 export default function Layout() {
@@ -132,7 +132,7 @@ export default function Layout() {
             {/* Actions Section */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <Tooltip title={t('nav.switchLanguage', 'Switch Language')}>
-                <Button onClick={handleOpenLangMenu} color="inherit" startIcon={<TranslateIcon />} sx={{ minWidth: 0, px: 1 }}>
+                <Button onClick={handleOpenLangMenu} color="inherit" startIcon={<PublicIcon />} sx={{ minWidth: 0, px: 1 }}>
                   {i18n.language.substring(0, 2).toUpperCase()}
                 </Button>
               </Tooltip>

@@ -80,7 +80,7 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
         border: '1px solid var(--border-color)',
         marginBottom: 24,
       }}>
-        <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Execute Command</h3>
+        <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Execute Command</h3>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 16 }}>
           {PRESET_COMMANDS.map(cmd => (
@@ -92,7 +92,7 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
                 borderRadius: 8,
                 background: selectedCommand === cmd.type ? '#2a2a5a' : '#12122a',
                 border: `1px solid ${selectedCommand === cmd.type ? '#60a5fa' : 'var(--border-color)'}`,
-                color: selectedCommand === cmd.type ? '#60a5fa' : '#c0c0e0',
+                color: selectedCommand === cmd.type ? '#60a5fa' : 'var(--text-primary)',
                 fontSize: 12,
                 fontWeight: 500,
                 cursor: 'pointer',
@@ -188,7 +188,7 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
         padding: 20,
         border: '1px solid var(--border-color)',
       }}>
-        <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Command History</h3>
+        <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Command History</h3>
 
         {isLoading ? (
           <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>Loading...</div>

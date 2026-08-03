@@ -368,7 +368,7 @@ export default function DeviceDetailPage() {
             disabled={isInCall}
             style={{
               padding: '10px 12px', borderRadius: 10,
-              background: '#1e3a5f', border: '1px solid #2a5a8a',
+              background: 'var(--bg-surface)', border: '1px solid #2a5a8a',
               color: '#3b82f6', fontSize: 12, fontWeight: 600,
               cursor: isInCall ? 'not-allowed' : 'pointer',
               opacity: isInCall ? 0.5 : 1,
@@ -662,7 +662,7 @@ export default function DeviceDetailPage() {
                       fontSize: 11, fontWeight: 600,
                       background: inc.severity === 'Critical' ? '#7f1d1d' :
                         inc.severity === 'High' ? '#92400e' :
-                        inc.severity === 'Medium' ? '#854d0e' : '#1e3a5f',
+                        inc.severity === 'Medium' ? '#854d0e' : 'var(--bg-surface)',
                       color: inc.severity === 'Critical' ? '#fca5a5' :
                         inc.severity === 'High' ? '#fcd34d' :
                         inc.severity === 'Medium' ? '#fde047' : '#93c5fd',

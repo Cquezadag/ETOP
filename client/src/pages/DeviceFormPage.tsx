@@ -47,16 +47,16 @@ export default function DeviceFormPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (isEdit && existingDevice) {
+    if (isEdit && existingDevice && existingDevice.device) {
       setForm({
-        deviceName: existingDevice.deviceName || '',
-        serialNumber: existingDevice.serialNumber || '',
-        model: existingDevice.model || '',
-        manufacturer: existingDevice.manufacturer || '',
-        deviceTypeId: existingDevice.deviceTypeId || '',
-        description: existingDevice.description || '',
-        location: existingDevice.deviceLocation || '',
-        status: existingDevice.status || 'Offline',
+        deviceName: existingDevice.device.deviceName || '',
+        serialNumber: existingDevice.device.serialNumber || '',
+        model: existingDevice.device.model || '',
+        manufacturer: existingDevice.device.manufacturer || '',
+        deviceTypeId: existingDevice.device.deviceTypeId || '',
+        description: existingDevice.device.description || '',
+        location: existingDevice.device.deviceLocation || '',
+        status: existingDevice.device.status || 'Offline',
       });
     }
   }, [isEdit, existingDevice]);

@@ -16,7 +16,7 @@ function PrefRow({ pref, onEdit, onDelete, canUpdate, canDelete }: { pref: Notif
       <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>
         {channelIcons[pref.channel] || '📨'} {pref.channel}
       </td>
-      <td style={{ padding: '10px 12px', color: '#c0c0e0', fontSize: 13 }}>{pref.recipient}</td>
+      <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>{pref.recipient}</td>
       <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>{pref.ruleId || 'All Rules'}</td>
       <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>{pref.severityFilter || 'All'}</td>
       <td style={{ padding: '10px 12px' }}>
@@ -89,12 +89,12 @@ export default function NotificationPreferencesPage() {
 
       {(showCreate || editingPref) && (
         <div style={{ background: 'var(--bg-paper)', borderRadius: 12, padding: 20, border: '1px solid var(--border-color)', marginBottom: 20 }}>
-          <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>{editingPref ? 'Edit Preference' : 'Create Preference'}</h3>
+          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>{editingPref ? 'Edit Preference' : 'Create Preference'}</h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
             <div>
               <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Channel</label>
               <select value={form.channel} onChange={e => setForm({ ...form, channel: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
+                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
                 <option value="Console">Console</option>
                 <option value="Webhook">Webhook</option>
                 <option value="Email">Email</option>
@@ -104,18 +104,18 @@ export default function NotificationPreferencesPage() {
             <div>
               <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Recipient</label>
               <input type="text" value={form.recipient} onChange={e => setForm({ ...form, recipient: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }} />
+                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }} />
             </div>
             <div>
               <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Rule ID (blank = all)</label>
               <input type="text" value={form.ruleId} onChange={e => setForm({ ...form, ruleId: e.target.value })}
                 placeholder="e.g. LOW_RSSI"
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }} />
+                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }} />
             </div>
             <div>
               <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Severity Filter (blank = all)</label>
               <select value={form.severityFilter} onChange={e => setForm({ ...form, severityFilter: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: '#0d0d1a', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
+                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
                 <option value="">All Severities</option>
                 <option value="Critical">Critical Only</option>
                 <option value="High">High+</option>
@@ -135,7 +135,7 @@ export default function NotificationPreferencesPage() {
       <div style={{ background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid var(--border-color)', overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ background: '#0d0d1a' }}>
+            <tr style={{ background: 'var(--bg-default)' }}>
               {['Channel', 'Recipient', 'Rule', 'Severity', 'Status', ''].map(h => (
                 <th key={h} style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600 }}>{h}</th>
               ))}

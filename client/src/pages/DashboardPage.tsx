@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useDashboardSummary, useAlerts, useAlertStats, useAcknowledgeAlert, useResolveAlert } from '../hooks/useDashboard';
 import {
   Grid,
@@ -45,7 +46,8 @@ function AlertStatsCard({ label, value, color }: { label: string; value: number;
 }
 
 function SignalBar({ rssi }: { rssi: number }) {
-  const level = rssi >= 20 ? 'Excellent' : rssi >= 15 ? 'Good' : rssi >= 10 ? 'Fair' : rssi >= 5 ? 'Poor' : 'No Signal';
+  const { t } = useTranslation();
+  const level = rssi >= 20 ? t('dashboard.levels.excellent') : rssi >= 15 ? t('dashboard.levels.good') : rssi >= 10 ? t('dashboard.levels.fair') : rssi >= 5 ? t('dashboard.levels.poor') : t('dashboard.levels.noSignal');
   const color = rssi >= 15 ? 'success' : rssi >= 5 ? 'warning' : 'error';
   const progressValue = Math.min(100, Math.max(0, (rssi / 30) * 100)); // Normalize up to 30dBm
 
@@ -71,6 +73,7 @@ function getSeverityColor(severity: string): "default" | "primary" | "secondary"
 }
 
 export default function DashboardPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: summary, isLoading: summaryLoading } = useDashboardSummary();
   const { data: alerts, isLoading: alertsLoading } = useAlerts();
@@ -82,23 +85,23 @@ export default function DashboardPage() {
 
   return (
     <Box>
-      <Typography variant="h4" sx={{ fontWeight: 700, mb: 3 }}>NOC Dashboard</Typography>
+      <Typography variant="h4" sx={{ fontWeight: 700, mb: 3 }}>{t('dashboard.title')}</Typography>
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(5, 1fr)' }, mb: 4 }}>
         <Box>
-          <DeviceStatusCard label="Total Devices" value={summary?.totalDevices ?? 0} color="primary" icon="📡" />
+          <DeviceStatusCard label={t("dashboard.totalDevices")} value={summary?.totalDevices ?? 0} color="primary" icon="📡" />
         </Box>
         <Box>
-          <DeviceStatusCard label="Online" value={summary?.onlineDevices ?? 0} color="success" icon="🟢" />
+          <DeviceStatusCard label={t("dashboard.online")} value={summary?.onlineDevices ?? 0} color="success" icon="🟢" />
         </Box>
         <Box>
-          <DeviceStatusCard label="Warning" value={summary?.warningDevices ?? 0} color="warning" icon="🟡" />
+          <DeviceStatusCard label={t("dashboard.warning")} value={summary?.warningDevices ?? 0} color="warning" icon="🟡" />
         </Box>
         <Box>
-          <DeviceStatusCard label="Offline" value={summary?.offlineDevices ?? 0} color="error" icon="🔴" />
+          <DeviceStatusCard label={t("dashboard.offline")} value={summary?.offlineDevices ?? 0} color="error" icon="🔴" />
         </Box>
         <Box>
-          <DeviceStatusCard label="Maintenance" value={summary?.maintenanceDevices ?? 0} color="info" icon="🔧" />
+          <DeviceStatusCard label={t("dashboard.maintenance")} value={summary?.maintenanceDevices ?? 0} color="info" icon="🔧" />
         </Box>
       </Box>
 
@@ -107,10 +110,10 @@ export default function DashboardPage() {
           <Card elevation={2} sx={{ height: '100%' }}>
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                <Typography variant="h6" sx={{ fontWeight: 600 }}>Active Alerts</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 600 }}>{t("dashboard.activeAlerts")}</Typography>
                 {stats && (
                   <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                    {stats.totalActive} active
+                    {stats.totalActive} {t("dashboard.active")}
                   </Typography>
                 )}
               </Box>
@@ -118,19 +121,17 @@ export default function DashboardPage() {
               {/* Alert Stats Bar */}
               {stats && stats.totalActive > 0 && (
                 <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
-                  <AlertStatsCard label="Critical" value={stats.criticalCount} color="error" />
-                  <AlertStatsCard label="High" value={stats.highCount} color="warning" />
-                  <AlertStatsCard label="Medium" value={stats.mediumCount} color="warning" />
-                  <AlertStatsCard label="Low" value={stats.lowCount} color="success" />
+                  <AlertStatsCard label={t("dashboard.levels.critical")} value={stats.criticalCount} color="error" />
+                  <AlertStatsCard label={t("dashboard.levels.high")} value={stats.highCount} color="warning" />
+                  <AlertStatsCard label={t("dashboard.levels.medium")} value={stats.mediumCount} color="warning" />
+                  <AlertStatsCard label={t("dashboard.levels.low")} value={stats.lowCount} color="success" />
                 </Box>
               )}
 
               {alertsLoading ? (
                 <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}><CircularProgress size={32} /></Box>
               ) : !alerts || alerts.length === 0 ? (
-                <Typography color="text.secondary" align="center" sx={{ py: 4 }}>
-                  No active alerts. All systems operational.
-                </Typography>
+                <Typography color="text.secondary" align="center" sx={{ py: 4 }}>{t("dashboard.noActiveAlerts")}</Typography>
               ) : (
                 <List sx={{ maxHeight: 400, overflow: 'auto', p: 0 }}>
                   {alerts.slice(0, 20).map((alert, index) => (
@@ -155,11 +156,11 @@ export default function DashboardPage() {
                           }
                         />
                         <Box sx={{ display: 'flex', gap: 1, ml: 2 }}>
-                          <Button size="small" variant="outlined" onClick={() => navigate(`/devices/${alert.deviceId}`)}>Device</Button>
+                          <Button size="small" variant="outlined" onClick={() => navigate(`/devices/${alert.deviceId}`)}>{t("dashboard.actions.device")}</Button>
                           {alert.status === 'Open' && (
-                            <Button size="small" variant="outlined" color="warning" onClick={() => acknowledgeAlert.mutate(alert.id)}>Ack</Button>
+                            <Button size="small" variant="outlined" color="warning" onClick={() => acknowledgeAlert.mutate(alert.id)}>{t("dashboard.actions.ack")}</Button>
                           )}
-                          <Button size="small" variant="outlined" color="success" onClick={() => resolveAlert.mutate({ id: alert.id, resolution: 'Resolved from NOC' })}>Resolve</Button>
+                          <Button size="small" variant="outlined" color="success" onClick={() => resolveAlert.mutate({ id: alert.id, resolution: 'Resolved from NOC' })}>{t("dashboard.actions.resolve")}</Button>
                         </Box>
                       </ListItem>
                       {index < alerts.length - 1 && <Divider component="li" />}
@@ -175,7 +176,7 @@ export default function DashboardPage() {
         <Box>
           <Card elevation={2} sx={{ height: '100%' }}>
             <CardContent>
-              <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>Signal Quality</Typography>
+              <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>{t("dashboard.signalQuality")}</Typography>
               
               {summary?.latestTelemetry && summary.latestTelemetry.filter(t => t.metricName === 'rssi').length > 0 ? (
                 <List sx={{ p: 0 }}>
@@ -199,9 +200,7 @@ export default function DashboardPage() {
                     ))}
                 </List>
               ) : (
-                <Typography color="text.secondary" align="center" sx={{ py: 4 }}>
-                  No signal data available
-                </Typography>
+                <Typography color="text.secondary" align="center" sx={{ py: 4 }}>{t("dashboard.noSignalData")}</Typography>
               )}
             </CardContent>
           </Card>
@@ -212,7 +211,7 @@ export default function DashboardPage() {
       {summary?.recentEvents && summary.recentEvents.length > 0 && (
         <Card elevation={2}>
           <CardContent>
-            <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>Recent Events</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>{t("dashboard.recentEvents")}</Typography>
             <List sx={{ p: 0 }}>
               {summary.recentEvents.slice(0, 10).map((evt, i, arr) => (
                 <React.Fragment key={i}>
