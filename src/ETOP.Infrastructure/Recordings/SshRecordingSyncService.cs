@@ -43,51 +43,61 @@ public class SshRecordingSyncService : IRecordingSyncService
         }, ct);
     }
 
-    public Task<bool> SyncRecordingAsync(string remoteFileName, CancellationToken ct = default)
+    private static readonly SemaphoreSlim _semaphore = new SemaphoreSlim(2, 2);
+
+    public async Task<bool> SyncRecordingAsync(string remoteFileName, CancellationToken ct = default)
     {
-        return Task.Run(() =>
+        await _semaphore.WaitAsync(ct);
+        try
         {
-            try
+            return await Task.Run(() =>
             {
-                if (!_config.FetchFromRemote)
+                try
                 {
-                    _logger.LogDebug("FetchFromRemote is disabled");
+                    if (!_config.FetchFromRemote)
+                    {
+                        _logger.LogDebug("FetchFromRemote is disabled");
+                        return false;
+                    }
+
+                    if (!Directory.Exists(_config.LocalRecordingPath))
+                        Directory.CreateDirectory(_config.LocalRecordingPath);
+
+                    using var client = CreateClient();
+                    client.Connect();
+
+                    using var sftp = new SftpClient(client.ConnectionInfo);
+                    sftp.Connect();
+
+                    var remotePath = _config.RemoteRecordingPath.TrimEnd('/') + "/" + remoteFileName;
+                    var localPath = Path.Combine(_config.LocalRecordingPath, remoteFileName);
+
+                    if (!File.Exists(localPath))
+                    {
+                        using var fs = File.Create(localPath);
+                        sftp.DownloadFile(remotePath, fs);
+                        _logger.LogInformation("Synced recording {File} from {Remote}", remoteFileName, remotePath);
+                    }
+                    else
+                    {
+                        _logger.LogDebug("Recording {File} already exists locally", remoteFileName);
+                    }
+
+                    sftp.Disconnect();
+                    client.Disconnect();
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Failed to sync recording {File}", remoteFileName);
                     return false;
                 }
-
-                if (!Directory.Exists(_config.LocalRecordingPath))
-                    Directory.CreateDirectory(_config.LocalRecordingPath);
-
-                using var client = CreateClient();
-                client.Connect();
-
-                using var sftp = new SftpClient(client.ConnectionInfo);
-                sftp.Connect();
-
-                var remotePath = _config.RemoteRecordingPath.TrimEnd('/') + "/" + remoteFileName;
-                var localPath = Path.Combine(_config.LocalRecordingPath, remoteFileName);
-
-                if (!File.Exists(localPath))
-                {
-                    using var fs = File.Create(localPath);
-                    sftp.DownloadFile(remotePath, fs);
-                    _logger.LogInformation("Synced recording {File} from {Remote}", remoteFileName, remotePath);
-                }
-                else
-                {
-                    _logger.LogDebug("Recording {File} already exists locally", remoteFileName);
-                }
-
-                sftp.Disconnect();
-                client.Disconnect();
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to sync recording {File}", remoteFileName);
-                return false;
-            }
-        }, ct);
+            }, ct);
+        }
+        finally
+        {
+            _semaphore.Release();
+        }
     }
 
     public Task<List<string>> ListRemoteRecordingsAsync(CancellationToken ct = default)
