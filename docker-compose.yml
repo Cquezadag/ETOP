@@ -18,7 +18,7 @@ services:
     depends_on:
       - postgres
       - redis
-    volumes:
+    devices:
       # Map the physical USB to Serial device from the host into the container
       # Adjust /dev/ttyUSB0 if Proxmox assigns a different name like /dev/ttyACM0
       - /dev/ttyUSB0:/dev/ttyUSB0
