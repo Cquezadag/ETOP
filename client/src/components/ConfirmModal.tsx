@@ -30,7 +30,7 @@ export function ConfirmModal({
   confirmColor = 'primary'
 }: ConfirmModalProps) {
   return (
-    <Dialog open={open} onClose={onCancel} sx={{ '& .MuiDialog-paper': { minWidth: 400, borderRadius: 2 } }}>
+    <Dialog open={open} onClose={onCancel} sx={{ '& .MuiDialog-paper': { minWidth: { xs: '90%', sm: 400 }, borderRadius: 2 } }} fullScreen={!window.matchMedia('(min-width:600px)').matches}>
       <DialogTitle sx={{ fontWeight: 700, pb: 1 }}>{title}</DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ color: 'text.secondary' }}>

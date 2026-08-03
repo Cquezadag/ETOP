@@ -4,29 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { useDevice, useCreateDevice, useUpdateDevice, useAssignDevice } from '../hooks/useDevices';
 import { useAuth } from '../auth/AuthContext';
 import { api } from '../api/client';
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '10px 14px',
-  borderRadius: 8,
-  background: 'var(--bg-paper)',
-  border: '1px solid var(--border-color)',
-  color: 'var(--text-primary)',
-  fontSize: 14,
-  outline: 'none',
-  boxSizing: 'border-box',
-};
-
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: 13,
-  color: 'var(--text-secondary)',
-  marginBottom: 6,
-};
-
-const fieldStyle: React.CSSProperties = {
-  marginBottom: 16,
-};
+import {
+  Box,
+  Typography,
+  Button,
+  TextField,
+  Paper,
+  MenuItem,
+  Alert,
+} from '@mui/material';
 
 export default function DeviceFormPage() {
   const { t } = useTranslation();
@@ -115,151 +101,142 @@ export default function DeviceFormPage() {
   };
 
   if (isEdit && loadingDevice) {
-    return <div style={{ padding: 24, color: 'var(--text-secondary)' }}>{t("rules.loading")}</div>;
+    return <Box sx={{ p: 3, color: 'text.secondary' }}>{t("rules.loading")}</Box>;
   }
 
   return (
-    <div style={{ padding: 24, maxWidth: 700 }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 24px' }}>
+    <Box sx={{ maxWidth: 700, mx: 'auto', px: { xs: 0, sm: 0 } }}>
+      <Typography variant="h4" sx={{ fontWeight: 700, mb: 3, fontSize: { xs: '1.5rem', sm: '2rem' } }}>
         {isEdit ? 'Edit Device' : 'New Device'}
-      </h1>
+      </Typography>
 
-      <form onSubmit={handleSubmit} style={{
-        background: 'var(--bg-paper)',
-        borderRadius: 12,
-        border: '1px solid var(--border-color)',
-        padding: 24,
-      }}>
-        <div style={fieldStyle}>
-          <label style={labelStyle}>Name *</label>
-          <input
-            style={{ ...inputStyle, borderColor: errors.deviceName ? '#ef4444' : 'var(--border-color)' }}
-            value={form.deviceName}
-            onChange={e => update('deviceName', e.target.value)}
-            placeholder="e.g. IsatDock-001"
+      <Paper
+        component="form"
+        onSubmit={handleSubmit}
+        elevation={2}
+        sx={{ p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}
+      >
+        <TextField
+          label="Name *"
+          fullWidth
+          size="small"
+          value={form.deviceName}
+          onChange={e => update('deviceName', e.target.value)}
+          placeholder="e.g. IsatDock-001"
+          error={!!errors.deviceName}
+          helperText={errors.deviceName}
+          sx={{ mb: 2 }}
+        />
+
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
+          <TextField
+            label="Serial Number *"
+            size="small"
+            value={form.serialNumber}
+            onChange={e => update('serialNumber', e.target.value)}
+            placeholder="e.g. ISD-001"
+            error={!!errors.serialNumber}
+            helperText={errors.serialNumber}
+            fullWidth
           />
-          {errors.deviceName && <div style={{ color: '#ef4444', fontSize: 12, marginTop: 4 }}>{errors.deviceName}</div>}
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          <div style={fieldStyle}>
-            <label style={labelStyle}>Serial Number *</label>
-            <input
-              style={{ ...inputStyle, borderColor: errors.serialNumber ? '#ef4444' : 'var(--border-color)' }}
-              value={form.serialNumber}
-              onChange={e => update('serialNumber', e.target.value)}
-              placeholder="e.g. ISD-001"
-            />
-            {errors.serialNumber && <div style={{ color: '#ef4444', fontSize: 12, marginTop: 4 }}>{errors.serialNumber}</div>}
-          </div>
-          <div style={fieldStyle}>
-            <label style={labelStyle}>Device Type *</label>
-            <input
-              style={{ ...inputStyle, borderColor: errors.deviceTypeId ? '#ef4444' : 'var(--border-color)' }}
-              value={form.deviceTypeId}
-              onChange={e => update('deviceTypeId', e.target.value)}
-              placeholder="e.g. isatdock-100"
-            />
-            {errors.deviceTypeId && <div style={{ color: '#ef4444', fontSize: 12, marginTop: 4 }}>{errors.deviceTypeId}</div>}
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          <div style={fieldStyle}>
-            <label style={labelStyle}>Manufacturer *</label>
-            <input
-              style={{ ...inputStyle, borderColor: errors.manufacturer ? '#ef4444' : 'var(--border-color)' }}
-              value={form.manufacturer}
-              onChange={e => update('manufacturer', e.target.value)}
-              placeholder="e.g. Inmarsat"
-            />
-            {errors.manufacturer && <div style={{ color: '#ef4444', fontSize: 12, marginTop: 4 }}>{errors.manufacturer}</div>}
-          </div>
-          <div style={fieldStyle}>
-            <label style={labelStyle}>Model *</label>
-            <input
-              style={{ ...inputStyle, borderColor: errors.model ? '#ef4444' : 'var(--border-color)' }}
-              value={form.model}
-              onChange={e => update('model', e.target.value)}
-              placeholder="e.g. IsatDock Pro"
-            />
-            {errors.model && <div style={{ color: '#ef4444', fontSize: 12, marginTop: 4 }}>{errors.model}</div>}
-          </div>
-        </div>
-
-        <div style={fieldStyle}>
-          <label style={labelStyle}>Location</label>
-          <input
-            style={inputStyle}
-            value={form.location}
-            onChange={e => update('location', e.target.value)}
-            placeholder="e.g. Building A, Floor 3"
+          <TextField
+            label="Device Type *"
+            size="small"
+            value={form.deviceTypeId}
+            onChange={e => update('deviceTypeId', e.target.value)}
+            placeholder="e.g. isatdock-100"
+            error={!!errors.deviceTypeId}
+            helperText={errors.deviceTypeId}
+            fullWidth
           />
-        </div>
+        </Box>
 
-        <div style={fieldStyle}>
-          <label style={labelStyle}>Description</label>
-          <textarea
-            style={{ ...inputStyle, minHeight: 80, resize: 'vertical' }}
-            value={form.description}
-            onChange={e => update('description', e.target.value)}
-            placeholder="Optional description..."
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
+          <TextField
+            label="Manufacturer *"
+            size="small"
+            value={form.manufacturer}
+            onChange={e => update('manufacturer', e.target.value)}
+            placeholder="e.g. Inmarsat"
+            error={!!errors.manufacturer}
+            helperText={errors.manufacturer}
+            fullWidth
           />
-        </div>
+          <TextField
+            label="Model *"
+            size="small"
+            value={form.model}
+            onChange={e => update('model', e.target.value)}
+            placeholder="e.g. IsatDock Pro"
+            error={!!errors.model}
+            helperText={errors.model}
+            fullWidth
+          />
+        </Box>
 
-          <div style={fieldStyle}>
-            <label style={labelStyle}>Asignar a Usuario</label>
-            <select
-              style={{ ...inputStyle, appearance: 'auto' }}
-              value={form.tenantId}
-              onChange={e => update('tenantId', e.target.value)}
-            >
-              <option value="">-- Assign to User (Default: Self) --</option>
-              {users.map(u => (
-                <option key={u.id} value={u.id}>{u.displayName} ({u.email})</option>
-              ))}
-            </select>
-            <div style={{ color: 'var(--text-secondary)', fontSize: 12, marginTop: 4 }}>
-              Assigning a device to a user places it in their isolated workspace.
-            </div>
-            {/* DEBUG INFO */}
-            <div style={{ fontSize: 10, color: 'gray' }}>
-              DEBUG: roles={JSON.stringify(user?.roles)}
-            </div>
-          </div>
+        <TextField
+          label="Location"
+          fullWidth
+          size="small"
+          value={form.location}
+          onChange={e => update('location', e.target.value)}
+          placeholder="e.g. Building A, Floor 3"
+          sx={{ mb: 2 }}
+        />
+
+        <TextField
+          label="Description"
+          fullWidth
+          size="small"
+          multiline
+          rows={3}
+          value={form.description}
+          onChange={e => update('description', e.target.value)}
+          placeholder="Optional description..."
+          sx={{ mb: 2 }}
+        />
+
+        <TextField
+          select
+          label="Assign to User"
+          fullWidth
+          size="small"
+          value={form.tenantId}
+          onChange={e => update('tenantId', e.target.value)}
+          sx={{ mb: 2 }}
+        >
+          <MenuItem value="">-- Assign to User (Default: Self) --</MenuItem>
+          {users.map(u => (
+            <MenuItem key={u.id} value={u.id}>{u.displayName} ({u.email})</MenuItem>
+          ))}
+        </TextField>
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+          Assigning a device to a user places it in their isolated workspace.
+        </Typography>
 
         {errors.submit && (
-          <div style={{ color: '#ef4444', fontSize: 13, marginBottom: 16, padding: 10, background: 'var(--error-bg)', borderRadius: 6 }}>
-            {errors.submit}
-          </div>
+          <Alert severity="error" sx={{ mb: 2 }}>{errors.submit}</Alert>
         )}
 
-        <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', marginTop: 8 }}>
-          <button
+        <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end', mt: 3, flexDirection: { xs: 'column', sm: 'row' } }}>
+          <Button
             type="button"
+            variant="outlined"
             onClick={() => navigate('/devices')}
-            style={{
-              padding: '10px 20px', borderRadius: 8,
-              background: 'var(--bg-surface)', border: '1px solid var(--border-color)',
-              color: 'var(--text-secondary)', fontSize: 14, cursor: 'pointer',
-            }}
+            fullWidth={{ xs: true, sm: false }}
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
+            variant="contained"
             disabled={createDevice.isPending || updateDevice.isPending}
-            style={{
-              padding: '10px 24px', borderRadius: 8,
-              background: 'linear-gradient(135deg, #60a5fa, #a78bfa)',
-              border: 'none', color: '#fff', fontSize: 14, fontWeight: 600,
-              cursor: 'pointer', opacity: (createDevice.isPending || updateDevice.isPending) ? 0.6 : 1,
-            }}
+            fullWidth={{ xs: true, sm: false }}
           >
             {createDevice.isPending || updateDevice.isPending ? 'Saving...' : isEdit ? 'Update Device' : 'Create Device'}
-          </button>
-        </div>
-      </form>
-    </div>
+          </Button>
+        </Box>
+      </Paper>
+    </Box>
   );
 }

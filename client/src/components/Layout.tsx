@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useThemeContext } from '../ThemeContext';
 
@@ -15,8 +15,15 @@ import Container from '@mui/material/Container';
 import Chip from '@mui/material/Chip';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import Drawer from '@mui/material/Drawer';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import ListItemText from '@mui/material/ListItemText';
+import Divider from '@mui/material/Divider';
 
-import DashboardIcon from '@mui/material/Icon'; // We'll use specific icons
+import MenuIcon from '@mui/icons-material/Menu';
 import SpeedIcon from '@mui/icons-material/Speed';
 import RouterIcon from '@mui/icons-material/Router';
 import RuleIcon from '@mui/icons-material/Rule';
@@ -26,16 +33,19 @@ import SecurityIcon from '@mui/icons-material/Security';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import LogoutIcon from '@mui/icons-material/Logout';
-
 import PublicIcon from '@mui/icons-material/Public';
 import { useTranslation } from 'react-i18next';
+
+const DRAWER_WIDTH = 280;
 
 export default function Layout() {
   const { user, logout, hasPermission } = useAuth();
   const { mode, toggleTheme } = useThemeContext();
   const navigate = useNavigate();
+  const location = useLocation();
   const { t, i18n } = useTranslation();
 
+  const [mobileOpen, setMobileOpen] = React.useState(false);
   const [anchorElLang, setAnchorElLang] = React.useState<null | HTMLElement>(null);
 
   const handleOpenLangMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -52,12 +62,12 @@ export default function Layout() {
   };
 
   const navItems = [
-    { to: '/', label: t('nav.dashboard'), icon: <SpeedIcon fontSize="small" />, permission: '' },
-    { to: '/devices', label: t('nav.devices'), icon: <RouterIcon fontSize="small" />, permission: 'device:read' },
-    { to: '/rules', label: t('nav.alertRules'), icon: <RuleIcon fontSize="small" />, permission: 'alarm:read' },
-    { to: '/notifications', label: t('nav.notifications'), icon: <NotificationsIcon fontSize="small" />, permission: 'alarm:read' },
-    { to: '/users', label: t('nav.users'), icon: <GroupIcon fontSize="small" />, permission: 'user:read' },
-    { to: '/roles', label: t('nav.roles', 'Roles'), icon: <SecurityIcon fontSize="small" />, permission: 'role:read' },
+    { to: '/', label: t('nav.dashboard'), icon: <SpeedIcon />, permission: '' },
+    { to: '/devices', label: t('nav.devices'), icon: <RouterIcon />, permission: 'device:read' },
+    { to: '/rules', label: t('nav.alertRules'), icon: <RuleIcon />, permission: 'alarm:read' },
+    { to: '/notifications', label: t('nav.notifications'), icon: <NotificationsIcon />, permission: 'alarm:read' },
+    { to: '/users', label: t('nav.users'), icon: <GroupIcon />, permission: 'user:read' },
+    { to: '/roles', label: t('nav.roles', 'Roles'), icon: <SecurityIcon />, permission: 'role:read' },
   ];
 
   const visibleNavItems = navItems.filter(item => !item.permission || hasPermission(item.permission));
@@ -67,38 +77,151 @@ export default function Layout() {
     navigate('/login');
   };
 
+  const drawerContent = (
+    <Box sx={{ width: DRAWER_WIDTH, pt: 1 }}>
+      <Box sx={{ px: 2, py: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+        <Avatar
+          variant="rounded"
+          sx={{
+            bgcolor: 'primary.main',
+            width: 40,
+            height: 40,
+            fontWeight: 700,
+            background: 'linear-gradient(135deg, #1976d2, #9c27b0)',
+          }}
+        >
+          E
+        </Avatar>
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 700, lineHeight: 1.2, fontSize: '1.1rem' }}>
+            ETOP
+          </Typography>
+          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: 1 }}>
+            V0.8.0
+          </Typography>
+        </Box>
+      </Box>
+      <Divider sx={{ mx: 2 }} />
+      <List sx={{ px: 1, pt: 1 }}>
+        {visibleNavItems.map((item) => {
+          const isActive = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+          return (
+            <ListItem key={item.to} disablePadding sx={{ mb: 0.5 }}>
+              <ListItemButton
+                selected={isActive}
+                onClick={() => { navigate(item.to); setMobileOpen(false); }}
+                sx={{
+                  borderRadius: 2,
+                  '&.Mui-selected': {
+                    backgroundColor: 'primary.main',
+                    color: 'primary.contrastText',
+                    '&:hover': { backgroundColor: 'primary.dark' },
+                    '& .MuiListItemIcon-root': { color: 'primary.contrastText' },
+                  },
+                }}
+              >
+                <ListItemIcon sx={{ minWidth: 40, color: isActive ? 'inherit' : 'text.secondary' }}>
+                  {item.icon}
+                </ListItemIcon>
+                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: isActive ? 600 : 400 }} />
+              </ListItemButton>
+            </ListItem>
+          );
+        })}
+      </List>
+      <Divider sx={{ mx: 2, mt: 1 }} />
+      <List sx={{ px: 1, pt: 1 }}>
+        <ListItem disablePadding>
+          <ListItemButton onClick={toggleTheme} sx={{ borderRadius: 2 }}>
+            <ListItemIcon sx={{ minWidth: 40, color: 'text.secondary' }}>
+              {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
+            </ListItemIcon>
+            <ListItemText primary={mode === 'light' ? t('theme.dark', 'Dark Mode') : t('theme.light', 'Light Mode')} primaryTypographyProps={{ fontSize: '0.9rem' }} />
+          </ListItemButton>
+        </ListItem>
+        <ListItem disablePadding>
+          <ListItemButton onClick={() => { handleOpenLangMenu(document.body); setMobileOpen(false); }} sx={{ borderRadius: 2 }}>
+            <ListItemIcon sx={{ minWidth: 40, color: 'text.secondary' }}>
+              <PublicIcon />
+            </ListItemIcon>
+            <ListItemText primary={`${t('nav.language', 'Language')}: ${i18n.language.toUpperCase()}`} primaryTypographyProps={{ fontSize: '0.9rem' }} />
+          </ListItemButton>
+        </ListItem>
+        <ListItem disablePadding>
+          <ListItemButton onClick={() => { handleLogout(); setMobileOpen(false); }} sx={{ borderRadius: 2, color: 'error.main' }}>
+            <ListItemIcon sx={{ minWidth: 40, color: 'error.main' }}>
+              <LogoutIcon />
+            </ListItemIcon>
+            <ListItemText primary={t('nav.signOut')} primaryTypographyProps={{ fontSize: '0.9rem' }} />
+          </ListItemButton>
+        </ListItem>
+      </List>
+      {user && (
+        <>
+          <Divider sx={{ mx: 2, mt: 1 }} />
+          <Box sx={{ px: 3, py: 2 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.85rem' }}>
+              {user.email}
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 0.5, mt: 0.5, flexWrap: 'wrap' }}>
+              {user.roles?.map((r) => (
+                <Chip
+                  key={r}
+                  label={r}
+                  size="small"
+                  color={r === 'Admin' ? 'error' : 'default'}
+                  variant={r === 'Admin' ? 'filled' : 'outlined'}
+                  sx={{ height: 20, fontSize: '0.65rem', fontWeight: 600 }}
+                />
+              ))}
+            </Box>
+          </Box>
+        </>
+      )}
+    </Box>
+  );
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <AppBar position="sticky" color="default" elevation={1} sx={{ backgroundColor: 'background.paper' }}>
-        <Container maxWidth="xl">
-          <Toolbar disableGutters sx={{ justifyContent: 'space-between' }}>
-            {/* Logo Section */}
-            <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => navigate('/')}>
-              <Avatar
-                variant="rounded"
-                sx={{
-                  bgcolor: 'primary.main',
-                  width: 36,
-                  height: 36,
-                  mr: 1.5,
-                  fontWeight: 700,
-                  background: 'linear-gradient(135deg, #1976d2, #9c27b0)',
-                }}
+        <Container maxWidth="xl" disableGutters>
+          <Toolbar disableGutters sx={{ justifyContent: 'space-between', px: { xs: 1.5, sm: 3 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <IconButton
+                color="inherit"
+                edge="start"
+                onClick={() => setMobileOpen(!mobileOpen)}
+                sx={{ display: { md: 'none' }, mr: 0.5 }}
               >
-                E
-              </Avatar>
-              <Box>
-                <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
-                  ETOP
-                </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: 1 }}>
-                  V0.8.0
-                </Typography>
+                <MenuIcon />
+              </IconButton>
+              <Box sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }} onClick={() => navigate('/')}>
+                <Avatar
+                  variant="rounded"
+                  sx={{
+                    bgcolor: 'primary.main',
+                    width: 36,
+                    height: 36,
+                    mr: 1.5,
+                    fontWeight: 700,
+                    background: 'linear-gradient(135deg, #1976d2, #9c27b0)',
+                  }}
+                >
+                  E
+                </Avatar>
+                <Box>
+                  <Typography variant="h6" noWrap component="div" sx={{ fontWeight: 700, lineHeight: 1.2 }}>
+                    ETOP
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: 1 }}>
+                    V0.8.0
+                  </Typography>
+                </Box>
               </Box>
             </Box>
 
-            {/* Navigation Links */}
-            <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+            {/* Desktop Navigation Links */}
+            <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.75, alignItems: 'center' }}>
               {visibleNavItems.map((item) => (
                 <NavLink
                   key={item.to}
@@ -131,7 +254,7 @@ export default function Layout() {
             </Box>
 
             {/* Actions Section */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1.5 } }}>
               <Tooltip title={t('nav.switchLanguage', 'Switch Language')}>
                 <Button onClick={handleOpenLangMenu} color="inherit" startIcon={<PublicIcon />} sx={{ minWidth: 0, px: 1, display: { xs: 'none', sm: 'flex' } }}>
                   {i18n.language.substring(0, 2).toUpperCase()}
@@ -150,14 +273,14 @@ export default function Layout() {
               </Menu>
 
               <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>
-                <IconButton onClick={toggleTheme} color="inherit">
+                <IconButton onClick={toggleTheme} color="inherit" size="small">
                   {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
                 </IconButton>
               </Tooltip>
 
-              <Box sx={{ display: 'flex', alignItems: 'center', borderLeft: 1, borderColor: 'divider', pl: 2 }}>
-                <Box sx={{ display: { xs: 'none', sm: 'flex' }, flexDirection: 'column', alignItems: 'flex-end', mr: 2 }}>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', borderLeft: { sm: 1 }, borderColor: 'divider', pl: { sm: 1.5 } }}>
+                <Box sx={{ display: { xs: 'none', sm: 'flex' }, flexDirection: 'column', alignItems: 'flex-end', mr: 1.5 }}>
+                  <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.8rem' }}>
                     {user?.email}
                   </Typography>
                   <Box sx={{ display: 'flex', gap: 0.5, mt: 0.5 }}>
@@ -184,7 +307,21 @@ export default function Layout() {
         </Container>
       </AppBar>
 
-      <Box component="main" sx={{ flexGrow: 1, p: 3, backgroundColor: 'background.default' }}>
+      {/* Mobile Drawer */}
+      <Drawer
+        variant="temporary"
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        ModalProps={{ keepMounted: true }}
+        sx={{
+          display: { xs: 'block', md: 'none' },
+          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH },
+        }}
+      >
+        {drawerContent}
+      </Drawer>
+
+      <Box component="main" sx={{ flexGrow: 1, p: { xs: 1.5, sm: 3 }, backgroundColor: 'background.default' }}>
         <Container maxWidth="xl" disableGutters>
           <Outlet />
         </Container>

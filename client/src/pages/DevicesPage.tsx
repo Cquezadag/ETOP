@@ -57,15 +57,17 @@ export default function DevicesPage() {
   };
 
   return (
-    <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 700 }}>{t('devices.title')}</Typography>
+    <Box sx={{ px: { xs: 0, sm: 0 } }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+        <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{t('devices.title')}</Typography>
         {canCreate && (
           <Button
             variant="contained"
             color="primary"
             startIcon={<AddIcon />}
             onClick={() => navigate('/devices/new')}
+            fullWidth={{ xs: true, sm: false }}
+            size="small"
           >
             New Device
           </Button>
@@ -73,14 +75,14 @@ export default function DevicesPage() {
       </Box>
 
       {/* Filters */}
-      <Box sx={{ display: 'flex', gap: 2, mb: 3 }}>
+      <Box sx={{ display: 'flex', gap: 2, mb: 3, flexDirection: { xs: 'column', sm: 'row' } }}>
         <TextField
           label={t("devices.search")}
           variant="outlined"
           size="small"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          sx={{ flex: 1, maxWidth: 400 }}
+          sx={{ flex: 1 }}
         />
         <TextField
           select
@@ -89,7 +91,7 @@ export default function DevicesPage() {
           size="small"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          sx={{ minWidth: 150 }}
+          sx={{ minWidth: { xs: '100%', sm: 150 } }}
         >
           <MenuItem value="">{t("devices.allStatus")}</MenuItem>
           <MenuItem value="Online">{t("dashboard.online")}</MenuItem>
@@ -111,17 +113,17 @@ export default function DevicesPage() {
       )}
 
       {devices && (
-        <TableContainer component={Paper} elevation={2}>
-          <Table sx={{ minWidth: 650 }} aria-label="devices table">
+        <TableContainer component={Paper} elevation={2} sx={{ overflowX: 'auto' }}>
+          <Table sx={{ minWidth: { xs: 600, sm: 650 } }} aria-label="devices table">
             <TableHead sx={{ backgroundColor: 'background.default' }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.name")}</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.type")}</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.manufacturer")}</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.model")}</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                <TableCell sx={{ fontWeight: 600 }}>{t("devices.table.location")}</TableCell>
-                <TableCell sx={{ fontWeight: 600 }} align="right">{t("devices.table.actions")}</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t("devices.table.name")}</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', md: 'table-cell' } }}>{t("devices.table.type")}</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', lg: 'table-cell' } }}>{t("devices.table.manufacturer")}</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', lg: 'table-cell' } }}>{t("devices.table.model")}</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>Status</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', md: 'table-cell' } }}>{t("devices.table.location")}</TableCell>
+                <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }} align="right">{t("devices.table.actions")}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -135,28 +137,29 @@ export default function DevicesPage() {
                     key={device.id}
                     sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { backgroundColor: 'action.hover' } }}
                   >
-                    <TableCell component="th" scope="row" sx={{ fontWeight: 600 }}>
+                    <TableCell component="th" scope="row" sx={{ fontWeight: 600, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
                       {device.deviceName}
                     </TableCell>
-                    <TableCell color="text.secondary">{device.deviceTypeId}</TableCell>
-                    <TableCell color="text.secondary">{device.manufacturer}</TableCell>
-                    <TableCell color="text.secondary">{device.model}</TableCell>
+                    <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }} color="text.secondary">{device.deviceTypeId}</TableCell>
+                    <TableCell sx={{ display: { xs: 'none', lg: 'table-cell' } }} color="text.secondary">{device.manufacturer}</TableCell>
+                    <TableCell sx={{ display: { xs: 'none', lg: 'table-cell' } }} color="text.secondary">{device.model}</TableCell>
                     <TableCell>
                       <Chip
                         label={t(`dashboard.${device.status.toLowerCase()}`, device.status)}
                         size="small"
                         color={getStatusColor(device.status)}
-                        sx={{ fontWeight: 600 }}
+                        sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
                       />
                     </TableCell>
-                    <TableCell color="text.secondary">{device.deviceLocation || '-'}</TableCell>
+                    <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }} color="text.secondary">{device.deviceLocation || '-'}</TableCell>
                     <TableCell align="right">
-                      <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+                      <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end', flexDirection: { xs: 'column', sm: 'row' } }}>
                         <Button
                           size="small"
                           variant="outlined"
                           color="success"
                           onClick={() => navigate(`/devices/${device.id}`)}
+                          sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
                         >
                           View
                         </Button>
@@ -166,6 +169,7 @@ export default function DevicesPage() {
                             variant="outlined"
                             color="primary"
                             onClick={() => navigate(`/devices/${device.id}/edit`)}
+                            sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
                           >
                             Edit
                           </Button>
@@ -176,6 +180,7 @@ export default function DevicesPage() {
                             variant="outlined"
                             color="error"
                             onClick={() => handleDelete(device.id, device.deviceName)}
+                            sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
                           >
                             Delete
                           </Button>

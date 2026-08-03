@@ -148,12 +148,12 @@ export default function DashboardPage() {
 
   return (
     <Box sx={{ pb: 6 }}>
-      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ mb: { xs: 3, sm: 4 }, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
         <Box>
-          <Typography variant="h3" sx={{ fontWeight: 800, background: 'linear-gradient(90deg, var(--text-primary) 0%, var(--text-secondary) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          <Typography variant="h3" sx={{ fontWeight: 800, background: 'linear-gradient(90deg, var(--text-primary) 0%, var(--text-secondary) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontSize: { xs: '1.75rem', sm: '2.5rem' } }}>
             {t('dashboard.title')}
           </Typography>
-          <Typography variant="subtitle1" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>
+          <Typography variant="subtitle1" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500, fontSize: { xs: '0.85rem', sm: '1rem' } }}>
             Fleet status and real-time operations overview
           </Typography>
         </Box>

@@ -2,16 +2,32 @@ import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { CommandHistory } from '../api/types';
+import {
+  Box,
+  Typography,
+  Button,
+  TextField,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Chip,
+  Alert,
+  CircularProgress,
+} from '@mui/material';
 
-const statusColors: Record<string, string> = {
-  Pending: 'var(--text-secondary)',
-  Queued: '#a78bfa',
-  Dispatched: '#60a5fa',
-  InProgress: '#60a5fa',
-  Completed: '#22c55e',
-  Failed: '#ef4444',
-  TimedOut: '#f97316',
-  Cancelled: 'var(--text-secondary)',
+const statusColors: Record<string, "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning"> = {
+  Pending: 'default',
+  Queued: 'secondary',
+  Dispatched: 'info',
+  InProgress: 'info',
+  Completed: 'success',
+  Failed: 'error',
+  TimedOut: 'warning',
+  Cancelled: 'default',
 };
 
 const PRESET_COMMANDS = [
@@ -70,205 +86,132 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
   };
 
   return (
-    <div>
+    <Box>
       {/* Execute Command */}
       {canExecute && (
-      <div style={{
-        background: 'var(--bg-paper)',
-        borderRadius: 12,
-        padding: 20,
-        border: '1px solid var(--border-color)',
-        marginBottom: 24,
-      }}>
-        <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Execute Command</h3>
+        <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 }, mb: 3, border: '1px solid', borderColor: 'divider' }}>
+          <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>Execute Command</Typography>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginBottom: 16 }}>
-          {PRESET_COMMANDS.map(cmd => (
-            <button
-              key={cmd.type}
-              onClick={() => { setSelectedCommand(cmd.type); setCustomParams(''); }}
-              style={{
-                padding: '10px 12px',
-                borderRadius: 8,
-                background: selectedCommand === cmd.type ? '#2a2a5a' : '#12122a',
-                border: `1px solid ${selectedCommand === cmd.type ? '#60a5fa' : 'var(--border-color)'}`,
-                color: selectedCommand === cmd.type ? '#60a5fa' : 'var(--text-primary)',
-                fontSize: 12,
-                fontWeight: 500,
-                cursor: 'pointer',
-                textAlign: 'left',
-              }}
-            >
-              <div style={{ fontWeight: 600 }}>{cmd.label}</div>
-              <div style={{ fontSize: 10, color: 'var(--text-secondary)', marginTop: 2 }}>{cmd.description}</div>
-            </button>
-          ))}
-        </div>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1, mb: 2 }}>
+            {PRESET_COMMANDS.map(cmd => (
+              <Button
+                key={cmd.type}
+                variant={selectedCommand === cmd.type ? 'contained' : 'outlined'}
+                size="small"
+                onClick={() => { setSelectedCommand(cmd.type); setCustomParams(''); }}
+                sx={{
+                  textAlign: 'left',
+                  textTransform: 'none',
+                  p: 1,
+                  minHeight: 50,
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                }}
+              >
+                <Typography variant="caption" sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>{cmd.label}</Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.6rem', sm: '0.65rem' }, display: { xs: 'none', sm: 'block' } }}>{cmd.description}</Typography>
+              </Button>
+            ))}
+          </Box>
 
-        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Command Type</label>
-            <input
-              type="text"
+          <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'stretch', sm: 'flex-end' } }}>
+            <TextField
+              label="Command Type"
+              size="small"
               value={selectedCommand}
               onChange={e => setSelectedCommand(e.target.value)}
               placeholder="e.g. GET_STATUS, ECHO, SET_RSSI"
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                borderRadius: 8,
-                background: '#12122a',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-primary)',
-                fontSize: 13,
-                outline: 'none',
-              }}
+              sx={{ flex: 1 }}
             />
-          </div>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Parameters (JSON, optional)</label>
-            <input
-              type="text"
+            <TextField
+              label="Parameters (JSON, optional)"
+              size="small"
               value={customParams}
               onChange={e => setCustomParams(e.target.value)}
               placeholder='{"Message": "hello"} or "hello world"'
-              style={{
-                width: '100%',
-                padding: '10px 12px',
-                borderRadius: 8,
-                background: '#12122a',
-                border: '1px solid var(--border-color)',
-                color: 'var(--text-primary)',
-                fontSize: 13,
-                outline: 'none',
-              }}
+              sx={{ flex: 1 }}
             />
-          </div>
-          <button
-            onClick={handleSendCommand}
-            disabled={!selectedCommand || sendCommandMutation.isPending}
-            style={{
-              padding: '10px 24px',
-              borderRadius: 8,
-              background: selectedCommand && !sendCommandMutation.isPending
-                ? 'linear-gradient(135deg, #60a5fa, #a78bfa)'
-                : 'var(--border-color)',
-              border: 'none',
-              color: '#fff',
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: selectedCommand && !sendCommandMutation.isPending ? 'pointer' : 'not-allowed',
-              opacity: sendCommandMutation.isPending ? 0.7 : 1,
-            }}
-          >
-            {sendCommandMutation.isPending ? 'Sending...' : 'Send'}
-          </button>
-        </div>
+            <Button
+              variant="contained"
+              onClick={handleSendCommand}
+              disabled={!selectedCommand || sendCommandMutation.isPending}
+              sx={{ minWidth: 100 }}
+            >
+              {sendCommandMutation.isPending ? <CircularProgress size={20} /> : 'Send'}
+            </Button>
+          </Box>
 
-        {resultMessage && (
-          <div style={{
-            marginTop: 12,
-            padding: '10px 14px',
-            borderRadius: 8,
-            background: resultMessage.type === 'success' ? '#0a2a0a' : '#2a0a0a',
-            border: `1px solid ${resultMessage.type === 'success' ? '#22c55e' : '#ef4444'}`,
-            color: resultMessage.type === 'success' ? '#22c55e' : '#ef4444',
-            fontSize: 13,
-          }}>
-            {resultMessage.text}
-          </div>
-        )}
-      </div>
+          {resultMessage && (
+            <Alert severity={resultMessage.type} sx={{ mt: 2 }}>
+              {resultMessage.text}
+            </Alert>
+          )}
+        </Paper>
       )}
 
       {/* Command History */}
-      <div style={{
-        background: 'var(--bg-paper)',
-        borderRadius: 12,
-        padding: 20,
-        border: '1px solid var(--border-color)',
-      }}>
-        <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>Command History</h3>
+      <Paper elevation={2} sx={{ p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}>
+        <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>Command History</Typography>
 
         {isLoading ? (
-          <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>Loading...</div>
+          <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+            <CircularProgress />
+          </Box>
         ) : !commands || commands.length === 0 ? (
-          <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
+          <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', p: 3 }}>
             No commands sent yet. Use the form above to send your first command.
-          </div>
+          </Typography>
         ) : (
-          <div style={{ maxHeight: 500, overflowY: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-              <thead>
-                <tr>
-                  {['Command', 'Status', 'Sent', 'Duration', 'Result'].map(h => (
-                    <th key={h} style={{
-                      textAlign: 'left',
-                      padding: '8px 12px',
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: 'var(--text-secondary)',
-                      borderBottom: '1px solid var(--border-color)',
-                      textTransform: 'uppercase',
-                    }}>{h}</th>
+          <Box sx={{ maxHeight: 500, overflowY: 'auto' }}>
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Command</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Status</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' }, display: { xs: 'none', md: 'table-cell' } }}>Sent</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' }, display: { xs: 'none', lg: 'table-cell' } }}>Duration</TableCell>
+                    <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Result</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {commands.map((cmd: CommandHistory) => (
+                    <TableRow key={cmd.id}>
+                      <TableCell sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' }, fontWeight: 500 }}>{cmd.commandType}</TableCell>
+                      <TableCell>
+                        <Chip
+                          label={cmd.status}
+                          size="small"
+                          color={statusColors[cmd.status] || 'default'}
+                          sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' }, fontWeight: 500 }}
+                        />
+                      </TableCell>
+                      <TableCell sx={{ color: 'text.secondary', fontSize: { xs: '0.7rem', sm: '0.8rem' }, display: { xs: 'none', md: 'table-cell' } }}>
+                        {new Date(cmd.sentAt).toLocaleString()}
+                      </TableCell>
+                      <TableCell sx={{ color: 'text.secondary', fontSize: { xs: '0.7rem', sm: '0.8rem' }, display: { xs: 'none', lg: 'table-cell' } }}>
+                        {cmd.executionTime?.totalSeconds != null ? `${cmd.executionTime.totalSeconds.toFixed(1)}s` : '-'}
+                      </TableCell>
+                      <TableCell sx={{ maxWidth: { xs: 150, sm: 300 } }}>
+                        {cmd.resultOutput && (
+                          <Typography variant="caption" color="success.main" sx={{ fontFamily: 'monospace', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>
+                            {cmd.resultOutput}
+                          </Typography>
+                        )}
+                        {cmd.errorMessage && (
+                          <Typography variant="caption" color="error.main" sx={{ fontFamily: 'monospace', display: 'block', fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>
+                            {cmd.errorMessage}
+                          </Typography>
+                        )}
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {commands.map((cmd: CommandHistory) => (
-                  <tr key={cmd.id} style={{ borderBottom: '1px solid #1e1e3a' }}>
-                    <td style={{ padding: '10px 12px' }}>
-                      <div style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>{cmd.commandType}</div>
-                    </td>
-                    <td style={{ padding: '10px 12px' }}>
-                      <span style={{
-                        display: 'inline-block',
-                        padding: '3px 10px',
-                        borderRadius: 12,
-                        fontSize: 11,
-                        fontWeight: 500,
-                        background: `${statusColors[cmd.status] || 'var(--text-secondary)'}22`,
-                        color: statusColors[cmd.status] || 'var(--text-secondary)',
-                      }}>
-                        {cmd.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>
-                      {new Date(cmd.sentAt).toLocaleString()}
-                    </td>
-                    <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>
-                      {cmd.executionTime?.totalSeconds != null ? `${cmd.executionTime.totalSeconds.toFixed(1)}s` : '-'}
-                    </td>
-                    <td style={{ padding: '10px 12px', maxWidth: 300 }}>
-                      {cmd.resultOutput && (
-                        <div style={{
-                          color: '#22c55e',
-                          fontSize: 12,
-                          fontFamily: 'monospace',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}>
-                          {cmd.resultOutput}
-                        </div>
-                      )}
-                      {cmd.errorMessage && (
-                        <div style={{
-                          color: '#ef4444',
-                          fontSize: 12,
-                          fontFamily: 'monospace',
-                        }}>
-                          {cmd.errorMessage}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Box>
         )}
-      </div>
-    </div>
+      </Paper>
+    </Box>
   );
 }

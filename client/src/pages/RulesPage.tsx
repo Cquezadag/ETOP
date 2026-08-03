@@ -4,6 +4,27 @@ import { useRules, useCreateRule, useUpdateRule, useDeleteRule } from '../hooks/
 import { AlertRule } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmModal } from '../components/ConfirmModal';
+import {
+  Box,
+  Typography,
+  Button,
+  TextField,
+  MenuItem,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Chip,
+  CircularProgress,
+  Alert,
+  Select,
+  InputLabel,
+  FormControl,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 
 const severityColors: Record<string, string> = {
   Critical: '#ef4444',
@@ -11,49 +32,6 @@ const severityColors: Record<string, string> = {
   Medium: '#eab308',
   Low: '#22c55e',
 };
-
-function RuleRow({ rule, onEdit, onDelete, canUpdate, canDelete }: { rule: AlertRule; onEdit: (r: AlertRule) => void; onDelete: (id: string, name: string) => void; canUpdate: boolean; canDelete: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-      <td style={{ padding: '12px', fontSize: 13, color: 'var(--text-primary)' }}>{rule.ruleId}</td>
-      <td style={{ padding: '12px', fontSize: 13, color: 'var(--text-primary)', fontWeight: 500 }}>{rule.name}</td>
-      <td style={{ padding: '12px', fontSize: 13, color: 'var(--text-secondary)' }}>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span>{rule.streamName}</span>
-          <span style={{ fontSize: 11 }}>{rule.metricName}</span>
-        </div>
-      </td>
-      <td style={{ padding: '12px', fontSize: 13, color: 'var(--text-secondary)' }}>
-        {rule.operator} {rule.threshold}
-      </td>
-      <td style={{ padding: '12px' }}>
-        <span style={{
-          padding: '4px 8px', borderRadius: 12, fontSize: 11, fontWeight: 600,
-          background: rule.severity === 'Critical' ? '#fee2e2' : rule.severity === 'High' ? '#ffedd5' : rule.severity === 'Medium' ? '#fef3c7' : '#dcfce3',
-          color: rule.severity === 'Critical' ? '#991b1b' : rule.severity === 'High' ? '#9a3412' : rule.severity === 'Medium' ? '#92400e' : '#166534'
-        }}>
-          {rule.severity}
-        </span>
-      </td>
-      <td style={{ padding: '12px' }}>
-        <span style={{
-          padding: '4px 8px', borderRadius: 12, fontSize: 11, fontWeight: 600,
-          background: rule.isActive ? '#dcfce3' : '#f1f5f9',
-          color: rule.isActive ? '#166534' : '#64748b'
-        }}>
-          {rule.isActive ? 'Active' : 'Inactive'}
-        </span>
-      </td>
-      <td style={{ padding: '12px', textAlign: 'right' }}>
-        <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-          {canUpdate && <button onClick={() => onEdit(rule)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: 11, cursor: 'pointer' }}>{t("rules.edit")}</button>}
-          {canDelete && <button onClick={() => onDelete(rule.id, rule.name)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>{t("rules.delete")}</button>}
-        </div>
-      </td>
-    </tr>
-  );
-}
 
 export default function RulesPage() {
   const { t } = useTranslation();
@@ -96,88 +74,174 @@ export default function RulesPage() {
     }
   };
 
-  if (isLoading) return <div style={{ color: 'var(--text-secondary)', padding: 24 }}>{t("rules.loading")}</div>;
+  if (isLoading) return <Box sx={{ color: 'text.secondary', p: 3 }}>{t("rules.loading")}</Box>;
 
   return (
-    <div style={{ padding: 24, maxWidth: 1200 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{t('rules.title')}</h1>
+    <Box sx={{ px: { xs: 0, sm: 0 } }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+        <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{t('rules.title')}</Typography>
         {canCreate && (
-          <button onClick={() => { setShowCreate(true); setEditingRule(null); }} style={{
-            padding: '8px 16px', borderRadius: 8, background: '#3b82f6', border: 'none',
-            color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-          }}>{t('rules.newRule')}</button>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<AddIcon />}
+            onClick={() => { setShowCreate(true); setEditingRule(null); }}
+            fullWidth={{ xs: true, sm: false }}
+            size="small"
+          >
+            {t('rules.newRule')}
+          </Button>
         )}
-      </div>
+      </Box>
 
       {(showCreate || editingRule) && (
-        <div style={{ background: 'var(--bg-paper)', borderRadius: 12, padding: 20, border: '1px solid var(--border-color)', marginBottom: 20 }}>
-          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>{editingRule ? 'Edit Rule' : 'Create Rule'}</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-            {[
-              { label: 'Rule ID', key: 'ruleId', type: 'text' },
-              { label: 'Name', key: 'name', type: 'text' },
-              { label: 'Description', key: 'description', type: 'text' },
-              { label: 'Stream', key: 'streamName', type: 'text' },
-              { label: 'Metric', key: 'metricName', type: 'text' },
-              { label: 'Threshold', key: 'threshold', type: 'number' },
-            ].map(({ label, key, type }) => (
-              <div key={key}>
-                <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>{label}</label>
-                <input
-                  type={type}
-                  value={(form as any)[key]}
-                  onChange={e => setForm({ ...form, [key]: type === 'number' ? parseFloat(e.target.value) : e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}
-                />
-              </div>
-            ))}
-            <div>
-              <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Operator</label>
-              <select value={form.operator} onChange={e => setForm({ ...form, operator: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
-                <option value="LessThan">LessThan</option>
-                <option value="GreaterThan">GreaterThan</option>
-                <option value="Equals">Equals</option>
-                <option value="NotEquals">NotEquals</option>
-              </select>
-            </div>
-            <div>
-              <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Severity</label>
-              <select value={form.severity} onChange={e => setForm({ ...form, severity: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
-                <option value="Critical">Critical</option>
-                <option value="High">High</option>
-                <option value="Medium">Medium</option>
-                <option value="Low">Low</option>
-              </select>
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-            <button onClick={handleSubmit} style={{ padding: '8px 20px', borderRadius: 8, background: '#3b82f6', border: 'none', color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3, border: '1px solid', borderColor: 'divider' }}>
+          <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>{editingRule ? 'Edit Rule' : 'Create Rule'}</Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' }, gap: 2 }}>
+            <TextField
+              label="Rule ID"
+              value={form.ruleId}
+              onChange={e => setForm({ ...form, ruleId: e.target.value })}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Name"
+              value={form.name}
+              onChange={e => setForm({ ...form, name: e.target.value })}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Description"
+              value={form.description}
+              onChange={e => setForm({ ...form, description: e.target.value })}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Stream"
+              value={form.streamName}
+              onChange={e => setForm({ ...form, streamName: e.target.value })}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Metric"
+              value={form.metricName}
+              onChange={e => setForm({ ...form, metricName: e.target.value })}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label="Threshold"
+              type="number"
+              value={form.threshold}
+              onChange={e => setForm({ ...form, threshold: parseFloat(e.target.value) })}
+              size="small"
+              fullWidth
+            />
+            <FormControl size="small" fullWidth>
+              <InputLabel>Operator</InputLabel>
+              <Select
+                value={form.operator}
+                label="Operator"
+                onChange={e => setForm({ ...form, operator: e.target.value })}
+              >
+                <MenuItem value="LessThan">LessThan</MenuItem>
+                <MenuItem value="GreaterThan">GreaterThan</MenuItem>
+                <MenuItem value="Equals">Equals</MenuItem>
+                <MenuItem value="NotEquals">NotEquals</MenuItem>
+              </Select>
+            </FormControl>
+            <FormControl size="small" fullWidth>
+              <InputLabel>Severity</InputLabel>
+              <Select
+                value={form.severity}
+                label="Severity"
+                onChange={e => setForm({ ...form, severity: e.target.value })}
+              >
+                <MenuItem value="Critical">Critical</MenuItem>
+                <MenuItem value="High">High</MenuItem>
+                <MenuItem value="Medium">Medium</MenuItem>
+                <MenuItem value="Low">Low</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1, mt: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
+            <Button variant="contained" onClick={handleSubmit} fullWidth={{ xs: true, sm: false }} size="small">
               {editingRule ? 'Update' : 'Create'}
-            </button>
-            <button onClick={() => { setShowCreate(false); setEditingRule(null); }} style={{ padding: '8px 20px', borderRadius: 8, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer' }}>{t("rules.cancel")}</button>
-          </div>
-        </div>
+            </Button>
+            <Button variant="outlined" onClick={() => { setShowCreate(false); setEditingRule(null); }} fullWidth={{ xs: true, sm: false }} size="small">
+              {t("rules.cancel")}
+            </Button>
+          </Box>
+        </Paper>
       )}
 
-      <div style={{ background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid var(--border-color)', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: 'var(--bg-default)' }}>
-              {['Rule ID', 'Name', 'Stream/Metric', 'Condition', 'Severity', 'Status', ''].map(h => (
-                <th key={h} style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600 }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rules?.map(rule => (
-              <RuleRow key={rule.id} rule={rule} onEdit={setEditingRule} onDelete={handleDelete} canUpdate={canUpdate} canDelete={canDelete} />
+      <TableContainer component={Paper} elevation={2} sx={{ overflowX: 'auto' }}>
+        <Table sx={{ minWidth: { xs: 500, sm: 650 } }}>
+          <TableHead sx={{ backgroundColor: 'background.default' }}>
+            <TableRow>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', md: 'table-cell' } }}>Rule ID</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>Name</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', lg: 'table-cell' } }}>Stream/Metric</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', sm: 'table-cell' } }}>Condition</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>Severity</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', sm: 'table-cell' } }}>Status</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }} align="right">Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rules?.map((rule) => (
+              <TableRow key={rule.id} sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { backgroundColor: 'action.hover' } }}>
+                <TableCell sx={{ display: { xs: 'none', md: 'table-cell' }, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{rule.ruleId}</TableCell>
+                <TableCell sx={{ fontWeight: 500, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{rule.name}</TableCell>
+                <TableCell sx={{ display: { xs: 'none', lg: 'table-cell' } }}>
+                  <Typography variant="body2" sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{rule.streamName}</Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>{rule.metricName}</Typography>
+                </TableCell>
+                <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' }, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{rule.operator} {rule.threshold}</TableCell>
+                <TableCell>
+                  <Chip
+                    label={rule.severity}
+                    size="small"
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: { xs: '0.65rem', sm: '0.75rem' },
+                      backgroundColor: `${severityColors[rule.severity]}20`,
+                      color: severityColors[rule.severity],
+                    }}
+                  />
+                </TableCell>
+                <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
+                  <Chip
+                    label={rule.isActive ? 'Active' : 'Inactive'}
+                    size="small"
+                    color={rule.isActive ? 'success' : 'default'}
+                    sx={{ fontWeight: 600, fontSize: { xs: '0.65rem', sm: '0.75rem' } }}
+                  />
+                </TableCell>
+                <TableCell align="right">
+                  <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end', flexDirection: { xs: 'column', sm: 'row' } }}>
+                    {canUpdate && (
+                      <Button size="small" variant="outlined" onClick={() => { setEditingRule(rule); setShowCreate(false); }} sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}>
+                        {t("rules.edit")}
+                      </Button>
+                    )}
+                    {canDelete && (
+                      <Button size="small" variant="outlined" color="error" onClick={() => handleDelete(rule.id, rule.name)} sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}>
+                        {t("rules.delete")}
+                      </Button>
+                    )}
+                  </Box>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
+      </TableContainer>
+
       <ConfirmModal
         open={confirmState.open}
         title={t("rules.delete")}
@@ -188,6 +252,6 @@ export default function RulesPage() {
         onConfirm={confirmDelete}
         onCancel={() => setConfirmState({ open: false, id: '', name: '' })}
       />
-    </div>
+    </Box>
   );
 }

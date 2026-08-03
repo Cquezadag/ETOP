@@ -4,39 +4,25 @@ import { useNotificationPreferences, useCreateNotificationPreference, useUpdateN
 import { NotificationPreference } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmModal } from '../components/ConfirmModal';
-
-const channelIcons: Record<string, string> = {
-  Console: '💻',
-  Webhook: '🔗',
-  Email: '📧',
-  Slack: '💬',
-};
-
-function PrefRow({ pref, onEdit, onDelete, canUpdate, canDelete }: { pref: NotificationPreference; onEdit: (p: NotificationPreference) => void; onDelete: (id: string, name: string) => void; canUpdate: boolean; canDelete: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
-      <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>
-        {channelIcons[pref.channel] || '📨'} {pref.channel}
-      </td>
-      <td style={{ padding: '10px 12px', color: 'var(--text-primary)', fontSize: 13 }}>{pref.recipient}</td>
-      <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>{pref.ruleId || t('dashboard.active')}</td>
-      <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>{pref.severityFilter || t('notifications.allSeverities')}</td>
-      <td style={{ padding: '10px 12px' }}>
-        <span style={{
-          padding: '2px 8px', borderRadius: 6,
-          fontSize: 11, fontWeight: 600,
-          background: pref.isEnabled ? '#22c55e22' : 'var(--error-bg)',
-          color: pref.isEnabled ? '#22c55e' : '#ef4444',
-        }}>{pref.isEnabled ? t('notifications.enabled') : t('notifications.disabled')}</span>
-      </td>
-      <td style={{ padding: '10px 12px', display: 'flex', gap: 6 }}>
-        {canUpdate && <button onClick={() => onEdit(pref)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#60a5fa', fontSize: 11, cursor: 'pointer' }}>{t('devices.edit')}</button>}
-        {canDelete && <button onClick={() => onDelete(pref.id, pref.recipient)} style={{ padding: '4px 10px', borderRadius: 6, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: '#ef4444', fontSize: 11, cursor: 'pointer' }}>{t('devices.delete')}</button>}
-      </td>
-    </tr>
-  );
-}
+import {
+  Box,
+  Typography,
+  Button,
+  TextField,
+  MenuItem,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Chip,
+  FormControl,
+  InputLabel,
+  Select,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 
 export default function NotificationPreferencesPage() {
   const { t } = useTranslation();
@@ -83,81 +69,130 @@ export default function NotificationPreferencesPage() {
     }
   };
 
-  if (isLoading) return <div style={{ color: 'var(--text-secondary)', padding: 24 }}>{t('notifications.loading')}</div>;
+  if (isLoading) return <Box sx={{ color: 'text.secondary', p: 3 }}>{t('notifications.loading')}</Box>;
 
   return (
-    <div style={{ padding: 24, maxWidth: 1000 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>{t('notifications.title')}</h1>
+    <Box sx={{ px: { xs: 0, sm: 0 } }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+        <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{t('notifications.title')}</Typography>
         {canCreate && (
-          <button onClick={() => { setShowCreate(true); setEditingPref(null); }} style={{
-            padding: '8px 16px', borderRadius: 8, background: '#3b82f6', border: 'none',
-            color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-          }}>{t('notifications.newPreference')}</button>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<AddIcon />}
+            onClick={() => { setShowCreate(true); setEditingPref(null); }}
+            fullWidth={{ xs: true, sm: false }}
+            size="small"
+          >
+            {t('notifications.newPreference')}
+          </Button>
         )}
-      </div>
+      </Box>
 
       {(showCreate || editingPref) && (
-        <div style={{ background: 'var(--bg-paper)', borderRadius: 12, padding: 20, border: '1px solid var(--border-color)', marginBottom: 20 }}>
-          <h3 style={{ color: 'var(--text-primary)', fontSize: 16, marginBottom: 16 }}>{editingPref ? 'Edit Preference' : 'Create Preference'}</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-            <div>
-              <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>{t('notifications.channel')}</label>
-              <select value={form.channel} onChange={e => setForm({ ...form, channel: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
-                <option value="Console">Console</option>
-                <option value="Webhook">Webhook</option>
-                <option value="Email">Email</option>
-                <option value="Slack">Slack</option>
-              </select>
-            </div>
-            <div>
-              <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>{t('notifications.recipient')}</label>
-              <input type="text" value={form.recipient} onChange={e => setForm({ ...form, recipient: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }} />
-            </div>
-            <div>
-              <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>{t('notifications.ruleId')}</label>
-              <input type="text" value={form.ruleId} onChange={e => setForm({ ...form, ruleId: e.target.value })}
-                placeholder="e.g. LOW_RSSI"
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }} />
-            </div>
-            <div>
-              <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>{t('notifications.severityFilter')}</label>
-              <select value={form.severityFilter} onChange={e => setForm({ ...form, severityFilter: e.target.value })}
-                style={{ width: '100%', padding: '8px 12px', borderRadius: 6, background: 'var(--bg-default)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', fontSize: 13 }}>
-                <option value="">{t('notifications.allSeverities')}</option>
-                <option value="Critical">{t('notifications.criticalOnly')}</option>
-                <option value="High">{t('notifications.highPlus')}</option>
-                <option value="Medium">{t('notifications.mediumPlus')}</option>
-              </select>
-            </div>
-          </div>
-          <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
-            <button onClick={handleSubmit} style={{ padding: '8px 20px', borderRadius: 8, background: '#3b82f6', border: 'none', color: 'white', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        <Paper sx={{ p: { xs: 2, sm: 3 }, mb: 3, border: '1px solid', borderColor: 'divider' }}>
+          <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>{editingPref ? 'Edit Preference' : 'Create Preference'}</Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1fr 1fr' }, gap: 2 }}>
+            <FormControl size="small" fullWidth>
+              <InputLabel>{t('notifications.channel')}</InputLabel>
+              <Select
+                value={form.channel}
+                label={t('notifications.channel')}
+                onChange={e => setForm({ ...form, channel: e.target.value })}
+              >
+                <MenuItem value="Console">Console</MenuItem>
+                <MenuItem value="Webhook">Webhook</MenuItem>
+                <MenuItem value="Email">Email</MenuItem>
+                <MenuItem value="Slack">Slack</MenuItem>
+              </Select>
+            </FormControl>
+            <TextField
+              label={t('notifications.recipient')}
+              value={form.recipient}
+              onChange={e => setForm({ ...form, recipient: e.target.value })}
+              size="small"
+              fullWidth
+            />
+            <TextField
+              label={t('notifications.ruleId')}
+              value={form.ruleId}
+              onChange={e => setForm({ ...form, ruleId: e.target.value })}
+              placeholder="e.g. LOW_RSSI"
+              size="small"
+              fullWidth
+            />
+            <FormControl size="small" fullWidth>
+              <InputLabel>{t('notifications.severityFilter')}</InputLabel>
+              <Select
+                value={form.severityFilter}
+                label={t('notifications.severityFilter')}
+                onChange={e => setForm({ ...form, severityFilter: e.target.value })}
+              >
+                <MenuItem value="">{t('notifications.allSeverities')}</MenuItem>
+                <MenuItem value="Critical">{t('notifications.criticalOnly')}</MenuItem>
+                <MenuItem value="High">{t('notifications.highPlus')}</MenuItem>
+                <MenuItem value="Medium">{t('notifications.mediumPlus')}</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
+          <Box sx={{ display: 'flex', gap: 1, mt: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
+            <Button variant="contained" onClick={handleSubmit} fullWidth={{ xs: true, sm: false }} size="small">
               {editingPref ? 'Update' : 'Create'}
-            </button>
-            <button onClick={() => { setShowCreate(false); setEditingPref(null); }} style={{ padding: '8px 20px', borderRadius: 8, background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer' }}>{t('notifications.cancel')}</button>
-          </div>
-        </div>
+            </Button>
+            <Button variant="outlined" onClick={() => { setShowCreate(false); setEditingPref(null); }} fullWidth={{ xs: true, sm: false }} size="small">
+              {t('notifications.cancel')}
+            </Button>
+          </Box>
+        </Paper>
       )}
 
-      <div style={{ background: 'var(--bg-paper)', borderRadius: 12, border: '1px solid var(--border-color)', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ background: 'var(--bg-default)' }}>
-              {[t('notifications.table.channel'), t('notifications.table.recipient'), t('notifications.table.rule'), t('notifications.table.severity'), t('notifications.table.status'), ''].map(h => (
-                <th key={h} style={{ padding: '10px 12px', textAlign: 'left', color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600 }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {prefs?.map(pref => (
-              <PrefRow key={pref.id} pref={pref} onEdit={setEditingPref} onDelete={handleDelete} canUpdate={canUpdate} canDelete={canDelete} />
+      <TableContainer component={Paper} elevation={2} sx={{ overflowX: 'auto' }}>
+        <Table sx={{ minWidth: { xs: 450, sm: 600 } }}>
+          <TableHead sx={{ backgroundColor: 'background.default' }}>
+            <TableRow>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t('notifications.table.channel')}</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t('notifications.table.recipient')}</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', md: 'table-cell' } }}>{t('notifications.table.rule')}</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', lg: 'table-cell' } }}>{t('notifications.table.severity')}</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t('notifications.table.status')}</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }} align="right">Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {prefs?.map((pref) => (
+              <TableRow key={pref.id} sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { backgroundColor: 'action.hover' } }}>
+                <TableCell sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{pref.channel}</TableCell>
+                <TableCell sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{pref.recipient}</TableCell>
+                <TableCell sx={{ display: { xs: 'none', md: 'table-cell' }, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{pref.ruleId || t('dashboard.active')}</TableCell>
+                <TableCell sx={{ display: { xs: 'none', lg: 'table-cell' }, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{pref.severityFilter || t('notifications.allSeverities')}</TableCell>
+                <TableCell>
+                  <Chip
+                    label={pref.isEnabled ? t('notifications.enabled') : t('notifications.disabled')}
+                    size="small"
+                    color={pref.isEnabled ? 'success' : 'error'}
+                    sx={{ fontWeight: 600, fontSize: { xs: '0.65rem', sm: '0.75rem' } }}
+                  />
+                </TableCell>
+                <TableCell align="right">
+                  <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end', flexDirection: { xs: 'column', sm: 'row' } }}>
+                    {canUpdate && (
+                      <Button size="small" variant="outlined" onClick={() => { setEditingPref(pref); setShowCreate(false); }} sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}>
+                        {t('devices.edit')}
+                      </Button>
+                    )}
+                    {canDelete && (
+                      <Button size="small" variant="outlined" color="error" onClick={() => handleDelete(pref.id, pref.recipient)} sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}>
+                        {t('devices.delete')}
+                      </Button>
+                    )}
+                  </Box>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
+      </TableContainer>
+
       <ConfirmModal
         open={confirmState.open}
         title={t("dashboard.delete")}
@@ -168,6 +203,6 @@ export default function NotificationPreferencesPage() {
         onConfirm={confirmDelete}
         onCancel={() => setConfirmState({ open: false, id: '', name: '' })}
       />
-    </div>
+    </Box>
   );
 }

@@ -44,9 +44,9 @@ export function LoginPage() {
         backgroundImage: 'radial-gradient(circle at center, rgba(25, 118, 210, 0.05) 0%, transparent 100%)',
       }}
     >
-      <Container maxWidth="xs">
+      <Container maxWidth="xs" sx={{ px: { xs: 2, sm: 3 } }}>
         <Card elevation={4} sx={{ borderRadius: 4 }}>
-          <CardContent sx={{ p: 4 }}>
+          <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
               <Avatar
                 variant="rounded"

@@ -124,15 +124,17 @@ export default function UsersPage() {
   };
 
   return (
-    <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 700 }}>{t('users.title')}</Typography>
+    <Box sx={{ px: { xs: 0, sm: 0 } }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+        <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{t('users.title')}</Typography>
         {canCreateUsers && (
           <Button
             variant="contained"
             color="primary"
             startIcon={<AddIcon />}
             onClick={() => setShowCreateModal(true)}
+            fullWidth={{ xs: true, sm: false }}
+            size="small"
           >
             New User
           </Button>
@@ -147,7 +149,7 @@ export default function UsersPage() {
           size="small"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          sx={{ width: 300 }}
+          sx={{ width: { xs: '100%', sm: 300 } }}
         />
       </Box>
 
@@ -163,15 +165,15 @@ export default function UsersPage() {
 
       {!loading && data && (
         <>
-          <TableContainer component={Paper} elevation={2}>
-            <Table sx={{ minWidth: 650 }}>
+          <TableContainer component={Paper} elevation={2} sx={{ overflowX: 'auto' }}>
+            <Table sx={{ minWidth: { xs: 500, sm: 650 } }}>
               <TableHead sx={{ backgroundColor: 'background.default' }}>
                 <TableRow>
-                  <TableCell sx={{ fontWeight: 600 }}>User</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>Roles</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>{t("users.table.status")}</TableCell>
-                  <TableCell sx={{ fontWeight: 600 }}>Last Login</TableCell>
-                  {canManageUsers && <TableCell align="right" sx={{ fontWeight: 600 }}>{t("users.table.actions")}</TableCell>}
+                  <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>User</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', md: 'table-cell' } }}>Roles</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t("users.table.status")}</TableCell>
+                  <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', lg: 'table-cell' } }}>Last Login</TableCell>
+                  {canManageUsers && <TableCell align="right" sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t("users.table.actions")}</TableCell>}
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -185,25 +187,26 @@ export default function UsersPage() {
                   data.users.map((u) => (
                     <TableRow key={u.id} sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { backgroundColor: 'action.hover' } }}>
                       <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
                           <Avatar
                             sx={{
-                              width: 36,
-                              height: 36,
+                              width: { xs: 30, sm: 36 },
+                              height: { xs: 30, sm: 36 },
                               bgcolor: u.id === currentUser?.tenantId ? 'primary.main' : 'action.disabledBackground',
                               color: u.id === currentUser?.tenantId ? 'primary.contrastText' : 'text.secondary',
                               fontWeight: 600,
+                              fontSize: { xs: '0.8rem', sm: '1rem' },
                             }}
                           >
                             {u.displayName?.charAt(0)?.toUpperCase() || u.email.charAt(0).toUpperCase()}
                           </Avatar>
                           <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 600 }}>{u.displayName}</Typography>
-                            <Typography variant="caption" color="text.secondary">{u.email}</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{u.displayName}</Typography>
+                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>{u.email}</Typography>
                           </Box>
                         </Box>
                       </TableCell>
-                      <TableCell>
+                      <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                         <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
                           {u.roles.map((r) => (
                             <Chip
@@ -223,21 +226,22 @@ export default function UsersPage() {
                           label={u.status}
                           size="small"
                           color={getStatusColor(u.status)}
-                          sx={{ fontWeight: 600 }}
+                          sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
                         />
                       </TableCell>
-                      <TableCell sx={{ color: 'text.secondary' }}>
+                      <TableCell sx={{ color: 'text.secondary', display: { xs: 'none', lg: 'table-cell' }, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
                         {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : 'Never'}
                       </TableCell>
                       {canManageUsers && (
                         <TableCell align="right">
-                          <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+                          <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end', flexDirection: { xs: 'column', sm: 'row' } }}>
                             {canUpdateUsers && (
                               <Button
                                 size="small"
                                 variant="outlined"
                                 color="primary"
                                 onClick={() => setEditingUser(u)}
+                                sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
                               >
                                 Edit
                               </Button>
@@ -248,6 +252,7 @@ export default function UsersPage() {
                                 variant="outlined"
                                 color={u.status === 'Active' ? 'error' : 'success'}
                                 onClick={() => handleToggleStatus(u.id, u.status)}
+                                sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
                               >
                                 {u.status === 'Active' ? 'Deactivate' : 'Activate'}
                               </Button>
@@ -269,6 +274,7 @@ export default function UsersPage() {
                 page={page}
                 onChange={(_, value) => setPage(value)}
                 color="primary"
+                size="small"
               />
             </Box>
           )}
@@ -280,7 +286,7 @@ export default function UsersPage() {
       )}
 
       {/* Create User Dialog */}
-      <Dialog open={showCreateModal} onClose={() => { setShowCreateModal(false); setFormError(''); }} fullWidth maxWidth="sm">
+      <Dialog open={showCreateModal} onClose={() => { setShowCreateModal(false); setFormError(''); }} fullWidth maxWidth="sm" fullScreen={!window.matchMedia('(min-width:600px)').matches}>
         <DialogTitle sx={{ fontWeight: 700 }}>Create User</DialogTitle>
         <DialogContent dividers>
           {formError && <Alert severity="error" sx={{ mb: 2 }}>{formError}</Alert>}
@@ -291,6 +297,7 @@ export default function UsersPage() {
             margin="normal"
             value={createForm.email}
             onChange={e => setCreateForm({ ...createForm, email: e.target.value })}
+            size="small"
           />
           <TextField
             label="Display Name"
@@ -299,6 +306,7 @@ export default function UsersPage() {
             margin="normal"
             value={createForm.displayName}
             onChange={e => setCreateForm({ ...createForm, displayName: e.target.value })}
+            size="small"
           />
           <TextField
             label="Password"
@@ -307,6 +315,7 @@ export default function UsersPage() {
             margin="normal"
             value={createForm.password}
             onChange={e => setCreateForm({ ...createForm, password: e.target.value })}
+            size="small"
           />
           
           <Typography variant="subtitle2" sx={{ mt: 2, mb: 1, fontWeight: 600 }}>Roles</Typography>
@@ -325,11 +334,12 @@ export default function UsersPage() {
                           setCreateForm({ ...createForm, roleIds: createForm.roleIds.filter(id => id !== r.id) });
                         }
                       }}
+                      size="small"
                     />
                   }
                   label={
                     <Box>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>{r.name}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.875rem' }}>{r.name}</Typography>
                       {r.description && <Typography variant="caption" color="text.secondary">{r.description}</Typography>}
                     </Box>
                   }
@@ -339,8 +349,8 @@ export default function UsersPage() {
             </FormGroup>
           </Paper>
         </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => { setShowCreateModal(false); setFormError(''); }} color="inherit">
+        <DialogActions sx={{ p: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
+          <Button onClick={() => { setShowCreateModal(false); setFormError(''); }} color="inherit" fullWidth={{ xs: true, sm: false }}>
             Cancel
           </Button>
           <Button
@@ -348,6 +358,7 @@ export default function UsersPage() {
             variant="contained"
             color="primary"
             disabled={!createForm.email || !createForm.displayName || !createForm.password}
+            fullWidth={{ xs: true, sm: false }}
           >
             Create User
           </Button>
@@ -379,10 +390,10 @@ function EditUserModal({ user, roles, onSave, onClose }: { user: UserDto; roles:
   };
 
   return (
-    <Dialog open={true} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog open={true} onClose={onClose} fullWidth maxWidth="sm" fullScreen={!window.matchMedia('(min-width:600px)').matches}>
       <DialogTitle>
-        <Typography variant="h6" sx={{ fontWeight: 700 }}>Edit User: {user.displayName}</Typography>
-        <Typography variant="body2" color="text.secondary">{user.email}</Typography>
+        <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>Edit User: {user.displayName}</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{user.email}</Typography>
       </DialogTitle>
       <DialogContent dividers>
         <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>Roles</Typography>
@@ -395,11 +406,12 @@ function EditUserModal({ user, roles, onSave, onClose }: { user: UserDto; roles:
                   <Checkbox
                     checked={selectedRoleIds.includes(r.id)}
                     onChange={() => toggleRole(r.id)}
+                    size="small"
                   />
                 }
                 label={
                   <Box>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{r.name}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.875rem' }}>{r.name}</Typography>
                     {r.description && <Typography variant="caption" color="text.secondary">{r.description}</Typography>}
                   </Box>
                 }
@@ -416,16 +428,18 @@ function EditUserModal({ user, roles, onSave, onClose }: { user: UserDto; roles:
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           helperText="Leave blank if you don't want to change the password. Passwords must be at least 8 characters, include an uppercase letter, lowercase letter, and a number."
+          size="small"
         />
       </DialogContent>
-      <DialogActions sx={{ p: 2 }}>
-        <Button onClick={onClose} color="inherit">
+      <DialogActions sx={{ p: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
+        <Button onClick={onClose} color="inherit" fullWidth={{ xs: true, sm: false }}>
           Cancel
         </Button>
         <Button
           onClick={() => onSave(user.id, selectedRoleIds, newPassword)}
           variant="contained"
           color="primary"
+          fullWidth={{ xs: true, sm: false }}
         >
           Save Changes
         </Button>

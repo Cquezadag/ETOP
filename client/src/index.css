@@ -6,6 +6,7 @@ html, body {
   padding: 0;
   width: 100%;
   height: 100%;
+  overflow-x: hidden;
 }
 
 #root {
@@ -13,6 +14,7 @@ html, body {
   flex-direction: column;
   min-height: 100vh;
 }
+
 :root {
   --bg-paper: #ffffff;
   --bg-surface: #f8fafc;
@@ -39,4 +41,88 @@ html, body {
   --warning-bg: #eab30822;
   --error-bg: #ef444422;
   --disabled-bg: #8888aa22;
+}
+
+/* Responsive utilities */
+.responsive-hide-mobile { display: block; }
+.responsive-show-mobile { display: none !important; }
+.responsive-hide-tablet { display: block; }
+.responsive-show-tablet { display: none !important; }
+.responsive-hide-desktop { display: block; }
+.responsive-show-desktop { display: none !important; }
+
+/* Scrollable table wrapper */
+.table-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Responsive page container */
+.page-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Responsive header row */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Responsive grid helpers */
+.responsive-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.responsive-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.responsive-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+/* Stack on small screens */
+@media (max-width: 900px) {
+  .responsive-hide-mobile { display: none !important; }
+  .responsive-show-mobile { display: block !important; }
+  .responsive-grid-2,
+  .responsive-grid-3,
+  .responsive-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .page-container {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-container {
+    padding: 12px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1200px) {
+  .responsive-hide-tablet { display: none !important; }
+  .responsive-show-tablet { display: block !important; }
+  .responsive-grid-3,
+  .responsive-grid-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1201px) {
+  .responsive-hide-desktop { display: none !important; }
+  .responsive-show-desktop { display: block !important; }
 }
