@@ -432,14 +432,14 @@ function EditUserModal({ user, roles, onSave, onClose }: { user: UserDto; roles:
         />
       </DialogContent>
       <DialogActions sx={{ p: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
-        <Button onClick={onClose} color="inherit" fullWidth={{ xs: true, sm: false }}>
+        <Button onClick={onClose} color="inherit" sx={{ width: { xs: '100%', sm: 'auto' } }}>
           Cancel
         </Button>
         <Button
           onClick={() => onSave(user.id, selectedRoleIds, newPassword)}
           variant="contained"
           color="primary"
-          fullWidth={{ xs: true, sm: false }}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
         >
           Save Changes
         </Button>
