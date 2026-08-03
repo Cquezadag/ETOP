@@ -24,7 +24,9 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
     throw new Error(body?.error?.message || `API error: ${response.status}`);
   }
   if (response.status === 204) return undefined as T;
-  return response.json();
+  const text = await response.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text);
 }
 
 async function postJson<T>(url: string, body: any): Promise<T> {
