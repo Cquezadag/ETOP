@@ -250,6 +250,11 @@ export interface RoleDto {
   permissions: string[];
 }
 
+export interface PermissionDto {
+  name: string;
+  description: string | null;
+}
+
 export interface PaginatedUsersResult {
   users: UserDto[];
   totalCount: number;

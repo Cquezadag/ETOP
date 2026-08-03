@@ -20,28 +20,38 @@ import RouterIcon from '@mui/icons-material/Router';
 import RuleIcon from '@mui/icons-material/Rule';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import GroupIcon from '@mui/icons-material/Group';
+import SecurityIcon from '@mui/icons-material/Security';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import LogoutIcon from '@mui/icons-material/Logout';
 
-const navItems = [
-  { to: '/', label: 'Dashboard', icon: <SpeedIcon fontSize="small" />, permission: '' },
-  { to: '/devices', label: 'Devices', icon: <RouterIcon fontSize="small" />, permission: 'device:read' },
-  { to: '/rules', label: 'Alert Rules', icon: <RuleIcon fontSize="small" />, permission: 'alarm:read' },
-  { to: '/notifications', label: 'Notifications', icon: <NotificationsIcon fontSize="small" />, permission: 'alarm:read' },
-  { to: '/users', label: 'Users', icon: <GroupIcon fontSize="small" />, permission: 'user:read' },
-];
+import TranslateIcon from '@mui/icons-material/Translate';
+import { useTranslation } from 'react-i18next';
 
 export default function Layout() {
   const { user, logout, hasPermission } = useAuth();
   const { mode, toggleTheme } = useThemeContext();
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
+
+  const navItems = [
+    { to: '/', label: t('nav.dashboard'), icon: <SpeedIcon fontSize="small" />, permission: '' },
+    { to: '/devices', label: t('nav.devices'), icon: <RouterIcon fontSize="small" />, permission: 'device:read' },
+    { to: '/rules', label: t('nav.alertRules'), icon: <RuleIcon fontSize="small" />, permission: 'alarm:read' },
+    { to: '/notifications', label: t('nav.notifications'), icon: <NotificationsIcon fontSize="small" />, permission: 'alarm:read' },
+    { to: '/users', label: t('nav.users'), icon: <GroupIcon fontSize="small" />, permission: 'user:read' },
+    { to: '/roles', label: t('nav.roles', 'Roles'), icon: <SecurityIcon fontSize="small" />, permission: 'role:read' },
+  ];
 
   const visibleNavItems = navItems.filter(item => !item.permission || hasPermission(item.permission));
 
   const handleLogout = () => {
     logout();
     navigate('/login');
+  };
+
+  const toggleLanguage = () => {
+    i18n.changeLanguage(i18n.language.startsWith('es') ? 'en' : 'es');
   };
 
   return (
@@ -108,6 +118,12 @@ export default function Layout() {
 
             {/* Actions Section */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Tooltip title={i18n.language.startsWith('es') ? 'Switch to English' : 'Cambiar a Español'}>
+                <Button onClick={toggleLanguage} color="inherit" startIcon={<TranslateIcon />} sx={{ minWidth: 0, px: 1 }}>
+                  {i18n.language.startsWith('es') ? 'EN' : 'ES'}
+                </Button>
+              </Tooltip>
+
               <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>
                 <IconButton onClick={toggleTheme} color="inherit">
                   {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
@@ -132,7 +148,7 @@ export default function Layout() {
                     ))}
                   </Box>
                 </Box>
-                <Tooltip title="Logout">
+                <Tooltip title={t('nav.signOut')}>
                   <IconButton onClick={handleLogout} color="error" size="small" sx={{ border: 1, borderColor: 'error.main' }}>
                     <LogoutIcon fontSize="small" />
                   </IconButton>

@@ -1,4 +1,4 @@
-import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest, CallRecording, RecordingStats, UserDto, RoleDto, PaginatedUsersResult } from './types';
+import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest, CallRecording, RecordingStats, UserDto, RoleDto, PaginatedUsersResult, PermissionDto } from './types';
 
 const API_BASE = '/api';
 
@@ -239,5 +239,14 @@ export const api = {
 
   // Roles
   getRoles: () =>
-    fetchJson<RoleDto[]>('/users/roles'),
+    fetchJson<RoleDto[]>('/roles'),
+
+  createRole: (data: { name: string; description?: string }) =>
+    postJson<{ id: string }>('/roles', data),
+
+  getPermissions: () =>
+    fetchJson<PermissionDto[]>('/roles/permissions'),
+
+  updateRolePermissions: (roleId: string, permissions: string[]) =>
+    putJson(`/roles/${roleId}/permissions`, { permissions }),
 };

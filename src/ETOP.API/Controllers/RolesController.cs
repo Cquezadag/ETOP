@@ -33,4 +33,21 @@ public class RolesController : ControllerBase
         var roleId = await _sender.Send(command);
         return CreatedAtAction(nameof(GetRoles), new { id = roleId }, new { id = roleId });
     }
+
+    [HttpGet("permissions")]
+    [Authorize(Policy = "permission:role:read")]
+    public async Task<IActionResult> GetPermissions()
+    {
+        var result = await _sender.Send(new ETOP.Application.IAM.Queries.GetAllPermissions.GetAllPermissionsQuery());
+        return Ok(result);
+    }
+
+    [HttpPut("{id:guid}/permissions")]
+    [Authorize(Policy = "permission:role:update")]
+    public async Task<IActionResult> UpdateRolePermissions(Guid id, [FromBody] ETOP.Application.IAM.Commands.UpdateRolePermissions.UpdateRolePermissionsCommand command)
+    {
+        command.RoleId = id;
+        await _sender.Send(command);
+        return NoContent();
+    }
 }

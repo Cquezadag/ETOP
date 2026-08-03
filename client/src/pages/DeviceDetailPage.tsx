@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import Softphone from '../components/Softphone';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDeviceDetails } from '../hooks/useDashboard';
 import { useDeleteDevice } from '../hooks/useDevices';
@@ -56,6 +58,7 @@ function StatCard({ label, value, color }: { label: string; value: number | stri
 }
 
 export default function DeviceDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { hasPermission } = useAuth();
@@ -287,18 +290,19 @@ export default function DeviceDetailPage() {
         </div>
       </div>
 
-      {/* Phone Dialpad */}
+      {/* Phone Dialpad & Softphone */}
       <div style={{
-        display: 'flex',
-        justifyContent: 'center',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        gap: 24,
         marginBottom: 24,
       }}>
+      {/* Left: Standard Dialer */}
       <div style={{
         background: 'var(--bg-paper)',
         borderRadius: 16,
         border: `1px solid ${isInCall ? '#22c55e44' : 'var(--border-color)'}`,
         padding: 24,
-        width: 400,
         boxShadow: isInCall ? '0 0 30px #22c55e15' : 'none',
       }}>
         {/* Call Status */}
@@ -353,7 +357,7 @@ export default function DeviceDetailPage() {
             fontFamily: 'monospace',
             letterSpacing: 1,
           }}>
-            {phoneNumber || <span style={{ color: '#333' }}>Enter number</span>}
+            {phoneNumber || <span style={{ color: 'var(--text-secondary)' }}>{t('dialer.enterNumber')}</span>}
           </span>
         </div>
 
@@ -372,7 +376,7 @@ export default function DeviceDetailPage() {
             }}
           >
             <div style={{ fontSize: 16, marginBottom: 2 }}>&#9742;</div>
-            Free Inmarsat
+            {t('dialer.freeInmarsat')}
           </button>
           <button
             onClick={() => setPhoneNumber('+870776591234')}
@@ -387,7 +391,7 @@ export default function DeviceDetailPage() {
             }}
           >
             <div style={{ fontSize: 16, marginBottom: 2 }}>&#127908;</div>
-            Voicemail
+            {t('dialer.voicemail')}
           </button>
         </div>
 
@@ -428,7 +432,7 @@ export default function DeviceDetailPage() {
               opacity: isInCall || !phoneNumber ? 0.5 : 1,
             }}
           >
-            &#9003; Del
+            &#9003; {t('dialer.del')}
           </button>
           <button
             onClick={() => {
@@ -455,7 +459,7 @@ export default function DeviceDetailPage() {
             {isInCall ? (
               <>&#128220; Hang Up</>
             ) : (
-              <>{sendCommandMutation.isPending ? '&#8987; Calling...' : <>&#128222; Call</>}</>
+              <>{sendCommandMutation.isPending ? '&#8987; Calling...' : <>&#128222; {t('dialer.call')}</>}</>
             )}
           </button>
           <button
@@ -469,9 +473,19 @@ export default function DeviceDetailPage() {
               opacity: isInCall || !phoneNumber ? 0.5 : 1,
             }}
           >
-            Clear
+            {t('dialer.clear')}
           </button>
         </div>
+      </div>
+      
+      {/* Right: Softphone for Monitoring */}
+      <div style={{
+        background: 'var(--bg-paper)',
+        borderRadius: 16,
+        padding: 0,
+        boxShadow: 'none',
+      }}>
+        <Softphone />
       </div>
       </div>
 

@@ -11,6 +11,7 @@ import DeviceDetailPage from './pages/DeviceDetailPage';
 import RulesPage from './pages/RulesPage';
 import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
 import UsersPage from './pages/UsersPage';
+import RolesPage from './pages/RolesPage';
 
 class ErrorBoundary extends Component<{children: ReactNode}, {error: Error | null}> {
   state = { error: null as Error | null };
@@ -62,6 +63,7 @@ function AppRoutes() {
           <Route path="/rules" element={<RulesPage />} />
           <Route path="/notifications" element={<NotificationPreferencesPage />} />
           <Route path="/users" element={<UsersPage />} />
+          <Route path="/roles" element={<RolesPage />} />
           {/* Catch-all for authenticated users to redirect to dashboard instead of blank page */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
