@@ -14,6 +14,8 @@ RUN npm run build
 FROM nginx:alpine
 # Copy compiled assets from build stage to Nginx default html folder
 COPY --from=build /app/dist /usr/share/nginx/html
+# Copy custom nginx configuration
+COPY client/nginx.conf /etc/nginx/conf.d/default.conf
 
 # Expose port 80
 EXPOSE 80
