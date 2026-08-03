@@ -82,14 +82,14 @@ public class CommandDispatcher : ICommandDispatcher
                     try 
                     {
                         await _callService.ForceHangupActiveCallAsync(cts.Token);
+                        _logger.LogInformation("Asterisk hangup executed. Call was handled by Asterisk/ADDPAC. NOT sending ATH to device via USB.");
+                        _diagnostics.LogCommandCompleted(adapterId, command.Id, DateTime.UtcNow - startTime, true);
+                        return CommandResult.Succeeded("Hangup executed via Asterisk", DateTime.UtcNow - startTime);
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "Asterisk force hangup failed, proceeding to send ATH to device");
+                        _logger.LogWarning(ex, "Asterisk force hangup failed, falling back to ATH via USB");
                     }
-                    
-                    _logger.LogInformation("Comando de colgado ejecutado en Asterisk. Procediendo a enviar ATH al equipo.");
-                    // DO NOT RETURN HERE, WE MUST SEND ATH TO THE DEVICE
                 }
 
                 if (isVoiceCall)
@@ -102,18 +102,20 @@ public class CommandDispatcher : ICommandDispatcher
                     try
                     {
                         var callResult = await _callService.DialAsync(tenantId, command.DeviceId, phoneNumber, cts.Token);
-                        if (!callResult.Success)
+                        if (callResult.Success)
                         {
-                            _logger.LogWarning("Asterisk call failed: {Error}, but proceeding to send ATD to device via USB", callResult.Error);
+                            _logger.LogInformation("Asterisk call initiated successfully. Call is handled by Asterisk/ADDPAC. NOT sending ATD to device via USB to avoid double-dial.");
+                            _diagnostics.LogCommandCompleted(adapterId, command.Id, DateTime.UtcNow - startTime, true);
+                            return CommandResult.Succeeded($"Call initiated via Asterisk. Recording ID: {callResult.RecordingId}", DateTime.UtcNow - startTime);
                         }
                         else
                         {
-                            _logger.LogInformation("Asterisk call initiated successfully, proceeding to send ATD to device via USB");
+                            _logger.LogWarning("Asterisk call failed: {Error}. Falling back to ATD via USB.", callResult.Error);
                         }
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "Exception during Asterisk DialAsync, proceeding to send ATD to device via USB");
+                        _logger.LogWarning(ex, "Exception during Asterisk DialAsync. Falling back to ATD via USB.");
                     }
                 }
 
