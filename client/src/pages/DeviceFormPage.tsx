@@ -6,9 +6,9 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 14px',
   borderRadius: 8,
-  background: '#1a1a2e',
-  border: '1px solid #2a2a4a',
-  color: '#e0e0ff',
+  background: 'var(--bg-paper)',
+  border: '1px solid var(--border-color)',
+  color: 'var(--text-primary)',
   fontSize: 14,
   outline: 'none',
   boxSizing: 'border-box',
@@ -17,7 +17,7 @@ const inputStyle: React.CSSProperties = {
 const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 13,
-  color: '#8888aa',
+  color: 'var(--text-secondary)',
   marginBottom: 6,
 };
 
@@ -95,25 +95,25 @@ export default function DeviceFormPage() {
   };
 
   if (isEdit && loadingDevice) {
-    return <div style={{ padding: 24, color: '#8888aa' }}>Loading device...</div>;
+    return <div style={{ padding: 24, color: 'var(--text-secondary)' }}>Loading device...</div>;
   }
 
   return (
     <div style={{ padding: 24, maxWidth: 700 }}>
-      <h1 style={{ fontSize: 22, fontWeight: 700, color: '#e0e0ff', margin: '0 0 24px' }}>
+      <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)', margin: '0 0 24px' }}>
         {isEdit ? 'Edit Device' : 'New Device'}
       </h1>
 
       <form onSubmit={handleSubmit} style={{
-        background: '#1a1a2e',
+        background: 'var(--bg-paper)',
         borderRadius: 12,
-        border: '1px solid #2a2a4a',
+        border: '1px solid var(--border-color)',
         padding: 24,
       }}>
         <div style={fieldStyle}>
           <label style={labelStyle}>Name *</label>
           <input
-            style={{ ...inputStyle, borderColor: errors.deviceName ? '#ef4444' : '#2a2a4a' }}
+            style={{ ...inputStyle, borderColor: errors.deviceName ? '#ef4444' : 'var(--border-color)' }}
             value={form.deviceName}
             onChange={e => update('deviceName', e.target.value)}
             placeholder="e.g. IsatDock-001"
@@ -125,7 +125,7 @@ export default function DeviceFormPage() {
           <div style={fieldStyle}>
             <label style={labelStyle}>Serial Number *</label>
             <input
-              style={{ ...inputStyle, borderColor: errors.serialNumber ? '#ef4444' : '#2a2a4a' }}
+              style={{ ...inputStyle, borderColor: errors.serialNumber ? '#ef4444' : 'var(--border-color)' }}
               value={form.serialNumber}
               onChange={e => update('serialNumber', e.target.value)}
               placeholder="e.g. ISD-001"
@@ -135,7 +135,7 @@ export default function DeviceFormPage() {
           <div style={fieldStyle}>
             <label style={labelStyle}>Device Type *</label>
             <input
-              style={{ ...inputStyle, borderColor: errors.deviceTypeId ? '#ef4444' : '#2a2a4a' }}
+              style={{ ...inputStyle, borderColor: errors.deviceTypeId ? '#ef4444' : 'var(--border-color)' }}
               value={form.deviceTypeId}
               onChange={e => update('deviceTypeId', e.target.value)}
               placeholder="e.g. isatdock-100"
@@ -148,7 +148,7 @@ export default function DeviceFormPage() {
           <div style={fieldStyle}>
             <label style={labelStyle}>Manufacturer *</label>
             <input
-              style={{ ...inputStyle, borderColor: errors.manufacturer ? '#ef4444' : '#2a2a4a' }}
+              style={{ ...inputStyle, borderColor: errors.manufacturer ? '#ef4444' : 'var(--border-color)' }}
               value={form.manufacturer}
               onChange={e => update('manufacturer', e.target.value)}
               placeholder="e.g. Inmarsat"
@@ -158,7 +158,7 @@ export default function DeviceFormPage() {
           <div style={fieldStyle}>
             <label style={labelStyle}>Model *</label>
             <input
-              style={{ ...inputStyle, borderColor: errors.model ? '#ef4444' : '#2a2a4a' }}
+              style={{ ...inputStyle, borderColor: errors.model ? '#ef4444' : 'var(--border-color)' }}
               value={form.model}
               onChange={e => update('model', e.target.value)}
               placeholder="e.g. IsatDock Pro"
@@ -205,7 +205,7 @@ export default function DeviceFormPage() {
         )}
 
         {errors.submit && (
-          <div style={{ color: '#ef4444', fontSize: 13, marginBottom: 16, padding: 10, background: '#ef444422', borderRadius: 6 }}>
+          <div style={{ color: '#ef4444', fontSize: 13, marginBottom: 16, padding: 10, background: 'var(--error-bg)', borderRadius: 6 }}>
             {errors.submit}
           </div>
         )}
@@ -216,8 +216,8 @@ export default function DeviceFormPage() {
             onClick={() => navigate('/devices')}
             style={{
               padding: '10px 20px', borderRadius: 8,
-              background: '#1a1a3a', border: '1px solid #2a2a4a',
-              color: '#8888aa', fontSize: 14, cursor: 'pointer',
+              background: 'var(--bg-surface)', border: '1px solid var(--border-color)',
+              color: 'var(--text-secondary)', fontSize: 14, cursor: 'pointer',
             }}
           >
             Cancel

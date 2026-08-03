@@ -13,6 +13,8 @@ import Avatar from '@mui/material/Avatar';
 import Tooltip from '@mui/material/Tooltip';
 import Container from '@mui/material/Container';
 import Chip from '@mui/material/Chip';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 
 import DashboardIcon from '@mui/material/Icon'; // We'll use specific icons
 import SpeedIcon from '@mui/icons-material/Speed';
@@ -34,6 +36,21 @@ export default function Layout() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
 
+  const [anchorElLang, setAnchorElLang] = React.useState<null | HTMLElement>(null);
+
+  const handleOpenLangMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorElLang(event.currentTarget);
+  };
+
+  const handleCloseLangMenu = () => {
+    setAnchorElLang(null);
+  };
+
+  const changeLanguage = (lng: string) => {
+    i18n.changeLanguage(lng);
+    handleCloseLangMenu();
+  };
+
   const navItems = [
     { to: '/', label: t('nav.dashboard'), icon: <SpeedIcon fontSize="small" />, permission: '' },
     { to: '/devices', label: t('nav.devices'), icon: <RouterIcon fontSize="small" />, permission: 'device:read' },
@@ -48,10 +65,6 @@ export default function Layout() {
   const handleLogout = () => {
     logout();
     navigate('/login');
-  };
-
-  const toggleLanguage = () => {
-    i18n.changeLanguage(i18n.language.startsWith('es') ? 'en' : 'es');
   };
 
   return (
@@ -118,11 +131,22 @@ export default function Layout() {
 
             {/* Actions Section */}
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Tooltip title={i18n.language.startsWith('es') ? 'Switch to English' : 'Cambiar a Español'}>
-                <Button onClick={toggleLanguage} color="inherit" startIcon={<TranslateIcon />} sx={{ minWidth: 0, px: 1 }}>
-                  {i18n.language.startsWith('es') ? 'EN' : 'ES'}
+              <Tooltip title={t('nav.switchLanguage', 'Switch Language')}>
+                <Button onClick={handleOpenLangMenu} color="inherit" startIcon={<TranslateIcon />} sx={{ minWidth: 0, px: 1 }}>
+                  {i18n.language.substring(0, 2).toUpperCase()}
                 </Button>
               </Tooltip>
+              <Menu
+                anchorEl={anchorElLang}
+                open={Boolean(anchorElLang)}
+                onClose={handleCloseLangMenu}
+              >
+                <MenuItem onClick={() => changeLanguage('en')}>English (EN)</MenuItem>
+                <MenuItem onClick={() => changeLanguage('es')}>Español (ES)</MenuItem>
+                <MenuItem onClick={() => changeLanguage('fr')}>Français (FR)</MenuItem>
+                <MenuItem onClick={() => changeLanguage('it')}>Italiano (IT)</MenuItem>
+                <MenuItem onClick={() => changeLanguage('id')}>Bahasa Indonesia (ID)</MenuItem>
+              </Menu>
 
               <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>
                 <IconButton onClick={toggleTheme} color="inherit">

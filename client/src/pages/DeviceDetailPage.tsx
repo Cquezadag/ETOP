@@ -426,7 +426,7 @@ export default function DeviceDetailPage() {
             disabled={isInCall || !phoneNumber}
             style={{
               flex: 1, padding: '14px 0', borderRadius: 12,
-              background: 'var(--border-color)', border: '1px solid #3a3a5a',
+              background: 'var(--border-color)', border: '1px solid var(--border-hover)',
               color: 'var(--text-secondary)', fontSize: 14, fontWeight: 600,
               cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
               opacity: isInCall || !phoneNumber ? 0.5 : 1,
@@ -467,7 +467,7 @@ export default function DeviceDetailPage() {
             disabled={isInCall || !phoneNumber}
             style={{
               flex: 1, padding: '14px 0', borderRadius: 12,
-              background: 'var(--border-color)', border: '1px solid #3a3a5a',
+              background: 'var(--border-color)', border: '1px solid var(--border-hover)',
               color: 'var(--text-secondary)', fontSize: 14, fontWeight: 600,
               cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
               opacity: isInCall || !phoneNumber ? 0.5 : 1,

@@ -19,10 +19,10 @@ class ErrorBoundary extends Component<{children: ReactNode}, {error: Error | nul
   render() {
     if (this.state.error) {
       return (
-        <div style={{ padding: 24, color: '#ef4444', background: '#1a1a2e', margin: 24, borderRadius: 12, border: '1px solid #ef4444' }}>
+        <div style={{ padding: 24, color: '#ef4444', background: 'var(--bg-paper)', margin: 24, borderRadius: 12, border: '1px solid #ef4444' }}>
           <h2>Render Error</h2>
           <pre style={{ whiteSpace: 'pre-wrap', fontSize: 13, color: '#fca5a5' }}>{this.state.error.message}</pre>
-          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 11, color: '#8888aa', marginTop: 8 }}>{this.state.error.stack}</pre>
+          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 11, color: 'var(--text-secondary)', marginTop: 8 }}>{this.state.error.stack}</pre>
         </div>
       );
     }

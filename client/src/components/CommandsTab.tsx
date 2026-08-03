@@ -4,14 +4,14 @@ import { api } from '../api/client';
 import { CommandHistory } from '../api/types';
 
 const statusColors: Record<string, string> = {
-  Pending: '#8888aa',
+  Pending: 'var(--text-secondary)',
   Queued: '#a78bfa',
   Dispatched: '#60a5fa',
   InProgress: '#60a5fa',
   Completed: '#22c55e',
   Failed: '#ef4444',
   TimedOut: '#f97316',
-  Cancelled: '#8888aa',
+  Cancelled: 'var(--text-secondary)',
 };
 
 const PRESET_COMMANDS = [
@@ -74,10 +74,10 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
       {/* Execute Command */}
       {canExecute && (
       <div style={{
-        background: '#1a1a2e',
+        background: 'var(--bg-paper)',
         borderRadius: 12,
         padding: 20,
-        border: '1px solid #2a2a4a',
+        border: '1px solid var(--border-color)',
         marginBottom: 24,
       }}>
         <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Execute Command</h3>
@@ -91,7 +91,7 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
                 padding: '10px 12px',
                 borderRadius: 8,
                 background: selectedCommand === cmd.type ? '#2a2a5a' : '#12122a',
-                border: `1px solid ${selectedCommand === cmd.type ? '#60a5fa' : '#2a2a4a'}`,
+                border: `1px solid ${selectedCommand === cmd.type ? '#60a5fa' : 'var(--border-color)'}`,
                 color: selectedCommand === cmd.type ? '#60a5fa' : '#c0c0e0',
                 fontSize: 12,
                 fontWeight: 500,
@@ -100,14 +100,14 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
               }}
             >
               <div style={{ fontWeight: 600 }}>{cmd.label}</div>
-              <div style={{ fontSize: 10, color: '#8888aa', marginTop: 2 }}>{cmd.description}</div>
+              <div style={{ fontSize: 10, color: 'var(--text-secondary)', marginTop: 2 }}>{cmd.description}</div>
             </button>
           ))}
         </div>
 
         <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end' }}>
           <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', color: '#8888aa', fontSize: 12, marginBottom: 4 }}>Command Type</label>
+            <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Command Type</label>
             <input
               type="text"
               value={selectedCommand}
@@ -118,15 +118,15 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
                 padding: '10px 12px',
                 borderRadius: 8,
                 background: '#12122a',
-                border: '1px solid #2a2a4a',
-                color: '#e0e0ff',
+                border: '1px solid var(--border-color)',
+                color: 'var(--text-primary)',
                 fontSize: 13,
                 outline: 'none',
               }}
             />
           </div>
           <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', color: '#8888aa', fontSize: 12, marginBottom: 4 }}>Parameters (JSON, optional)</label>
+            <label style={{ display: 'block', color: 'var(--text-secondary)', fontSize: 12, marginBottom: 4 }}>Parameters (JSON, optional)</label>
             <input
               type="text"
               value={customParams}
@@ -137,8 +137,8 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
                 padding: '10px 12px',
                 borderRadius: 8,
                 background: '#12122a',
-                border: '1px solid #2a2a4a',
-                color: '#e0e0ff',
+                border: '1px solid var(--border-color)',
+                color: 'var(--text-primary)',
                 fontSize: 13,
                 outline: 'none',
               }}
@@ -152,7 +152,7 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
               borderRadius: 8,
               background: selectedCommand && !sendCommandMutation.isPending
                 ? 'linear-gradient(135deg, #60a5fa, #a78bfa)'
-                : '#2a2a4a',
+                : 'var(--border-color)',
               border: 'none',
               color: '#fff',
               fontSize: 13,
@@ -183,17 +183,17 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
 
       {/* Command History */}
       <div style={{
-        background: '#1a1a2e',
+        background: 'var(--bg-paper)',
         borderRadius: 12,
         padding: 20,
-        border: '1px solid #2a2a4a',
+        border: '1px solid var(--border-color)',
       }}>
         <h3 style={{ color: '#c0c0e0', fontSize: 16, marginBottom: 16 }}>Command History</h3>
 
         {isLoading ? (
-          <div style={{ color: '#8888aa', fontSize: 13, textAlign: 'center', padding: 20 }}>Loading...</div>
+          <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>Loading...</div>
         ) : !commands || commands.length === 0 ? (
-          <div style={{ color: '#8888aa', fontSize: 13, textAlign: 'center', padding: 20 }}>
+          <div style={{ color: 'var(--text-secondary)', fontSize: 13, textAlign: 'center', padding: 20 }}>
             No commands sent yet. Use the form above to send your first command.
           </div>
         ) : (
@@ -207,8 +207,8 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
                       padding: '8px 12px',
                       fontSize: 11,
                       fontWeight: 600,
-                      color: '#8888aa',
-                      borderBottom: '1px solid #2a2a4a',
+                      color: 'var(--text-secondary)',
+                      borderBottom: '1px solid var(--border-color)',
                       textTransform: 'uppercase',
                     }}>{h}</th>
                   ))}
@@ -218,7 +218,7 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
                 {commands.map((cmd: CommandHistory) => (
                   <tr key={cmd.id} style={{ borderBottom: '1px solid #1e1e3a' }}>
                     <td style={{ padding: '10px 12px' }}>
-                      <div style={{ color: '#e0e0ff', fontSize: 13, fontWeight: 500 }}>{cmd.commandType}</div>
+                      <div style={{ color: 'var(--text-primary)', fontSize: 13, fontWeight: 500 }}>{cmd.commandType}</div>
                     </td>
                     <td style={{ padding: '10px 12px' }}>
                       <span style={{
@@ -227,16 +227,16 @@ export default function CommandsTab({ deviceId, canExecute = true }: { deviceId:
                         borderRadius: 12,
                         fontSize: 11,
                         fontWeight: 500,
-                        background: `${statusColors[cmd.status] || '#8888aa'}22`,
-                        color: statusColors[cmd.status] || '#8888aa',
+                        background: `${statusColors[cmd.status] || 'var(--text-secondary)'}22`,
+                        color: statusColors[cmd.status] || 'var(--text-secondary)',
                       }}>
                         {cmd.status}
                       </span>
                     </td>
-                    <td style={{ padding: '10px 12px', color: '#8888aa', fontSize: 12 }}>
+                    <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>
                       {new Date(cmd.sentAt).toLocaleString()}
                     </td>
-                    <td style={{ padding: '10px 12px', color: '#8888aa', fontSize: 12 }}>
+                    <td style={{ padding: '10px 12px', color: 'var(--text-secondary)', fontSize: 12 }}>
                       {cmd.executionTime?.totalSeconds != null ? `${cmd.executionTime.totalSeconds.toFixed(1)}s` : '-'}
                     </td>
                     <td style={{ padding: '10px 12px', maxWidth: 300 }}>
