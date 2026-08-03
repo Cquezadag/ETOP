@@ -98,7 +98,7 @@ export default function Layout() {
             </Box>
 
             {/* Navigation Links */}
-            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+            <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
               {visibleNavItems.map((item) => (
                 <NavLink
                   key={item.to}
@@ -112,8 +112,9 @@ export default function Layout() {
                       color={isActive ? 'primary' : 'inherit'}
                       startIcon={item.icon}
                       disableElevation
+                      size="small"
                       sx={{
-                        px: 2,
+                        px: 1.5,
                         borderRadius: 2,
                         color: isActive ? 'primary.contrastText' : 'text.secondary',
                         backgroundColor: isActive ? 'primary.main' : 'transparent',
@@ -130,9 +131,9 @@ export default function Layout() {
             </Box>
 
             {/* Actions Section */}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
               <Tooltip title={t('nav.switchLanguage', 'Switch Language')}>
-                <Button onClick={handleOpenLangMenu} color="inherit" startIcon={<PublicIcon />} sx={{ minWidth: 0, px: 1 }}>
+                <Button onClick={handleOpenLangMenu} color="inherit" startIcon={<PublicIcon />} sx={{ minWidth: 0, px: 1, display: { xs: 'none', sm: 'flex' } }}>
                   {i18n.language.substring(0, 2).toUpperCase()}
                 </Button>
               </Tooltip>
@@ -155,7 +156,7 @@ export default function Layout() {
               </Tooltip>
 
               <Box sx={{ display: 'flex', alignItems: 'center', borderLeft: 1, borderColor: 'divider', pl: 2 }}>
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', mr: 2 }}>
+                <Box sx={{ display: { xs: 'none', sm: 'flex' }, flexDirection: 'column', alignItems: 'flex-end', mr: 2 }}>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
                     {user?.email}
                   </Typography>

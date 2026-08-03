@@ -39,9 +39,13 @@ public class RecordingsController : ControllerBase
     [HttpGet("device/{deviceId}")]
     public async Task<IActionResult> GetByDevice(Guid deviceId)
     {
-        var tenantId = GetTenantId();
-        var recordings = await _context.Set<CallRecording>()
-            .Where(r => r.TenantId == tenantId && r.DeviceId == deviceId)
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        
+        var query = _context.Set<CallRecording>().Where(r => r.DeviceId == deviceId);
+        if (tenantId.HasValue)
+            query = query.Where(r => r.TenantId == tenantId.Value);
+
+        var recordings = await query
             .OrderByDescending(r => r.StartedAt)
             .ToListAsync();
 
@@ -75,8 +79,13 @@ public class RecordingsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var recording = await _context.Set<CallRecording>()
-            .FirstOrDefaultAsync(r => r.Id == id && r.TenantId == GetTenantId());
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        
+        var query = _context.Set<CallRecording>().Where(r => r.Id == id);
+        if (tenantId.HasValue)
+            query = query.Where(r => r.TenantId == tenantId.Value);
+            
+        var recording = await query.FirstOrDefaultAsync();
         if (recording == null) return NotFound();
         return Ok(recording);
     }
@@ -100,8 +109,13 @@ public class RecordingsController : ControllerBase
                 return Unauthorized();
         }
 
-        var recording = await _context.Set<CallRecording>()
-            .FirstOrDefaultAsync(r => r.Id == id);
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        
+        var query = _context.Set<CallRecording>().Where(r => r.Id == id);
+        if (tenantId.HasValue)
+            query = query.Where(r => r.TenantId == tenantId.Value);
+
+        var recording = await query.FirstOrDefaultAsync();
         if (recording == null) return NotFound();
         if (string.IsNullOrEmpty(recording.RecordingPath)) return NotFound();
 
@@ -120,6 +134,16 @@ public class RecordingsController : ControllerBase
             {
                 return StatusCode(500, new { error = "Failed to sync recording from remote", details = ex.Message });
             }
+        }
+
+        if (recording.FileSizeBytes == 0)
+        {
+            try
+            {
+                recording.FileSizeBytes = new System.IO.FileInfo(filePath).Length;
+                await _context.SaveChangesAsync();
+            }
+            catch { /* Ignore */ }
         }
 
         return PhysicalFile(filePath, "audio/wav", enableRangeProcessing: true);
@@ -165,8 +189,13 @@ public class RecordingsController : ControllerBase
     [HttpGet("{id}/download")]
     public async Task<IActionResult> Download(Guid id)
     {
-        var recording = await _context.Set<CallRecording>()
-            .FirstOrDefaultAsync(r => r.Id == id && r.TenantId == GetTenantId());
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        
+        var query = _context.Set<CallRecording>().Where(r => r.Id == id);
+        if (tenantId.HasValue)
+            query = query.Where(r => r.TenantId == tenantId.Value);
+            
+        var recording = await query.FirstOrDefaultAsync();
         if (recording == null) return NotFound();
         if (string.IsNullOrEmpty(recording.RecordingPath)) return NotFound();
 
@@ -187,6 +216,16 @@ public class RecordingsController : ControllerBase
             }
         }
 
+        if (recording.FileSizeBytes == 0)
+        {
+            try
+            {
+                recording.FileSizeBytes = new System.IO.FileInfo(filePath).Length;
+                await _context.SaveChangesAsync();
+            }
+            catch { /* Ignore */ }
+        }
+
         var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
         var fileName = $"{recording.PhoneNumber}_{recording.StartedAt:yyyyMMdd_HHmmss}.{recording.Format}";
         return File(fileBytes, "application/octet-stream", fileName);
@@ -195,8 +234,13 @@ public class RecordingsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var recording = await _context.Set<CallRecording>()
-            .FirstOrDefaultAsync(r => r.Id == id && r.TenantId == GetTenantId());
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        
+        var query = _context.Set<CallRecording>().Where(r => r.Id == id);
+        if (tenantId.HasValue)
+            query = query.Where(r => r.TenantId == tenantId.Value);
+            
+        var recording = await query.FirstOrDefaultAsync();
         if (recording == null) return NotFound();
 
         // Delete file if exists
@@ -216,9 +260,13 @@ public class RecordingsController : ControllerBase
     [HttpGet("stats/{deviceId}")]
     public async Task<IActionResult> GetStats(Guid deviceId)
     {
-        var recordings = await _context.Set<CallRecording>()
-            .Where(r => r.TenantId == GetTenantId() && r.DeviceId == deviceId)
-            .ToListAsync();
+        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
+        
+        var query = _context.Set<CallRecording>().Where(r => r.DeviceId == deviceId);
+        if (tenantId.HasValue)
+            query = query.Where(r => r.TenantId == tenantId.Value);
+            
+        var recordings = await query.ToListAsync();
 
         return Ok(new
         {

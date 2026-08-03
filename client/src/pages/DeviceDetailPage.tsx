@@ -321,51 +321,54 @@ export default function DeviceDetailPage() {
 
       {/* Phone Dialpad & Softphone */}
       <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        display: 'flex',
+        flexWrap: 'wrap',
         gap: 24,
         marginBottom: 24,
+        alignItems: 'flex-start',
       }}>
       {/* Left: Standard Dialer */}
       <div style={{
         background: 'var(--bg-paper)',
         borderRadius: 16,
         border: `1px solid ${isInCall ? '#22c55e44' : 'var(--border-color)'}`,
-        padding: 24,
+        padding: 20,
         boxShadow: isInCall ? '0 0 30px #22c55e15' : 'none',
+        flex: '1 1 300px',
+        maxWidth: 380,
       }}>
         {/* Call Status */}
         {isInCall && (
-          <div style={{ textAlign: 'center', marginBottom: 16 }}>
+          <div style={{ textAlign: 'center', marginBottom: 12 }}>
             <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: 10,
-              padding: '10px 20px', borderRadius: 16,
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              padding: '8px 16px', borderRadius: 16,
               background: '#22c55e18', border: '1px solid #22c55e44',
             }}>
               <span style={{
-                width: 12, height: 12, borderRadius: '50%',
+                width: 10, height: 10, borderRadius: '50%',
                 background: '#22c55e',
                 animation: 'pulse 1.5s ease-in-out infinite',
-                boxShadow: '0 0 12px #22c55e',
+                boxShadow: '0 0 10px #22c55e',
               }} />
-              <span style={{ color: '#22c55e', fontSize: 14, fontWeight: 600 }}>
+              <span style={{ color: '#22c55e', fontSize: 13, fontWeight: 600 }}>
                 Llamada en curso{currentPhoneNumber ? ` a ${currentPhoneNumber}` : ''}
               </span>
               <span style={{
                 fontFamily: 'monospace',
-                fontSize: 20,
+                fontSize: 16,
                 fontWeight: 700,
                 color: '#22c55e',
                 background: 'var(--success-bg)',
-                padding: '4px 14px',
+                padding: '2px 10px',
                 borderRadius: 8,
                 border: '1px solid #22c55e44',
-                letterSpacing: 2,
+                letterSpacing: 1,
               }}>
                 {formatDuration(callDuration)}
               </span>
             </div>
-            <div style={{ color: 'var(--text-secondary)', fontSize: 12, marginTop: 8 }}>
+            <div style={{ color: 'var(--text-secondary)', fontSize: 11, marginTop: 6 }}>
               Calling: <span style={{ color: '#3b82f6', fontFamily: 'monospace' }}>{phoneNumber || 'Scheduled'}</span>
             </div>
           </div>
@@ -373,16 +376,16 @@ export default function DeviceDetailPage() {
 
         {/* Number Display */}
         <div style={{
-          padding: '14px 18px', marginBottom: 14,
+          padding: '10px 14px', marginBottom: 12,
           background: 'var(--bg-default)', borderRadius: 12,
           border: `1px solid ${isInCall ? '#22c55e44' : 'var(--border-color)'}`,
           textAlign: 'right',
-          minHeight: 52,
+          minHeight: 44,
           display: 'flex', alignItems: 'center', justifyContent: 'flex-end',
         }}>
           <span style={{
             color: isInCall ? '#22c55e' : 'var(--text-primary)',
-            fontSize: 24, fontWeight: 500,
+            fontSize: 20, fontWeight: 500,
             fontFamily: 'monospace',
             letterSpacing: 1,
           }}>
@@ -396,45 +399,45 @@ export default function DeviceDetailPage() {
             onClick={() => setPhoneNumber('+870776999999')}
             disabled={isInCall}
             style={{
-              padding: '10px 12px', borderRadius: 10,
+              padding: '8px 10px', borderRadius: 8,
               background: 'var(--bg-surface)', border: '1px solid #2a5a8a',
-              color: '#3b82f6', fontSize: 12, fontWeight: 600,
+              color: '#3b82f6', fontSize: 11, fontWeight: 600,
               cursor: isInCall ? 'not-allowed' : 'pointer',
               opacity: isInCall ? 0.5 : 1,
               textAlign: 'center',
             }}
           >
-            <div style={{ fontSize: 16, marginBottom: 2 }}>&#9742;</div>
+            <div style={{ fontSize: 14, marginBottom: 2 }}>&#9742;</div>
             {t('dialer.freeInmarsat')}
           </button>
           <button
             onClick={() => setPhoneNumber('+870776591234')}
             disabled={isInCall}
             style={{
-              padding: '10px 12px', borderRadius: 10,
+              padding: '8px 10px', borderRadius: 8,
               background: '#1e3a2f', border: '1px solid #2a8a5a',
-              color: '#22c55e', fontSize: 12, fontWeight: 600,
+              color: '#22c55e', fontSize: 11, fontWeight: 600,
               cursor: isInCall ? 'not-allowed' : 'pointer',
               opacity: isInCall ? 0.5 : 1,
               textAlign: 'center',
             }}
           >
-            <div style={{ fontSize: 16, marginBottom: 2 }}>&#127908;</div>
+            <div style={{ fontSize: 14, marginBottom: 2 }}>&#127908;</div>
             {t('dialer.voicemail')}
           </button>
         </div>
 
         {/* Numeric Keypad */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginBottom: 12 }}>
           {['1','2','3','4','5','6','7','8','9','*','0','#'].map(key => (
             <button
               key={key}
               onClick={() => { if (!isInCall) setPhoneNumber(p => p + key); }}
               disabled={isInCall}
               style={{
-                padding: '14px 0', borderRadius: 12,
+                padding: '10px 0', borderRadius: 10,
                 background: 'var(--bg-default)', border: '1px solid var(--border-hover)',
-                color: 'var(--text-primary)', fontSize: 22, fontWeight: 500,
+                color: 'var(--text-primary)', fontSize: 18, fontWeight: 500,
                 cursor: isInCall ? 'not-allowed' : 'pointer',
                 opacity: isInCall ? 0.5 : 1,
                 transition: 'all 0.1s',
@@ -454,9 +457,9 @@ export default function DeviceDetailPage() {
             onClick={() => setPhoneNumber(p => p.slice(0, -1))}
             disabled={isInCall || !phoneNumber}
             style={{
-              flex: 1, padding: '14px 0', borderRadius: 12,
+              flex: 1, padding: '10px 0', borderRadius: 10,
               background: 'var(--border-color)', border: '1px solid var(--border-hover)',
-              color: 'var(--text-secondary)', fontSize: 14, fontWeight: 600,
+              color: 'var(--text-secondary)', fontSize: 13, fontWeight: 600,
               cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
               opacity: isInCall || !phoneNumber ? 0.5 : 1,
             }}
@@ -475,7 +478,7 @@ export default function DeviceDetailPage() {
             }}
             disabled={!isInCall && !phoneNumber || sendCommandMutation.isPending}
             style={{
-              flex: 2, padding: '14px 0', borderRadius: 12,
+              flex: 2, padding: '10px 0', borderRadius: 10,
               background: isInCall ? '#ef4444' : (phoneNumber && !sendCommandMutation.isPending ? '#22c55e' : '#333'),
               border: 'none',
               color: '#fff', fontSize: 16, fontWeight: 700,
@@ -495,9 +498,9 @@ export default function DeviceDetailPage() {
             onClick={() => setPhoneNumber('')}
             disabled={isInCall || !phoneNumber}
             style={{
-              flex: 1, padding: '14px 0', borderRadius: 12,
+              flex: 1, padding: '10px 0', borderRadius: 10,
               background: 'var(--border-color)', border: '1px solid var(--border-hover)',
-              color: 'var(--text-secondary)', fontSize: 14, fontWeight: 600,
+              color: 'var(--text-secondary)', fontSize: 13, fontWeight: 600,
               cursor: isInCall || !phoneNumber ? 'not-allowed' : 'pointer',
               opacity: isInCall || !phoneNumber ? 0.5 : 1,
             }}
@@ -513,13 +516,15 @@ export default function DeviceDetailPage() {
         borderRadius: 16,
         padding: 0,
         boxShadow: 'none',
+        flex: '1 1 300px',
+        maxWidth: 380,
       }}>
         <Softphone />
       </div>
       </div>
 
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12, marginBottom: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 24 }}>
         <StatCard label="Total Commands" value={stats.totalCommands} color="#60a5fa" />
         <StatCard label="Commands (24h)" value={stats.commandsLast24h} color="#a78bfa" />
         <StatCard label="Successful" value={stats.successfulCommands} color="#22c55e" />

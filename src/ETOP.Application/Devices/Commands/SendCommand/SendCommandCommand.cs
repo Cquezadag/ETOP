@@ -4,7 +4,7 @@ namespace ETOP.Application.Devices.Commands.SendCommand;
 
 public class SendCommandCommand : IRequest<SendCommandResult>
 {
-    public Guid TenantId { get; set; }
+    public Guid? TenantId { get; set; }
     public Guid DeviceId { get; set; }
     public string CommandType { get; set; } = string.Empty;
     public Dictionary<string, object>? Parameters { get; set; }

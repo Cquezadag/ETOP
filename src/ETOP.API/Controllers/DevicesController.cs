@@ -127,7 +127,7 @@ public class DevicesController : ControllerBase
     {
         var result = await _sender.Send(new SendCommandCommand
         {
-            TenantId = GetTenantId(),
+            TenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId(),
             DeviceId = id,
             CommandType = request.CommandType,
             Parameters = request.Parameters

@@ -6,8 +6,6 @@ public class SendCommandCommandValidator : AbstractValidator<SendCommandCommand>
 {
     public SendCommandCommandValidator()
     {
-        RuleFor(x => x.TenantId)
-            .NotEmpty();
 
         RuleFor(x => x.DeviceId)
             .NotEmpty();

@@ -20,17 +20,22 @@ public class SendCommandCommandHandler : IRequestHandler<SendCommandCommand, Sen
 
     public async Task<SendCommandResult> Handle(SendCommandCommand request, CancellationToken cancellationToken)
     {
-        var devices = _context.Set<Device>();
-        var device = await devices.FirstOrDefaultAsync(d => d.Id == request.DeviceId && d.TenantId == request.TenantId, cancellationToken);
+        var query = _context.Set<Device>().AsQueryable();
+        if (request.TenantId.HasValue)
+        {
+            query = query.Where(d => d.TenantId == request.TenantId.Value);
+        }
+
+        var device = await query.FirstOrDefaultAsync(d => d.Id == request.DeviceId, cancellationToken);
 
         if (device == null)
-            throw new InvalidOperationException($"Device {request.DeviceId} not found for tenant {request.TenantId}");
+            throw new InvalidOperationException($"Device {request.DeviceId} not found" + (request.TenantId.HasValue ? $" for tenant {request.TenantId}" : ""));
 
         if (device.Status != DeviceStatus.Online)
             throw new InvalidOperationException($"Device {request.DeviceId} is not online (status: {device.Status})");
 
         var command = new Command(
-            request.TenantId,
+            device.TenantId,
             request.DeviceId,
             request.CommandType,
             request.Parameters);

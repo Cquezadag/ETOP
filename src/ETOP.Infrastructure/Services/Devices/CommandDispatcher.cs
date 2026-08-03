@@ -99,17 +99,21 @@ public class CommandDispatcher : ICommandDispatcher
 
                     _logger.LogInformation("Iniciando grabación y marcación en Asterisk para llamada a {Number} en {DeviceId}", phoneNumber, command.DeviceId);
                     
-                    var callResult = await _callService.DialAsync(tenantId, command.DeviceId, phoneNumber, cts.Token);
-                    if (callResult.Success)
+                    try
                     {
-                        _diagnostics.LogCommandCompleted(adapterId, command.Id, DateTime.UtcNow - startTime, true);
-                        return CommandResult.Succeeded("OK", DateTime.UtcNow - startTime);
+                        var callResult = await _callService.DialAsync(tenantId, command.DeviceId, phoneNumber, cts.Token);
+                        if (!callResult.Success)
+                        {
+                            _logger.LogWarning("Asterisk call failed: {Error}, but proceeding to send ATD to device via USB", callResult.Error);
+                        }
+                        else
+                        {
+                            _logger.LogInformation("Asterisk call initiated successfully, proceeding to send ATD to device via USB");
+                        }
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        _logger.LogError("Failed to initiate SIP call via Asterisk");
-                        _diagnostics.LogCommandCompleted(adapterId, command.Id, DateTime.UtcNow - startTime, false);
-                        return CommandResult.Failed("Failed to initiate call via Asterisk", "SIP_DIAL_FAILED");
+                        _logger.LogWarning(ex, "Exception during Asterisk DialAsync, proceeding to send ATD to device via USB");
                     }
                 }
 
@@ -124,7 +128,7 @@ public class CommandDispatcher : ICommandDispatcher
                     ? $"{command.CommandType} {string.Join(" ", command.Parameters.Select(p => p.Value))}"
                     : command.CommandType;
                 var commandBytes = System.Text.Encoding.UTF8.GetBytes(commandPayload);
-                var timeout = (TimeSpan?)null;
+                var timeout = isVoiceCall ? TimeSpan.FromSeconds(30) : (TimeSpan?)null;
                 var responseBytes = await connection.SendAndReceiveAsync(commandBytes, timeout, cts.Token);
 
                 var duration2 = DateTime.UtcNow - startTime;
