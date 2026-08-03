@@ -170,6 +170,16 @@ export default function RulesPage() {
           </tbody>
         </table>
       </div>
+      <ConfirmModal
+        open={confirmState.open}
+        title={t("rules.delete")}
+        content={`Are you sure you want to delete rule "${confirmState.name}"? This action cannot be undone.`}
+        confirmText={t("rules.delete")}
+        cancelText={t("rules.cancel")}
+        confirmColor="error"
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmState({ open: false, id: '', name: '' })}
+      />
     </div>
   );
 }

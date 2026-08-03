@@ -359,6 +359,16 @@ export default function UsersPage() {
           onClose={() => setEditingUser(null)}
         />
       )}
+      <ConfirmModal
+        open={confirmState.open}
+        title={t("dashboard.delete")}
+        content={`Are you sure you want to delete user "${confirmState.name}"? This action cannot be undone.`}
+        confirmText={t("dashboard.delete")}
+        cancelText={t("rules.cancel")}
+        confirmColor="error"
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmState({ open: false, id: '', name: '' })}
+      />
     </Box>
   );
 }

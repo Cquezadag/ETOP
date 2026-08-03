@@ -955,6 +955,16 @@ export default function DeviceDetailPage() {
           )}
         </div>
       )}
+      <ConfirmModal
+        open={confirmOpen}
+        title={t("devices.delete")}
+        content={`Are you sure you want to delete device "${device.deviceName}"? This action cannot be undone.`}
+        confirmText={t("devices.delete")}
+        cancelText={t("rules.cancel")}
+        confirmColor="error"
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </div>
   );
 }

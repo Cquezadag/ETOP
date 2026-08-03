@@ -189,6 +189,16 @@ export default function DevicesPage() {
           </Table>
         </TableContainer>
       )}
+      <ConfirmModal
+        open={confirmState.open}
+        title={t("devices.delete")}
+        content={`Are you sure you want to delete device "${confirmState.name}"? This action cannot be undone.`}
+        confirmText={t("devices.delete")}
+        cancelText={t("rules.cancel")}
+        confirmColor="error"
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmState({ open: false, id: '', name: '' })}
+      />
     </Box>
   );
 }

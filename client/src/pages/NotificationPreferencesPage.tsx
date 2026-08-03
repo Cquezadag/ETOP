@@ -153,6 +153,16 @@ export default function NotificationPreferencesPage() {
           </tbody>
         </table>
       </div>
+      <ConfirmModal
+        open={confirmState.open}
+        title={t("dashboard.delete")}
+        content={`Are you sure you want to delete this preference for user "${confirmState.name}"?`}
+        confirmText={t("dashboard.delete")}
+        cancelText={t("rules.cancel")}
+        confirmColor="error"
+        onConfirm={confirmDelete}
+        onCancel={() => setConfirmState({ open: false, id: '', name: '' })}
+      />
     </div>
   );
 }
