@@ -139,7 +139,7 @@ export function TelemetryChartWidget({ deviceId }: { deviceId: string }) {
             <TableRow>
               <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Stream</TableCell>
               <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' }, display: { xs: 'none', sm: 'table-cell' } }}>Metric</TableCell>
-              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' }} align="right">Value</TableCell>
+              <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }} align="right">Value</TableCell>
               <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }} align="right">Device</TableCell>
             </TableRow>
           </TableHead>
