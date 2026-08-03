@@ -15,6 +15,7 @@ services:
       - IsatPhonePort=/dev/ttyUSB0
       - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=etop;Username=postgres;Password=postgres
       - ConnectionStrings__Redis=redis:6379
+      - Adapters__IsatPhone__ComPort=/dev/ttyACM0
     depends_on:
       - postgres
       - redis
