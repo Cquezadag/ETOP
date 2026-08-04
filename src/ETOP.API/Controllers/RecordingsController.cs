@@ -90,9 +90,9 @@ public class RecordingsController : ControllerBase
         return Ok(recording);
     }
 
-    [HttpGet("{id}/audio")]
+    [HttpGet("{id}/audio/{token?}")]
     [AllowAnonymous]
-    public async Task<IActionResult> GetAudio(Guid id, [FromQuery] string? token = null)
+    public async Task<IActionResult> GetAudio(Guid id, string? token = null)
     {
         // Validate token from query string (for <audio> tag which can't set headers)
         if (!string.IsNullOrEmpty(token))

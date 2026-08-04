@@ -203,7 +203,7 @@ export const api = {
 
   getRecordingAudioUrl: (id: string) => {
     const token = getAuthToken();
-    return `${API_BASE}/recordings/${id}/audio${token ? `?token=${token}` : ''}`;
+    return `${API_BASE}/recordings/${id}/audio${token ? `/${token}` : ''}`;
   },
 
   deleteRecording: (id: string) =>
