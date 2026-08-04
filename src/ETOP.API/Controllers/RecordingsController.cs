@@ -225,9 +225,8 @@ public class RecordingsController : ControllerBase
             catch { /* Ignore */ }
         }
 
-        var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath);
-        var fileName = $"{recording.PhoneNumber}_{recording.StartedAt:yyyyMMdd_HHmmss}.{recording.Format}";
-        return File(fileBytes, "application/octet-stream", fileName);
+        var contentType = recording.Format?.ToLower() == "mp3" ? "audio/mpeg" : "audio/wav";
+        return PhysicalFile(filePath, contentType, enableRangeProcessing: true);
     }
 
     [HttpDelete("{id}")]
