@@ -60,6 +60,8 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
             iceServers: [
               { urls: 'stun:stun.l.google.com:19302' },
               { urls: 'stun:stun1.l.google.com:19302' },
+              { urls: 'turn:38.25.18.213:3478?transport=tcp', username: 'etop', credential: 'EtopTurn2026!' },
+              { urls: 'turn:38.25.18.213:3478', username: 'etop', credential: 'EtopTurn2026!' },
             ],
           },
         },
@@ -81,6 +83,7 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
 
       userAgentRef.current = ua;
       setStatus('connected');
+      console.log('[Softphone] SIP registered as', extension);
     } catch (err: any) {
       console.error('SIP connect error:', err);
       setError(err.message || 'Failed to connect');
@@ -174,9 +177,12 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
 
   // Auto-dial 555 when call becomes active, auto-hangup when call ends
   useEffect(() => {
+    console.log('[Softphone] isInCall:', isInCall, 'status:', status);
     if (isInCall && status === 'connected') {
+      console.log('[Softphone] Auto-dialing 555...');
       startMonitoring();
     } else if (!isInCall && status === 'monitoring') {
+      console.log('[Softphone] Call ended, stopping monitoring...');
       stopMonitoring();
     }
   }, [isInCall, status, startMonitoring, stopMonitoring]);
