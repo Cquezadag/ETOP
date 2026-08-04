@@ -199,8 +199,7 @@ public class RecordingsController : ControllerBase
         if (recording == null) return NotFound();
         if (string.IsNullOrEmpty(recording.RecordingPath)) return NotFound();
 
-        var recordingsDir = Path.Combine(_env.ContentRootPath, "recordings");
-        var filePath = Path.Combine(recordingsDir, recording.RecordingPath);
+        var filePath = Path.Combine(_config.LocalRecordingPath, recording.RecordingPath);
 
         if (!System.IO.File.Exists(filePath))
         {
