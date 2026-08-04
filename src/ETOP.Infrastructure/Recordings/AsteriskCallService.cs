@@ -292,13 +292,8 @@ public class AsteriskCallService : IAsteriskCallService
         // state from a previous call. This forces the ADDPAC to release its
         // outgoing channel before we attempt a new dial.
         await CleanupStaleTrunkChannelsAsync();
-
-        // Wait 5 seconds to let the ADDPAC fully release its channel
-        // and avoid BUSY responses from stale connections.
-        // The ADDPAC is an AP200 with 1 FXO port, so it can only handle
-        // 1 call at a time. If the Anexo 1003 made a recent call,
-        // we need to wait for the ADDPAC to fully release.
-        await Task.Delay(TimeSpan.FromSeconds(1), ct);
+        // No artificial delay — CleanupStaleTrunkChannelsAsync already hung up stale
+        // channels and Asterisk releases them synchronously.
 
         var startTime = DateTime.UtcNow;
 
@@ -412,9 +407,10 @@ public class AsteriskCallService : IAsteriskCallService
                 };
             }
 
-            await Task.Delay(2000, ct);
+            // Short wait so AMI event arrives before we check
+            await Task.Delay(500, ct);
 
-            var completedTask = await Task.WhenAny(tcs.Task, Task.Delay(3000, ct));
+            var completedTask = await Task.WhenAny(tcs.Task, Task.Delay(1500, ct));
             if (completedTask == tcs.Task)
                 capturedChannel = await tcs.Task;
 
@@ -435,13 +431,27 @@ public class AsteriskCallService : IAsteriskCallService
             _logger.LogInformation("Call initiated via Asterisk: {Originate} -> Trunk: {Trunk}",
                 originateChannel, capturedChannel);
 
-            var recording = await StartRecordingAsync(tenantId, deviceId, phoneNumber, capturedChannel, ct);
+            // Start recording in background — don't block the API response on it.
+            // The recording will be started asynchronously and the metadata saved.
+            var recordingIdHolder = new string[1];
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    var rec = await StartRecordingAsync(tenantId, deviceId, phoneNumber, capturedChannel, CancellationToken.None);
+                    if (rec != null) recordingIdHolder[0] = rec.Id.ToString();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Background recording start failed for {Channel}", capturedChannel);
+                }
+            });
 
             return new CallResult
             {
                 Success = true,
                 Channel = capturedChannel,
-                RecordingId = recording?.Id.ToString(),
+                RecordingId = null, // Recording starts async, ID not available immediately
                 Duration = DateTime.UtcNow - startTime
             };
         }
@@ -495,7 +505,8 @@ public class AsteriskCallService : IAsteriskCallService
             var safeFilename = channel.Replace("/", "_").Replace("-", "_");
             var filename = $"etop_{safeFilename}_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
 
-            await Task.Delay(2000, ct);
+            // Short wait to let the bridge fully establish before starting monitor
+            await Task.Delay(500, ct);
 
             var monitorOk = false;
             for (int attempt = 1; attempt <= 3; attempt++)
@@ -508,7 +519,7 @@ public class AsteriskCallService : IAsteriskCallService
                     break;
                 }
                 _logger.LogWarning("Monitor attempt {Attempt} failed on {Channel}, retrying", attempt, channel);
-                await Task.Delay(1500, ct);
+                await Task.Delay(800, ct);
             }
 
             var mixOk = false;

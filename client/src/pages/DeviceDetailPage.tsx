@@ -170,7 +170,7 @@ export default function DeviceDetailPage() {
   const [currentPhoneNumber, setCurrentPhoneNumber] = useState<string>('');
   const callStartedAtRef = useRef<number | null>(null);
 
-  const { data: activeCall } = useQuery({ queryKey: ['activeCall', id], queryFn: () => api.getActiveCall(id || ''), refetchInterval: 2000, enabled: !!id });
+  const { data: activeCall } = useQuery({ queryKey: ['activeCall', id], queryFn: () => api.getActiveCall(id || ''), refetchInterval: 1000, enabled: !!id });
 
   const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
   const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
