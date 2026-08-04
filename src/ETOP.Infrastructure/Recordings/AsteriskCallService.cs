@@ -298,7 +298,7 @@ public class AsteriskCallService : IAsteriskCallService
         // The ADDPAC is an AP200 with 1 FXO port, so it can only handle
         // 1 call at a time. If the Anexo 1003 made a recent call,
         // we need to wait for the ADDPAC to fully release.
-        await Task.Delay(TimeSpan.FromSeconds(5), ct);
+        await Task.Delay(TimeSpan.FromSeconds(1), ct);
 
         var startTime = DateTime.UtcNow;
 

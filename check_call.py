@@ -1,0 +1,12 @@
+import paramiko
+client = paramiko.SSHClient()
+client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.connect("192.168.10.15", username="root", password="T3lr3ds4t")
+stdin, stdout, stderr = client.exec_command("asterisk -rx \"pjsip show aors\"")
+print("AORS:", stdout.read().decode())
+stdin2, stdout2, stderr2 = client.exec_command("asterisk -rx \"pjsip show endpoints\"")
+print("ENDPOINTS:", stdout2.read().decode())
+stdin3, stdout3, stderr3 = client.exec_command("asterisk -rx \"pjsip show contacts\"")
+print("CONTACTS:", stdout3.read().decode())
+stdin4, stdout4, stderr4 = client.exec_command("asterisk -rx \"dialplan show etop-outbound\"")
+print("DIALPLAN:", stdout4.read().decode())

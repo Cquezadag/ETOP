@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ETOP.API</name>
+    </assembly>
+    <members>
+        <member name="M:ETOP.API.Controllers.CommandsController.SendCommand(ETOP.Application.Devices.Commands.SendCommand.SendCommandCommand)">
+            <summary>
+            Send a command to a device.
+            </summary>
+        </member>
+        <member name="M:ETOP.API.Controllers.OrganizationsController.GetOrganizations(ETOP.Application.Organizations.Queries.GetOrganizations.GetOrganizationsQuery)">
+            <summary>
+            List all organizations with pagination and search.
+            </summary>
+            <param name="query">Pagination and search parameters</param>
+            <returns>List of organizations</returns>
+        </member>
+        <member name="M:ETOP.API.Controllers.OrganizationsController.GetOrganizationById(System.Guid)">
+            <summary>
+            Get organization by ID with tenants.
+            </summary>
+            <param name="id">Organization ID</param>
+            <returns>Organization details</returns>
+        </member>
+        <member name="M:ETOP.API.Controllers.OrganizationsController.CreateOrganization(ETOP.Application.Organizations.Commands.CreateOrganization.CreateOrganizationCommand)">
+            <summary>
+            Create a new organization. Requires Admin role.
+            </summary>
+            <param name="command">Organization details</param>
+            <returns>Created organization ID</returns>
+        </member>
+        <member name="M:ETOP.API.Controllers.OrganizationsController.UpdateOrganization(System.Guid,ETOP.Application.Organizations.Commands.UpdateOrganization.UpdateOrganizationRequest)">
+            <summary>
+            Update organization name and plan. Requires Admin role.
+            </summary>
+            <param name="id">Organization ID</param>
+            <param name="request">Update details</param>
+            <returns>No content</returns>
+        </member>
+        <member name="M:ETOP.API.Controllers.OrganizationsController.SuspendOrganization(System.Guid)">
+            <summary>
+            Suspend an organization. Requires Admin role.
+            </summary>
+            <param name="id">Organization ID</param>
+            <returns>No content</returns>
+        </member>
+    </members>
+</doc>

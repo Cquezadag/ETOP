@@ -124,6 +124,14 @@ export default function DeviceDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] });
       setTimeout(() => queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] }), 2000);
+      // After call initiated, force refresh activeCall immediately
+      queryClient.invalidateQueries({ queryKey: ['activeCall', id] });
+    },
+    onError: (_err, variables) => {
+      // If ATD command fails, reset optimistic call state
+      if (variables.commandType === 'ATD') {
+        setAmiCallActive(false);
+      }
     },
   });
 

@@ -75,9 +75,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             OnMessageReceived = context =>
             {
                 var accessToken = context.Request.Query["access_token"].FirstOrDefault() ?? context.Request.Query["token"].FirstOrDefault();
-                var path = context.HttpContext.Request.Path;
+                var path = context.HttpContext.Request.Path.Value;
+                
+                if (string.IsNullOrEmpty(accessToken) && path != null && path.StartsWith("/api/recordings/") && path.Contains("/audio/"))
+                {
+                    var segments = path.Split('/');
+                    if (segments.Length >= 6 && segments[4] == "audio")
+                    {
+                        accessToken = segments[5];
+                    }
+                }
+
                 if (!string.IsNullOrEmpty(accessToken) && 
-                    (path.StartsWithSegments("/hubs") || path.StartsWithSegments("/api/recordings")))
+                    (path != null && (path.StartsWith("/hubs") || path.StartsWith("/api/recordings"))))
                 {
                     context.Token = accessToken;
                 }

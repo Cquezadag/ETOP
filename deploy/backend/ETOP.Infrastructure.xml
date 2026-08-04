@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ETOP.Infrastructure</name>
+    </assembly>
+    <members>
+        <member name="T:ETOP.Infrastructure.Migrations.AddDevicesModule">
+            <inheritdoc />
+        </member>
+        <member name="M:ETOP.Infrastructure.Migrations.AddDevicesModule.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:ETOP.Infrastructure.Migrations.AddDevicesModule.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:ETOP.Infrastructure.Migrations.AddDevicesModule.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:ETOP.Infrastructure.Migrations.AddDeviceIdToTelemetryStreams">
+            <inheritdoc />
+        </member>
+        <member name="M:ETOP.Infrastructure.Migrations.AddDeviceIdToTelemetryStreams.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:ETOP.Infrastructure.Migrations.AddDeviceIdToTelemetryStreams.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:ETOP.Infrastructure.Migrations.AddIncidents">
+            <inheritdoc />
+        </member>
+        <member name="M:ETOP.Infrastructure.Migrations.AddIncidents.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:ETOP.Infrastructure.Migrations.AddIncidents.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

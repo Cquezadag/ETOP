@@ -1,0 +1,10 @@
+import paramiko
+client = paramiko.SSHClient()
+client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+client.connect("192.168.10.15", username="root", password="T3lr3ds4t")
+stdin, stdout, stderr = client.exec_command("asterisk -rx \"dialplan show from-internal\"")
+print("FROM-INTERNAL:", stdout.read().decode()[:3000])
+stdin2, stdout2, _ = client.exec_command("asterisk -rx \"core show version\"")
+print("VERSION:", stdout2.read().decode())
+stdin3, stdout3, _ = client.exec_command("ls /etc/asterisk/")
+print("CONFIG FILES:", stdout3.read().decode())
