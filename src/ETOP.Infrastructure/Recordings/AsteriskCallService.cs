@@ -292,8 +292,10 @@ public class AsteriskCallService : IAsteriskCallService
         // state from a previous call. This forces the ADDPAC to release its
         // outgoing channel before we attempt a new dial.
         await CleanupStaleTrunkChannelsAsync();
-        // No artificial delay — CleanupStaleTrunkChannelsAsync already hung up stale
-        // channels and Asterisk releases them synchronously.
+        
+        // Wait 2 seconds to let the ADDPAC hardware fully release its FXO channel.
+        // If we dial too quickly after a hangup, the gateway will return '486 Busy Here'.
+        await Task.Delay(2000, ct);
 
         var startTime = DateTime.UtcNow;
 
