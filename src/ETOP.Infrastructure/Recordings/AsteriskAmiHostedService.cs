@@ -73,7 +73,7 @@ public class AsteriskAmiHostedService : BackgroundService
             _logger.LogInformation("dialplan add Answer: {Result}", r1?.Trim());
 
             var r2 = await _amiClient.ExecuteCliCommandAsync(
-                "dialplan add extension _X.,n,MusicOnHold(default),1 etop-outbound", ct);
+                "dialplan add extension _X.,n,MusicOnHold(etop-silence),1 etop-outbound", ct);
             _logger.LogInformation("dialplan add MusicOnHold: {Result}", r2?.Trim());
 
             // NOTE: Do NOT call "dialplan reload" here. CLI-added contexts are
