@@ -17,7 +17,7 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
 
   const extension = '1003';
   const password = 'admin';
-  const wssUrl = 'wss://192.168.10.15:8089/ws';
+  const wssUrl = `wss://${window.location.host}/ws`;
 
   const [status, setStatus] = useState<SipStatus>('disconnected');
   const [error, setError] = useState<string | null>(null);
