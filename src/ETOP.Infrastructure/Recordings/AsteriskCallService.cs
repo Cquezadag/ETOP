@@ -581,12 +581,13 @@ public class AsteriskCallService : IAsteriskCallService
 
     public async Task ForceHangupActiveCallAsync(CancellationToken ct = default)
     {
-        if (IsCallActive && !string.IsNullOrEmpty(ActiveChannel))
+        // Step 1: If we have a known active channel, hang it up immediately
+        if (!string.IsNullOrEmpty(ActiveChannel))
         {
             var channelToHangup = ActiveChannel;
-            _logger.LogWarning("ForceHangupActiveCallAsync called. Hanging up channel {Channel}", channelToHangup);
-            
-            // Clear state immediately to ensure the UI updates
+            _logger.LogWarning("ForceHangupActiveCallAsync: hanging up known channel {Channel}", channelToHangup);
+
+            // Clear state immediately so the UI updates
             IsCallActive = false;
             ActiveChannel = null;
             ActivePhoneNumber = null;
@@ -598,10 +599,22 @@ public class AsteriskCallService : IAsteriskCallService
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to hangup active channel {Channel} in Asterisk", channelToHangup);
+                _logger.LogWarning(ex, "Failed to hangup known channel {Channel}", channelToHangup);
             }
         }
         else
+        {
+            // Clear state anyway
+            IsCallActive = false;
+            ActiveChannel = null;
+            ActivePhoneNumber = null;
+            CallStartedAt = null;
+        }
+
+        // Step 2: ALWAYS scan all active channels and kill any addpac trunk channel
+        // This is the safety net that ensures the physical FXO port is released
+        // even if our in-memory state was out of sync.
+        try
         {
             var result = await _amiClient.ExecuteCliCommandAsync("core show channels concise", ct);
             if (!string.IsNullOrEmpty(result))
@@ -609,17 +622,48 @@ public class AsteriskCallService : IAsteriskCallService
                 var lines = result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
                 foreach (var line in lines)
                 {
-                    if (line.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase))
+                    if (!line.Contains(_config.SipTrunk, StringComparison.OrdinalIgnoreCase)) continue;
+
+                    var parts = line.Split('!');
+                    if (parts.Length < 1) continue;
+
+                    var channelName = parts[0].Trim();
+                    if (string.IsNullOrEmpty(channelName) || channelName.Contains("Channel")) continue;
+
+                    _logger.LogWarning("ForceHangupActiveCallAsync: killing trunk channel {Channel}", channelName);
+                    try
                     {
-                        var parts = line.Split('!');
-                        if (parts.Length > 0)
-                        {
-                            _logger.LogWarning("Force hanging up orphaned channel {Channel}", parts[0]);
-                            await _amiClient.HangupChannelAsync(parts[0], ct);
-                        }
+                        await _amiClient.HangupChannelAsync(channelName, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to hangup trunk channel {Channel}", channelName);
                     }
                 }
             }
+
+            // Also kill any Local/* channels bridged to from-internal
+            if (!string.IsNullOrEmpty(result))
+            {
+                var lines = result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (var line in lines)
+                {
+                    var parts = line.Split('!');
+                    if (parts.Length < 3) continue;
+                    var channelName = parts[0].Trim();
+                    var context = parts.Length > 1 ? parts[1] : "";
+                    if (channelName.StartsWith("Local/") && context.Contains("from-internal"))
+                    {
+                        _logger.LogWarning("ForceHangupActiveCallAsync: killing Local channel {Channel}", channelName);
+                        try { await _amiClient.HangupChannelAsync(channelName, ct); }
+                        catch { /* ignore */ }
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during ForceHangupActiveCallAsync trunk scan");
         }
     }
 
