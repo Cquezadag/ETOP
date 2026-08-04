@@ -168,13 +168,14 @@ export default function DeviceDetailPage() {
   const [callDuration, setCallDuration] = useState(0);
   const [amiCallActive, setAmiCallActive] = useState(false);
   const [currentPhoneNumber, setCurrentPhoneNumber] = useState<string>('');
+  const [recentHangup, setRecentHangup] = useState(false);
   const callStartedAtRef = useRef<number | null>(null);
 
   const { data: activeCall } = useQuery({ queryKey: ['activeCall', id], queryFn: () => api.getActiveCall(id || ''), refetchInterval: 1000, enabled: !!id });
 
   const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
   const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
-  const isInCall = amiCallActive || (callActive && callActive.value === 1);
+  const isInCall = (amiCallActive || (callActive && callActive.value === 1)) && !recentHangup;
 
   useEffect(() => {
     if (activeCall && typeof activeCall.isActive === 'boolean') {
@@ -272,11 +273,18 @@ export default function DeviceDetailPage() {
           </Box>
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Button variant="outlined" onClick={() => setPhoneNumber(p => p.slice(0, -1))} disabled={isInCall || !phoneNumber} sx={{ flex: 1, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>&#9003; {t('dialer.del')}</Button>
-            <Button variant="contained" color={isInCall ? 'error' : 'success'} onClick={() => {
-              if (isInCall) { sendCommandMutation.mutate({ commandType: 'ATH' }); }
+            <Button variant="contained" color={isInCall || (sendCommandMutation.isPending && sendCommandMutation.variables?.commandType === 'ATH') ? 'error' : 'success'} onClick={() => {
+              if (isInCall) {
+                setRecentHangup(true);
+                sendCommandMutation.mutate({ commandType: 'ATH' }, {
+                  onSettled: () => setTimeout(() => setRecentHangup(false), 20000)
+                });
+              }
               else if (phoneNumber) { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }
             }} disabled={(!isInCall && !phoneNumber) || sendCommandMutation.isPending} sx={{ flex: 2, fontSize: { xs: '0.875rem', sm: '1rem' }, fontWeight: 700 }}>
-              {isInCall ? (sendCommandMutation.isPending ? 'Colgando...' : 'Hang Up') : (sendCommandMutation.isPending ? 'Llamando...' : `${t('dialer.call')}`)}
+              {sendCommandMutation.isPending 
+                ? (sendCommandMutation.variables?.commandType === 'ATH' ? 'Colgando...' : 'Llamando...') 
+                : (isInCall ? 'Hang Up' : `${t('dialer.call')}`)}
             </Button>
             <Button variant="outlined" onClick={() => setPhoneNumber('')} disabled={isInCall || !phoneNumber} sx={{ flex: 1, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t('dialer.clear')}</Button>
           </Box>
