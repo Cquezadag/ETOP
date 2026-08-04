@@ -16,6 +16,7 @@ services:
       - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=etop;Username=postgres;Password=postgres
       - ConnectionStrings__Redis=redis:6379
       - Adapters__IsatPhone__ComPort=/dev/ttyACM0
+      - AsteriskCall__LocalRecordingPath=/app/recordings
     depends_on:
       - postgres
       - redis
