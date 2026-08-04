@@ -1,200 +1,198 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { UserAgent, Inviter, SessionState, UserAgentOptions, Registerer, UserAgentState } from 'sip.js';
 import { useTranslation } from 'react-i18next';
-import { Box, Card, CardContent, Typography, Button, TextField, CircularProgress, Alert } from '@mui/material';
-import CallIcon from '@mui/icons-material/Call';
-import CallEndIcon from '@mui/icons-material/CallEnd';
+import { Box, Card, CardContent, Typography, Chip, CircularProgress } from '@mui/material';
 import SettingsInputAntennaIcon from '@mui/icons-material/SettingsInputAntenna';
+import PhoneInTalkIcon from '@mui/icons-material/PhoneInTalk';
+import PhoneDisabledIcon from '@mui/icons-material/PhoneDisabled';
 
-export default function Softphone() {
+interface SoftphoneProps {
+  isInCall: boolean;
+}
+
+type SipStatus = 'disconnected' | 'connecting' | 'connected' | 'monitoring';
+
+export default function Softphone({ isInCall }: SoftphoneProps) {
   const { t } = useTranslation();
-  
-  const [extension, setExtension] = useState(localStorage.getItem('sip_ext') || '100');
-  const [password, setPassword] = useState(localStorage.getItem('sip_pwd') || 'secret');
-  const [wssUrl, setWssUrl] = useState(localStorage.getItem('sip_wss') || 'wss://asterisk.local:8089/ws');
-  
-  const [userAgent, setUserAgent] = useState<UserAgent | null>(null);
-  const [session, setSession] = useState<Inviter | null>(null);
-  const [status, setStatus] = useState<'disconnected' | 'connecting' | 'connected' | 'calling' | 'in-call'>('disconnected');
+
+  const extension = localStorage.getItem('sip_ext') || '1003';
+  const password = localStorage.getItem('sip_pwd') || 'admin';
+  const wssUrl = localStorage.getItem('sip_wss') || 'wss://192.168.10.15:8089/ws';
+
+  const [status, setStatus] = useState<SipStatus>('disconnected');
   const [error, setError] = useState<string | null>(null);
-  
+
+  const userAgentRef = useRef<UserAgent | null>(null);
+  const sessionRef = useRef<Inviter | null>(null);
+  const monitorActiveRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  const handleSaveConfig = () => {
-    localStorage.setItem('sip_ext', extension);
-    localStorage.setItem('sip_pwd', password);
-    localStorage.setItem('sip_wss', wssUrl);
-    setError(null);
-  };
+  const cleanupSession = useCallback(() => {
+    if (sessionRef.current) {
+      try { sessionRef.current.bye(); } catch {}
+      sessionRef.current = null;
+    }
+    monitorActiveRef.current = false;
+  }, []);
 
-  const connect = async () => {
+  const connect = useCallback(async () => {
+    if (userAgentRef.current) return;
     try {
       setStatus('connecting');
       setError(null);
-      
+
       const server = new URL(wssUrl).hostname;
       const uri = UserAgent.makeURI(`sip:${extension}@${server}`);
-      
-      if (!uri) throw new Error("Invalid URI");
+      if (!uri) throw new Error("Invalid SIP URI");
 
       const options: UserAgentOptions = {
         authorizationPassword: password,
         authorizationUsername: extension,
-        transportOptions: {
-          server: wssUrl,
-        },
-        uri: uri,
+        transportOptions: { server: wssUrl },
+        uri,
       };
 
       const ua = new UserAgent(options);
-      
+
       ua.stateChange.addListener((state: UserAgentState) => {
         if (state === UserAgentState.Started) setStatus('connected');
         if (state === UserAgentState.Stopped) {
           setStatus('disconnected');
-          setUserAgent(null);
+          userAgentRef.current = null;
         }
       });
 
       await ua.start();
-      // Registration can be added here if needed, but for ChanSpy calling, often just being connected is enough.
-      // We will register just in case.
       const registerer = new Registerer(ua);
       await registerer.register();
-      
-      setUserAgent(ua);
+
+      userAgentRef.current = ua;
       setStatus('connected');
     } catch (err: any) {
-      console.error(err);
+      console.error('SIP connect error:', err);
       setError(err.message || 'Failed to connect');
       setStatus('disconnected');
+      userAgentRef.current = null;
     }
-  };
+  }, [wssUrl, extension, password]);
 
-  const disconnect = () => {
-    if (userAgent) {
-      userAgent.stop();
-    }
-  };
+  const startMonitoring = useCallback(async () => {
+    const ua = userAgentRef.current;
+    if (!ua || monitorActiveRef.current) return;
 
-  const call = async () => {
-    if (!userAgent) return;
     try {
-      setStatus('calling');
       setError(null);
-      
       const server = new URL(wssUrl).hostname;
       const target = UserAgent.makeURI(`sip:555@${server}`);
       if (!target) throw new Error("Invalid target URI");
 
-      const inviter = new Inviter(userAgent, target, {
+      const inviter = new Inviter(ua, target, {
         sessionDescriptionHandlerOptions: {
-          constraints: { audio: true, video: false }
-        }
+          constraints: { audio: true, video: false },
+        },
       });
 
       inviter.stateChange.addListener((state: SessionState) => {
         if (state === SessionState.Established) {
-          setStatus('in-call');
+          setStatus('monitoring');
           const remoteStream = new MediaStream();
           const sdh = inviter.sessionDescriptionHandler as any;
-          if (sdh && sdh.peerConnection) {
-            sdh.peerConnection.getReceivers().forEach((receiver: any) => {
-              if (receiver.track) remoteStream.addTrack(receiver.track);
+          if (sdh?.peerConnection) {
+            sdh.peerConnection.getReceivers().forEach((r: any) => {
+              if (r.track) remoteStream.addTrack(r.track);
             });
           }
           if (audioRef.current) {
             audioRef.current.srcObject = remoteStream;
-            audioRef.current.play();
+            audioRef.current.play().catch(() => {});
           }
         }
         if (state === SessionState.Terminated) {
           setStatus('connected');
-          setSession(null);
+          sessionRef.current = null;
+          monitorActiveRef.current = false;
         }
       });
 
       await inviter.invite();
-      setSession(inviter);
+      sessionRef.current = inviter;
+      monitorActiveRef.current = true;
     } catch (err: any) {
-      console.error(err);
-      setError(err.message || 'Failed to call');
-      setStatus('connected');
+      console.error('SIP monitor error:', err);
+      setError(err.message || 'Failed to start monitoring');
+      monitorActiveRef.current = false;
     }
+  }, [wssUrl]);
+
+  const stopMonitoring = useCallback(() => {
+    cleanupSession();
+  }, [cleanupSession]);
+
+  // Auto-connect on mount, disconnect on unmount
+  useEffect(() => {
+    connect();
+    return () => {
+      cleanupSession();
+      if (userAgentRef.current) {
+        userAgentRef.current.stop();
+        userAgentRef.current = null;
+      }
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Auto-dial 555 when call becomes active, auto-hangup when call ends
+  useEffect(() => {
+    if (isInCall && status === 'connected') {
+      startMonitoring();
+    } else if (!isInCall && status === 'monitoring') {
+      stopMonitoring();
+    }
+  }, [isInCall, status, startMonitoring, stopMonitoring]);
+
+  const statusColor: Record<SipStatus, 'default' | 'info' | 'success' | 'warning'> = {
+    disconnected: 'default',
+    connecting: 'info',
+    connected: 'success',
+    monitoring: 'warning',
   };
 
-  const hangup = () => {
-    if (session) {
-      session.bye();
-    }
+  const statusLabel: Record<SipStatus, string> = {
+    disconnected: t('softphone.disconnected') || 'Disconnected',
+    connecting: t('softphone.connecting') || 'Connecting...',
+    connected: t('softphone.connected') || 'Connected',
+    monitoring: t('softphone.inCall') || 'Monitoring',
   };
 
   return (
     <Card elevation={2} sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-          <SettingsInputAntennaIcon color="primary" /> {t('softphone.title')}
-        </Typography>
-        
-        <Alert severity="info" sx={{ mb: 2 }}>
-          {t('softphone.instruction')}
-        </Alert>
+      <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <SettingsInputAntennaIcon color="primary" />
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            {t('softphone.title')}
+          </Typography>
+        </Box>
 
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
-        {status === 'disconnected' || status === 'connecting' ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <TextField label={t('softphone.wssUrl')} size="small" value={wssUrl} onChange={(e) => setWssUrl(e.target.value)} />
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <TextField label={t('softphone.extension')} size="small" value={extension} onChange={(e) => setExtension(e.target.value)} />
-              <TextField label={t('softphone.password')} size="small" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-            </Box>
-            <Box sx={{ display: 'flex', gap: 1 }}>
-              <Button variant="outlined" onClick={handleSaveConfig} sx={{ flex: 1 }}>
-                {t('softphone.saveConfig')}
-              </Button>
-              <Button variant="contained" color="primary" onClick={connect} disabled={status === 'connecting'} sx={{ flex: 2 }}>
-                {status === 'connecting' ? <CircularProgress size={24} /> : t('softphone.connect')}
-              </Button>
-            </Box>
-          </Box>
-        ) : (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center', flex: 1, justifyContent: 'center' }}>
-            <Typography variant="body1" color="success.main" sx={{ fontWeight: 600 }}>
-              {status === 'connected' ? t('softphone.connected') : t('softphone.inCall') || 'In Call'}
-            </Typography>
-            
-            {status === 'connected' ? (
-              <Button 
-                variant="contained" 
-                color="success" 
-                size="large" 
-                startIcon={<CallIcon />}
-                onClick={call}
-                sx={{ borderRadius: 8, py: 1.5, px: 4 }}
-              >
-                {t('softphone.dial555')}
-              </Button>
-            ) : (
-              <Button 
-                variant="contained" 
-                color="error" 
-                size="large" 
-                startIcon={<CallEndIcon />}
-                onClick={hangup}
-                sx={{ borderRadius: 8, py: 1.5, px: 4 }}
-              >
-                {t('softphone.hangup')}
-              </Button>
-            )}
-
-            <Button variant="text" color="inherit" onClick={disconnect} sx={{ mt: 2 }}>
-              {t('softphone.disconnect')}
-            </Button>
-          </Box>
+        {error && (
+          <Typography variant="body2" color="error" sx={{ textAlign: 'center' }}>
+            {error}
+          </Typography>
         )}
 
-        {/* Hidden Audio Element for WebRTC */}
+        <Chip
+          icon={status === 'monitoring' ? <PhoneInTalkIcon /> : status === 'connecting' ? <CircularProgress size={16} /> : <PhoneDisabledIcon />}
+          label={statusLabel[status]}
+          color={statusColor[status]}
+          variant="outlined"
+          sx={{ fontWeight: 600, fontSize: '0.9rem', px: 1 }}
+        />
+
+        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
+          {isInCall
+            ? (t('softphone.autoMonitor') || 'Auto-monitoring active call...')
+            : (t('softphone.waiting') || 'Waiting for an active call...')}
+        </Typography>
+
         <audio ref={audioRef} autoPlay />
       </CardContent>
     </Card>

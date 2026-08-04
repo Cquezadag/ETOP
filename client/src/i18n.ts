@@ -189,7 +189,9 @@ const en = {
     extension: "Extension",
     password: "Password",
     wssUrl: "WSS URL",
-    saveConfig: "Save Config"
+    saveConfig: "Save Config",
+    autoMonitor: "Auto-monitoring active call...",
+    waiting: "Waiting for an active call..."
   }
 };
 
@@ -380,7 +382,9 @@ const es = {
     extension: "Extensión",
     password: "Contraseña",
     wssUrl: "URL WSS",
-    saveConfig: "Guardar Configuración"
+    saveConfig: "Guardar Configuración",
+    autoMonitor: "Monitoreo automático de llamada activa...",
+    waiting: "Esperando llamada activa..."
   }
 };
 
@@ -571,7 +575,9 @@ const fr = {
     extension: "Extension",
     password: "Mot de passe",
     wssUrl: "URL WSS",
-    saveConfig: "Sauvegarder la Config"
+    saveConfig: "Sauvegarder la Config",
+    autoMonitor: "Surveillance automatique en cours...",
+    waiting: "En attente d'un appel actif..."
   }
 };
 
@@ -762,7 +768,9 @@ const id = {
     extension: "Ekstensi",
     password: "Kata Sandi",
     wssUrl: "URL WSS",
-    saveConfig: "Simpan Konfigurasi"
+    saveConfig: "Simpan Konfigurasi",
+    autoMonitor: "Pemantauan otomatis aktif...",
+    waiting: "Menunggu panggilan aktif..."
   }
 };
 
@@ -953,7 +961,9 @@ const it = {
     extension: "Estensione",
     password: "Password",
     wssUrl: "URL WSS",
-    saveConfig: "Salva Config"
+    saveConfig: "Salva Config",
+    autoMonitor: "Monitoraggio automatico in corso...",
+    waiting: "In attesa di una chiamata attiva..."
   }
 };
 
