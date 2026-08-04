@@ -51,8 +51,18 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
       const options: UserAgentOptions = {
         authorizationPassword: password,
         authorizationUsername: extension,
-        transportOptions: { server: wssUrl },
-        uri,
+        transportOptions: {
+          server: wssUrl,
+        },
+        uri: uri,
+        sessionDescriptionHandlerFactoryOptions: {
+          peerConnectionConfiguration: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' },
+            ],
+          },
+        },
       };
 
       const ua = new UserAgent(options);
