@@ -17,8 +17,8 @@ type SipStatus = 'disconnected' | 'connecting' | 'connected' | 'monitoring';
 export default function Softphone({ isInCall }: SoftphoneProps) {
   const { t } = useTranslation();
 
-  const extension = '1003';
-  const password = 'T3lr3ds4t$$2024';
+  const extension = '1004';
+  const password = 'Etop2026!';
   const wssUrl = `wss://${window.location.host}/ws`;
 
   const [status, setStatus] = useState<SipStatus>('disconnected');
