@@ -16,6 +16,9 @@ public interface IAsteriskCallService
     string? ActiveChannel { get; }
     string? ActivePhoneNumber { get; }
     DateTime? CallStartedAt { get; }
+    DateTime? LastCallEndedAt { get; }
+    bool IsInCooldown { get; }
+    double CooldownRemaining { get; }
 }
 
 public class CallResult
@@ -39,6 +42,11 @@ public class AsteriskCallService : IAsteriskCallService
     public string? ActiveChannel { get; private set; }
     public string? ActivePhoneNumber { get; private set; }
     public DateTime? CallStartedAt { get; private set; }
+    public DateTime? LastCallEndedAt { get; private set; }
+    public bool IsInCooldown => LastCallEndedAt.HasValue && CooldownRemaining > 0;
+    public double CooldownRemaining => LastCallEndedAt.HasValue
+        ? Math.Max(0, _config.CallCooldownSeconds - (DateTime.UtcNow - LastCallEndedAt.Value).TotalSeconds)
+        : 0;
 
     public AsteriskCallService(
         IAsteriskAmiClient amiClient,
@@ -83,6 +91,7 @@ public class AsteriskCallService : IAsteriskCallService
                 {
                     _logger.LogInformation("Periodic check: no trunk channels active, clearing state");
                     IsCallActive = false;
+                    LastCallEndedAt = DateTime.UtcNow;
                     ActiveChannel = null;
                     ActivePhoneNumber = null;
                     CallStartedAt = null;
@@ -213,6 +222,7 @@ public class AsteriskCallService : IAsteriskCallService
                 _logger.LogInformation("Cleanup: force-hanging up stale active channel {Channel}", ActiveChannel);
                 await _amiClient.HangupChannelAsync(ActiveChannel, CancellationToken.None);
                 IsCallActive = false;
+                LastCallEndedAt = DateTime.UtcNow;
                 ActiveChannel = null;
                 ActivePhoneNumber = null;
                 CallStartedAt = null;
@@ -266,6 +276,7 @@ public class AsteriskCallService : IAsteriskCallService
             {
                 _logger.LogInformation("AMI Hangup event on active channel {Channel}", ch);
                 IsCallActive = false;
+                LastCallEndedAt = DateTime.UtcNow;
                 ActiveChannel = null;
                 ActivePhoneNumber = null;
                 CallStartedAt = null;
@@ -293,6 +304,16 @@ public class AsteriskCallService : IAsteriskCallService
         // outgoing channel before we attempt a new dial.
         await CleanupStaleTrunkChannelsAsync();
         
+        // Cooldown: wait at least CallCooldownSeconds between calls to let
+        // the ADDPAC FXO port fully reset. Without this, rapid redial gets
+        // '486 Busy Here' from the gateway.
+        var cooldownWait = Math.Max(0, _config.CallCooldownSeconds - (DateTime.UtcNow - (LastCallEndedAt ?? DateTime.MinValue)).TotalSeconds);
+        if (cooldownWait > 0)
+        {
+            _logger.LogInformation("Call cooldown active, waiting {Seconds:F1}s", cooldownWait);
+            await Task.Delay(TimeSpan.FromSeconds(cooldownWait), ct);
+        }
+
         // Wait 2 seconds to let the ADDPAC hardware fully release its FXO channel.
         // If we dial too quickly after a hangup, the gateway will return '486 Busy Here'.
         await Task.Delay(2000, ct);
@@ -582,6 +603,7 @@ public class AsteriskCallService : IAsteriskCallService
 
             // Clear state
             IsCallActive = false;
+            LastCallEndedAt = DateTime.UtcNow;
             ActiveChannel = null;
             ActivePhoneNumber = null;
             CallStartedAt = null;
@@ -605,6 +627,7 @@ public class AsteriskCallService : IAsteriskCallService
 
             // Clear state immediately so the UI updates
             IsCallActive = false;
+            LastCallEndedAt = DateTime.UtcNow;
             ActiveChannel = null;
             ActivePhoneNumber = null;
             CallStartedAt = null;
@@ -622,6 +645,7 @@ public class AsteriskCallService : IAsteriskCallService
         {
             // Clear state anyway
             IsCallActive = false;
+            LastCallEndedAt = DateTime.UtcNow;
             ActiveChannel = null;
             ActivePhoneNumber = null;
             CallStartedAt = null;

@@ -95,6 +95,14 @@ public class CommandDispatcher : ICommandDispatcher
                     var phoneNumber = command.Parameters?.GetValueOrDefault("number")?.ToString() ?? "unknown";
                     var tenantId = command.TenantId;
 
+                    // Pre-dial cooldown guard
+                    if (_callService.IsInCooldown)
+                    {
+                        var remaining = _callService.CooldownRemaining;
+                        _logger.LogWarning("Call cooldown active, {Remaining:F1}s remaining. Rejecting dial to {Number}.", remaining, phoneNumber);
+                        return CommandResult.Failed($"Call cooldown active, {remaining:F0}s remaining", "COOLDOWN_ACTIVE");
+                    }
+
                     _logger.LogInformation("Iniciando grabación y marcación en Asterisk para llamada a {Number} en {DeviceId}", phoneNumber, command.DeviceId);
                     
                     try
