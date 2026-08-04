@@ -81,7 +81,7 @@ export default function NotificationPreferencesPage() {
             color="primary"
             startIcon={<AddIcon />}
             onClick={() => { setShowCreate(true); setEditingPref(null); }}
-            fullWidth={{ xs: true, sm: false }}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
             size="small"
           >
             {t('notifications.newPreference')}
@@ -136,10 +136,10 @@ export default function NotificationPreferencesPage() {
             </FormControl>
           </Box>
           <Box sx={{ display: 'flex', gap: 1, mt: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-            <Button variant="contained" onClick={handleSubmit} fullWidth={{ xs: true, sm: false }} size="small">
+            <Button variant="contained" onClick={handleSubmit} sx={{ width: { xs: '100%', sm: 'auto' } }} size="small">
               {editingPref ? 'Update' : 'Create'}
             </Button>
-            <Button variant="outlined" onClick={() => { setShowCreate(false); setEditingPref(null); }} fullWidth={{ xs: true, sm: false }} size="small">
+            <Button variant="outlined" onClick={() => { setShowCreate(false); setEditingPref(null); }} sx={{ width: { xs: '100%', sm: 'auto' } }} size="small">
               {t('notifications.cancel')}
             </Button>
           </Box>

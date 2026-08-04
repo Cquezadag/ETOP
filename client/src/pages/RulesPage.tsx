@@ -86,7 +86,7 @@ export default function RulesPage() {
             color="primary"
             startIcon={<AddIcon />}
             onClick={() => { setShowCreate(true); setEditingRule(null); }}
-            fullWidth={{ xs: true, sm: false }}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
             size="small"
           >
             {t('rules.newRule')}
@@ -169,10 +169,10 @@ export default function RulesPage() {
             </FormControl>
           </Box>
           <Box sx={{ display: 'flex', gap: 1, mt: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-            <Button variant="contained" onClick={handleSubmit} fullWidth={{ xs: true, sm: false }} size="small">
+            <Button variant="contained" onClick={handleSubmit} sx={{ width: { xs: '100%', sm: 'auto' } }} size="small">
               {editingRule ? 'Update' : 'Create'}
             </Button>
-            <Button variant="outlined" onClick={() => { setShowCreate(false); setEditingRule(null); }} fullWidth={{ xs: true, sm: false }} size="small">
+            <Button variant="outlined" onClick={() => { setShowCreate(false); setEditingRule(null); }} sx={{ width: { xs: '100%', sm: 'auto' } }} size="small">
               {t("rules.cancel")}
             </Button>
           </Box>

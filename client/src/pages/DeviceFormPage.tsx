@@ -223,7 +223,7 @@ export default function DeviceFormPage() {
             type="button"
             variant="outlined"
             onClick={() => navigate('/devices')}
-            fullWidth={{ xs: true, sm: false }}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
           >
             Cancel
           </Button>
@@ -231,7 +231,7 @@ export default function DeviceFormPage() {
             type="submit"
             variant="contained"
             disabled={createDevice.isPending || updateDevice.isPending}
-            fullWidth={{ xs: true, sm: false }}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
           >
             {createDevice.isPending || updateDevice.isPending ? 'Saving...' : isEdit ? 'Update Device' : 'Create Device'}
           </Button>

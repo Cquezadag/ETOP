@@ -133,7 +133,7 @@ export default function UsersPage() {
             color="primary"
             startIcon={<AddIcon />}
             onClick={() => setShowCreateModal(true)}
-            fullWidth={{ xs: true, sm: false }}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
             size="small"
           >
             New User
@@ -350,7 +350,7 @@ export default function UsersPage() {
           </Paper>
         </DialogContent>
         <DialogActions sx={{ p: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
-          <Button onClick={() => { setShowCreateModal(false); setFormError(''); }} color="inherit" fullWidth={{ xs: true, sm: false }}>
+          <Button onClick={() => { setShowCreateModal(false); setFormError(''); }} color="inherit" sx={{ width: { xs: '100%', sm: 'auto' } }}>
             Cancel
           </Button>
           <Button
@@ -358,7 +358,7 @@ export default function UsersPage() {
             variant="contained"
             color="primary"
             disabled={!createForm.email || !createForm.displayName || !createForm.password}
-            fullWidth={{ xs: true, sm: false }}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
           >
             Create User
           </Button>

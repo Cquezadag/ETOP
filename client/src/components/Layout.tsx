@@ -123,7 +123,7 @@ export default function Layout() {
                 <ListItemIcon sx={{ minWidth: 40, color: isActive ? 'inherit' : 'text.secondary' }}>
                   {item.icon}
                 </ListItemIcon>
-                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: isActive ? 600 : 400 }} />
+                <ListItemText primary={item.label} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem', fontWeight: isActive ? 600 : 400 } }} />
               </ListItemButton>
             </ListItem>
           );
@@ -136,15 +136,15 @@ export default function Layout() {
             <ListItemIcon sx={{ minWidth: 40, color: 'text.secondary' }}>
               {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
             </ListItemIcon>
-            <ListItemText primary={mode === 'light' ? t('theme.dark', 'Dark Mode') : t('theme.light', 'Light Mode')} primaryTypographyProps={{ fontSize: '0.9rem' }} />
+            <ListItemText primary={mode === 'light' ? t('theme.dark', 'Dark Mode') : t('theme.light', 'Light Mode')} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
           </ListItemButton>
         </ListItem>
         <ListItem disablePadding>
-          <ListItemButton onClick={() => { handleOpenLangMenu(document.body); setMobileOpen(false); }} sx={{ borderRadius: 2 }}>
+          <ListItemButton onClick={(e) => { handleOpenLangMenu(e); setMobileOpen(false); }} sx={{ borderRadius: 2 }}>
             <ListItemIcon sx={{ minWidth: 40, color: 'text.secondary' }}>
               <PublicIcon />
             </ListItemIcon>
-            <ListItemText primary={`${t('nav.language', 'Language')}: ${i18n.language.toUpperCase()}`} primaryTypographyProps={{ fontSize: '0.9rem' }} />
+            <ListItemText primary={`${t('nav.language', 'Language')}: ${i18n.language.toUpperCase()}`} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
           </ListItemButton>
         </ListItem>
         <ListItem disablePadding>
@@ -152,7 +152,7 @@ export default function Layout() {
             <ListItemIcon sx={{ minWidth: 40, color: 'error.main' }}>
               <LogoutIcon />
             </ListItemIcon>
-            <ListItemText primary={t('nav.signOut')} primaryTypographyProps={{ fontSize: '0.9rem' }} />
+            <ListItemText primary={t('nav.signOut')} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
           </ListItemButton>
         </ListItem>
       </List>

@@ -66,7 +66,7 @@ export default function DevicesPage() {
             color="primary"
             startIcon={<AddIcon />}
             onClick={() => navigate('/devices/new')}
-            fullWidth={{ xs: true, sm: false }}
+            sx={{ width: { xs: '100%', sm: 'auto' } }}
             size="small"
           >
             New Device

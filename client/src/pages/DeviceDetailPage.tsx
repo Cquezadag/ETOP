@@ -105,7 +105,7 @@ export default function DeviceDetailPage() {
   const canUpdate = hasPermission('device:update');
   const canDelete = hasPermission('device:delete');
 
-  const { data: recordings = [] } = useQuery({ queryKey: ['recordings', id], queryFn: () => api.getRecordings(id || ''), enabled: !!id });
+
 
   const deleteRecordingMutation = useMutation({
     mutationFn: (recordingId: string) => api.deleteRecording(recordingId),
@@ -396,12 +396,12 @@ export default function DeviceDetailPage() {
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
                 <TextField label="Name" size="small" value={scheduleForm.name} onChange={e => setScheduleForm(p => ({...p, name: e.target.value}))} />
                 <TextField label="Phone Number" size="small" value={scheduleForm.phoneNumber} onChange={e => setScheduleForm(p => ({...p, phoneNumber: e.target.value}))} />
-                <TextField label="Start Date" type="date" size="small" InputLabelProps={{ shrink: true }} value={scheduleForm.startDate} onChange={e => setScheduleForm(p => ({...p, startDate: e.target.value}))} />
-                <TextField label="End Date" type="date" size="small" InputLabelProps={{ shrink: true }} value={scheduleForm.endDate} onChange={e => setScheduleForm(p => ({...p, endDate: e.target.value}))} />
+                <TextField label="Start Date" type="date" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.startDate} onChange={e => setScheduleForm(p => ({...p, startDate: e.target.value}))} />
+                <TextField label="End Date" type="date" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.endDate} onChange={e => setScheduleForm(p => ({...p, endDate: e.target.value}))} />
                 <TextField label="Call Duration (s)" type="number" size="small" value={scheduleForm.callDurationSeconds} onChange={e => setScheduleForm(p => ({...p, callDurationSeconds: parseInt(e.target.value) || 300}))} />
                 <TextField label="Rest Duration (s)" type="number" size="small" value={scheduleForm.restDurationSeconds} onChange={e => setScheduleForm(p => ({...p, restDurationSeconds: parseInt(e.target.value) || 300}))} />
-                <TextField label="Start Time" type="time" size="small" InputLabelProps={{ shrink: true }} value={scheduleForm.dayStartTime} onChange={e => setScheduleForm(p => ({...p, dayStartTime: e.target.value}))} />
-                <TextField label="End Time" type="time" size="small" InputLabelProps={{ shrink: true }} value={scheduleForm.dayEndTime} onChange={e => setScheduleForm(p => ({...p, dayEndTime: e.target.value}))} />
+                <TextField label="Start Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.dayStartTime} onChange={e => setScheduleForm(p => ({...p, dayStartTime: e.target.value}))} />
+                <TextField label="End Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.dayEndTime} onChange={e => setScheduleForm(p => ({...p, dayEndTime: e.target.value}))} />
               </Box>
               <Box sx={{ mb: 2 }}>
                 <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>Active Days</Typography>
@@ -411,7 +411,7 @@ export default function DeviceDetailPage() {
                   ))}
                 </Box>
               </Box>
-              <Button variant="contained" color="success" onClick={() => createScheduleMutation.mutate()} disabled={createScheduleMutation.isPending} fullWidth={{ xs: true, sm: false }}>
+              <Button variant="contained" color="success" onClick={() => createScheduleMutation.mutate()} disabled={createScheduleMutation.isPending} sx={{ width: { xs: '100%', sm: 'auto' } }}>
                 {createScheduleMutation.isPending ? 'Creating...' : 'Create & Start Schedule'}
               </Button>
             </Paper>
