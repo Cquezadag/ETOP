@@ -82,13 +82,11 @@ public class CommandDispatcher : ICommandDispatcher
                     try 
                     {
                         await _callService.ForceHangupActiveCallAsync(cts.Token);
-                        _logger.LogInformation("Asterisk hangup executed. Call was handled by Asterisk/ADDPAC. NOT sending ATH to device via USB.");
-                        _diagnostics.LogCommandCompleted(adapterId, command.Id, DateTime.UtcNow - startTime, true);
-                        return CommandResult.Succeeded("Hangup executed via Asterisk", DateTime.UtcNow - startTime);
+                        _logger.LogInformation("Asterisk hangup executed. Continuing to send ATH to device via USB to ensure satellite drop.");
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogWarning(ex, "Asterisk force hangup failed, falling back to ATH via USB");
+                        _logger.LogWarning(ex, "Asterisk force hangup failed, continuing to send ATH via USB");
                     }
                 }
 
