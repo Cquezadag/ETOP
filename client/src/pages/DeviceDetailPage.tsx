@@ -128,7 +128,7 @@ export default function DeviceDetailPage() {
   });
 
   const { data: schedules = [] } = useQuery({ queryKey: ['schedules', id], queryFn: () => api.getSchedules(id || ''), enabled: !!id });
-  const { data: recordings = [] } = useQuery({ queryKey: ['recordings', id], queryFn: () => api.getRecordings(id || ''), enabled: !!id });
+  const { data: recordings = [], isLoading: isRecordingsLoading } = useQuery({ queryKey: ['recordings', id], queryFn: () => api.getRecordings(id || ''), enabled: !!id });
 
   const [showScheduleForm, setShowScheduleForm] = useState(false);
   const [scheduleForm, setScheduleForm] = useState({
@@ -457,7 +457,12 @@ export default function DeviceDetailPage() {
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>Call Recordings</Typography>
             <Typography variant="caption" color="text.secondary">{(recordings as any[]).length} recordings</Typography>
           </Box>
-          {(recordings as any[]).length === 0 ? (
+          {isRecordingsLoading ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+              <CircularProgress size={24} />
+              <Typography variant="body2" sx={{ ml: 2, color: 'text.secondary' }}>Cargando grabaciones...</Typography>
+            </Box>
+          ) : (recordings as any[]).length === 0 ? (
             <Paper sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'divider' }}>
               <Typography variant="body2" color="text.secondary">No recordings yet. Configure MixMonitor on Asterisk to enable automatic recording.</Typography>
             </Paper>

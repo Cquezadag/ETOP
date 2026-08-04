@@ -50,12 +50,23 @@ public class RecordingsController : ControllerBase
             .ToListAsync();
 
         var result = new List<object>();
+        if (!recordings.Any()) return Ok(result);
+
+        var minTime = recordings.Min(r => r.StartedAt);
+        var maxTime = recordings.Max(r => r.EndedAt ?? DateTime.UtcNow);
+
+        var berData = await _context.Set<ETOP.Domain.Devices.Entities.TelemetryStream>()
+            .Where(t => t.DeviceId == deviceId && t.MetricName == "ber" && t.Timestamp >= minTime && t.Timestamp <= maxTime)
+            .Select(t => new { t.Timestamp, t.Value })
+            .ToListAsync();
+
         foreach (var r in recordings)
         {
             var endTime = r.EndedAt ?? DateTime.UtcNow;
-            var maxBer = await _context.Set<ETOP.Domain.Devices.Entities.TelemetryStream>()
-                .Where(t => t.DeviceId == deviceId && t.MetricName == "ber" && t.Timestamp >= r.StartedAt && t.Timestamp <= endTime)
-                .MaxAsync(t => (double?)t.Value);
+            var maxBer = berData
+                .Where(t => t.Timestamp >= r.StartedAt && t.Timestamp <= endTime)
+                .Select(t => (double?)t.Value)
+                .Max();
 
             result.Add(new
             {
