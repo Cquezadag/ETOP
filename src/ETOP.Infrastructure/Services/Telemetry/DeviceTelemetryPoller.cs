@@ -182,36 +182,33 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                 int.TryParse(parts[0].Trim(), out int rssi) &&
                 int.TryParse(parts[1].Trim(), out int ber))
             {
+                bool wasInCall = state.IsInCall;
+                state.IsInCall = rssi != 55; // User says 55 means idle, 31 means in call
+
                 telemetryBatch.Add(new TelemetryStream(
-                    device.Id, "signal-quality", "rssi", rssi, "dBm", timestamp, 0, 60));
+                    device.Id, "signal-quality", "rssi", rssi, "dBm", timestamp, 0, 60)); // increased max to 60 to fit 55
                 telemetryBatch.Add(new TelemetryStream(
                     device.Id, "signal-quality", "ber", ber, "%", timestamp, 0, 7));
+                telemetryBatch.Add(new TelemetryStream(
+                    device.Id, "call-status", "call-active", state.IsInCall ? 1.0 : 0.0, "bool", timestamp, 0, 1));
+
+                // Force hangup if IDLE
+                if (!state.IsInCall)
+                {
+                    using var scope = _scopeFactory.CreateScope();
+                    var callService = scope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
+                    if (callService != null)
+                    {
+                        bool isAsteriskStuck = callService.IsCallActive && callService.CallStartedAt.HasValue && (DateTime.UtcNow - callService.CallStartedAt.Value).TotalSeconds > 90;
+                        if (wasInCall || isAsteriskStuck)
+                        {
+                            _logger.LogWarning("IsatDock reports IDLE (RSSI={Rssi}, wasInCall={WasInCall}, isStuck={IsStuck}). Forcing hangup to release FXO port.", rssi, wasInCall, isAsteriskStuck);
+                            await callService.ForceHangupActiveCallAsync(cancellationToken);
+                        }
+                    }
+                }
             }
         }
-
-        // Determine call state from Asterisk, NOT from IsatDock RSSI.
-        // The IsatDock does NOT change its CSQ/CPAS values when a call is
-        // active through the ADDPAC SIP trunk. The satellite call goes through
-        // ETOP -> Asterisk -> ADDPAC (FXO) -> IsatDock (satellite) -> Inmarsat,
-        // so the IsatDock AT commands always report idle.
-        bool isInCall = false;
-        try
-        {
-            using var scope = _scopeFactory.CreateScope();
-            var callService = scope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
-            if (callService != null && callService.IsCallActive)
-            {
-                isInCall = true;
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogDebug(ex, "Could not check Asterisk call state");
-        }
-
-        state.IsInCall = isInCall;
-        telemetryBatch.Add(new TelemetryStream(
-            device.Id, "call-status", "call-active", state.IsInCall ? 1.0 : 0.0, "bool", timestamp, 0, 1));
 
         // CREG - Network Registration (only in idle mode to reduce traffic)
         if (!state.IsInCall)

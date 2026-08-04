@@ -16,9 +16,6 @@ public interface IAsteriskCallService
     string? ActiveChannel { get; }
     string? ActivePhoneNumber { get; }
     DateTime? CallStartedAt { get; }
-    DateTime? LastCallEndedAt { get; }
-    bool IsInCooldown { get; }
-    TimeSpan CooldownRemaining { get; }
 }
 
 public class CallResult
@@ -42,21 +39,6 @@ public class AsteriskCallService : IAsteriskCallService
     public string? ActiveChannel { get; private set; }
     public string? ActivePhoneNumber { get; private set; }
     public DateTime? CallStartedAt { get; private set; }
-    public DateTime? LastCallEndedAt { get; private set; }
-
-    public bool IsInCooldown => LastCallEndedAt.HasValue &&
-        (DateTime.UtcNow - LastCallEndedAt.Value).TotalSeconds < _config.CallCooldownSeconds;
-
-    public TimeSpan CooldownRemaining
-    {
-        get
-        {
-            if (!LastCallEndedAt.HasValue) return TimeSpan.Zero;
-            var elapsed = DateTime.UtcNow - LastCallEndedAt.Value;
-            var remaining = _config.CallCooldownSeconds - elapsed.TotalSeconds;
-            return remaining > 0 ? TimeSpan.FromSeconds(remaining) : TimeSpan.Zero;
-        }
-    }
 
     public AsteriskCallService(
         IAsteriskAmiClient amiClient,
@@ -99,12 +81,11 @@ public class AsteriskCallService : IAsteriskCallService
                 var anyActive = await AnyTrunkChannelActiveAsync();
                 if (!anyActive)
                 {
-                    _logger.LogInformation("Periodic check: no trunk channels active, clearing state and starting cooldown");
+                    _logger.LogInformation("Periodic check: no trunk channels active, clearing state");
                     IsCallActive = false;
                     ActiveChannel = null;
                     ActivePhoneNumber = null;
                     CallStartedAt = null;
-                    LastCallEndedAt = DateTime.UtcNow;
                 }
             }
 
@@ -283,12 +264,11 @@ public class AsteriskCallService : IAsteriskCallService
         {
             if (ch == ActiveChannel)
             {
-                _logger.LogInformation("AMI Hangup event on active channel {Channel}, starting cooldown", ch);
+                _logger.LogInformation("AMI Hangup event on active channel {Channel}", ch);
                 IsCallActive = false;
                 ActiveChannel = null;
                 ActivePhoneNumber = null;
                 CallStartedAt = null;
-                LastCallEndedAt = DateTime.UtcNow;
             }
         }
     }
@@ -308,46 +288,14 @@ public class AsteriskCallService : IAsteriskCallService
             }
         }
 
-        // Cooldown check: refuse to dial if we're still in the cooldown period after a previous call
-        if (IsInCooldown)
-        {
-            var remaining = CooldownRemaining;
-            _logger.LogWarning("Call rejected: still in cooldown period ({Remaining:F1}s remaining)", remaining.TotalSeconds);
-            return new CallResult
-            {
-                Success = false,
-                Error = $"Satellite modem still recovering from previous call. Please wait {remaining.TotalSeconds:F0} seconds.",
-                Duration = DateTime.UtcNow - DateTime.UtcNow
-            };
-        }
-
         // Clean up any stale PJSIP/addpac_isatdock channels that may be stuck in BUSY
         // state from a previous call. This forces the ADDPAC to release its
         // outgoing channel before we attempt a new dial.
         await CleanupStaleTrunkChannelsAsync();
         
-        // Wait for the cooldown period to ensure the IsatDock and satellite link
-        // have fully released. A 2-second wait was insufficient for satellite calls.
-        var cooldownDelay = TimeSpan.FromSeconds(_config.CallCooldownSeconds);
-        var cleanupDelay = TimeSpan.FromSeconds(2);
-        var totalDelay = cooldownDelay > cleanupDelay ? cooldownDelay : cleanupDelay;
-        
-        if (LastCallEndedAt.HasValue)
-        {
-            var elapsedSinceLastCall = DateTime.UtcNow - LastCallEndedAt.Value;
-            if (elapsedSinceLastCall < totalDelay)
-            {
-                var waitTime = totalDelay - elapsedSinceLastCall;
-                _logger.LogInformation("Waiting {WaitMs}ms for satellite modem recovery (cooldown={Cooldown}s, elapsed={Elapsed:F1}s)",
-                    waitTime.TotalMilliseconds, _config.CallCooldownSeconds, elapsedSinceLastCall.TotalSeconds);
-                await Task.Delay(waitTime, ct);
-            }
-        }
-        else
-        {
-            // First call, just use the cleanup delay
-            await Task.Delay(cleanupDelay, ct);
-        }
+        // Wait 2 seconds to let the ADDPAC hardware fully release its FXO channel.
+        // If we dial too quickly after a hangup, the gateway will return '486 Busy Here'.
+        await Task.Delay(2000, ct);
 
         var startTime = DateTime.UtcNow;
 
@@ -389,12 +337,9 @@ public class AsteriskCallService : IAsteriskCallService
         // is properly maintained with the ADDPAC until the call ends.
         var originateChannel = $"Local/{fullNumber}@from-internal/n";
         
-        // Use MusicOnHold with a silent class to generate continuous RTP packets
-        // without audible music. Wait(3600) does NOT produce RTP, causing the
-        // satellite network to play busy/reorder tone. The etop-silence MOH class
-        // contains silent audio files that keep the satellite link alive.
-        var application = "MusicOnHold";
-        var data = "etop-silence";
+        // Execute Wait(3600) to keep the call alive indefinitely without playing anything
+        var application = "Wait";
+        var data = "3600";
         var callerId = $"\"{_config.OriginateExtension}\" <{_config.OriginateExtension}>";
 
         var capturedChannel = string.Empty;
@@ -632,14 +577,11 @@ public class AsteriskCallService : IAsteriskCallService
             // Without this, the ADDPAC stays BUSY because the bridge holds the FXO port.
             await ForceHangupAllRelatedChannelsAsync(ct);
 
-            // Clear state and record call end time for cooldown
+            // Clear state
             IsCallActive = false;
             ActiveChannel = null;
             ActivePhoneNumber = null;
             CallStartedAt = null;
-            LastCallEndedAt = DateTime.UtcNow;
-
-            _logger.LogInformation("Call ended. Cooldown period: {Cooldown}s", _config.CallCooldownSeconds);
 
             return success;
         }
@@ -663,7 +605,6 @@ public class AsteriskCallService : IAsteriskCallService
             ActiveChannel = null;
             ActivePhoneNumber = null;
             CallStartedAt = null;
-            LastCallEndedAt = DateTime.UtcNow;
 
             try
             {
@@ -681,10 +622,7 @@ public class AsteriskCallService : IAsteriskCallService
             ActiveChannel = null;
             ActivePhoneNumber = null;
             CallStartedAt = null;
-            LastCallEndedAt = DateTime.UtcNow;
         }
-
-        _logger.LogInformation("ForceHangup: call ended. Cooldown period: {Cooldown}s", _config.CallCooldownSeconds);
 
         // Step 2: ALWAYS scan all active channels and kill any addpac trunk channel
         // This is the safety net that ensures the physical FXO port is released
