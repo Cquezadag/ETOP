@@ -191,7 +191,9 @@ const en = {
     wssUrl: "WSS URL",
     saveConfig: "Save Config",
     autoMonitor: "Auto-monitoring active call...",
-    waiting: "Waiting for an active call..."
+    waiting: "Waiting for an active call...",
+    unmute: "Click to unmute",
+    monitoringAudio: "Listening..."
   }
 };
 
@@ -384,7 +386,9 @@ const es = {
     wssUrl: "URL WSS",
     saveConfig: "Guardar Configuración",
     autoMonitor: "Monitoreo automático de llamada activa...",
-    waiting: "Esperando llamada activa..."
+    waiting: "Esperando llamada activa...",
+    unmute: "Clic para activar audio",
+    monitoringAudio: "Escuchando..."
   }
 };
 

@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { UserAgent, Inviter, SessionState, UserAgentOptions, Registerer, UserAgentState } from 'sip.js';
 import { useTranslation } from 'react-i18next';
-import { Box, Card, CardContent, Typography, Chip, CircularProgress } from '@mui/material';
+import { Box, Card, CardContent, Typography, Chip, CircularProgress, IconButton } from '@mui/material';
 import SettingsInputAntennaIcon from '@mui/icons-material/SettingsInputAntenna';
 import PhoneInTalkIcon from '@mui/icons-material/PhoneInTalk';
 import PhoneDisabledIcon from '@mui/icons-material/PhoneDisabled';
+import VolumeUpIcon from '@mui/icons-material/VolumeUp';
+import VolumeOffIcon from '@mui/icons-material/VolumeOff';
 
 interface SoftphoneProps {
   isInCall: boolean;
@@ -21,6 +23,7 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
 
   const [status, setStatus] = useState<SipStatus>('disconnected');
   const [error, setError] = useState<string | null>(null);
+  const [muted, setMuted] = useState(false);
 
   const userAgentRef = useRef<UserAgent | null>(null);
   const sessionRef = useRef<Inviter | null>(null);
@@ -104,13 +107,21 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
           }
           if (audioRef.current) {
             audioRef.current.srcObject = remoteStream;
-            audioRef.current.play().catch(() => {});
+            audioRef.current.muted = false;
+            audioRef.current.play().catch((err) => {
+              console.warn('Autoplay blocked, user needs to interact:', err);
+              // Browser blocked autoplay - show unmute button
+              setMuted(true);
+            });
           }
         }
         if (state === SessionState.Terminated) {
           setStatus('connected');
           sessionRef.current = null;
           monitorActiveRef.current = false;
+          if (audioRef.current) {
+            audioRef.current.srcObject = null;
+          }
         }
       });
 
@@ -127,6 +138,17 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
   const stopMonitoring = useCallback(() => {
     cleanupSession();
   }, [cleanupSession]);
+
+  const toggleMute = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.muted = !audioRef.current.muted;
+      setMuted(audioRef.current.muted);
+      // If muted and trying to unmute, also try to play (handles autoplay block)
+      if (!audioRef.current.muted && audioRef.current.paused) {
+        audioRef.current.play().catch(() => {});
+      }
+    }
+  }, []);
 
   // Auto-connect on mount, disconnect on unmount
   useEffect(() => {
@@ -193,7 +215,18 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
             : (t('softphone.waiting') || 'Waiting for an active call...')}
         </Typography>
 
-        <audio ref={audioRef} autoPlay />
+        {status === 'monitoring' && (
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+            <IconButton onClick={toggleMute} color={muted ? 'error' : 'success'} size="small">
+              {muted ? <VolumeOffIcon /> : <VolumeUpIcon />}
+            </IconButton>
+            <Typography variant="caption" color={muted ? 'error' : 'success.main'}>
+              {muted ? (t('softphone.unmute') || 'Click to unmute') : (t('softphone.monitoringAudio') || 'Listening...')}
+            </Typography>
+          </Box>
+        )}
+
+        <audio ref={audioRef} autoPlay playsInline />
       </CardContent>
     </Card>
   );
