@@ -16,7 +16,7 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
   const { t } = useTranslation();
 
   const extension = '1003';
-  const password = 'admin';
+  const password = 'T3lr3ds4t$$2024';
   const wssUrl = `wss://${window.location.host}/ws`;
 
   const [status, setStatus] = useState<SipStatus>('disconnected');
