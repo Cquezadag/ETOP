@@ -337,9 +337,12 @@ public class AsteriskCallService : IAsteriskCallService
         // is properly maintained with the ADDPAC until the call ends.
         var originateChannel = $"Local/{fullNumber}@from-internal/n";
         
-        // Execute Wait(3600) to keep the call alive indefinitely without playing anything
-        var application = "Wait";
-        var data = "3600";
+        // MusicOnHold generates RTP audio that keeps the satellite link alive.
+        // Wait(3600) does NOT produce RTP, causing satellite network to play busy tone.
+        // "etop-silence" is a custom MOH class with silent audio files that generate
+        // RTP packets without audible music - keeps satellite link alive silently.
+        var application = "MusicOnHold";
+        var data = "etop-silence";
         var callerId = $"\"{_config.OriginateExtension}\" <{_config.OriginateExtension}>";
 
         var capturedChannel = string.Empty;
