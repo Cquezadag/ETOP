@@ -82,7 +82,7 @@ public class CommandDispatcher : ICommandDispatcher
                     try 
                     {
                         await _callService.ForceHangupActiveCallAsync(cts.Token);
-                        _logger.LogInformation("Asterisk hangup executed. Continuing to send ATH to device via USB to ensure satellite drop.");
+                        _logger.LogInformation("Asterisk hangup executed. Cooldown period active: {Cooldown}s. Continuing to send ATH to device via USB.", 10);
                     }
                     catch (Exception ex)
                     {
@@ -92,6 +92,15 @@ public class CommandDispatcher : ICommandDispatcher
 
                 if (isVoiceCall)
                 {
+                    // Pre-dial check: verify call service is not in cooldown
+                    if (_callService.IsInCooldown)
+                    {
+                        var remaining = _callService.CooldownRemaining;
+                        _logger.LogWarning("Call rejected: satellite modem in cooldown ({Remaining:F1}s remaining)", remaining.TotalSeconds);
+                        _diagnostics.LogCommandCompleted(adapterId, command.Id, DateTime.UtcNow - startTime, false);
+                        return CommandResult.Failed($"Satellite modem still recovering. Please wait {remaining.TotalSeconds:F0} seconds.", "COOLDOWN_ACTIVE");
+                    }
+
                     var phoneNumber = command.Parameters?.GetValueOrDefault("number")?.ToString() ?? "unknown";
                     var tenantId = command.TenantId;
 
