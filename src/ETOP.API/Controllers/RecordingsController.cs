@@ -254,9 +254,11 @@ public class RecordingsController : ControllerBase
 
         var contentType = recording.Format?.ToLower() == "mp3" ? "audio/mpeg" : "audio/wav";
 
-        // Generate descriptive filename: etop_+56912345678_2024-01-15_143022.wav
+        // Generate descriptive filename in local time (Peru UTC-5)
+        var peruTz = TimeZoneInfo.FindSystemTimeZoneById("SA Pacific Standard Time");
+        var localTime = TimeZoneInfo.ConvertTimeFromUtc(recording.StartedAt, peruTz);
         var phone = recording.PhoneNumber?.Replace("+", "").Replace(" ", "").Replace("-", "") ?? "unknown";
-        var date = recording.StartedAt.ToString("yyyy-MM-dd_HHmmss");
+        var date = localTime.ToString("yyyy-MM-dd_HHmmss");
         var ext = recording.Format?.ToLower() == "mp3" ? "mp3" : "wav";
         var downloadName = $"etop_{phone}_{date}.{ext}";
 
