@@ -33,8 +33,10 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
       updateStatus('connecting');
       updateError(null);
 
+      // Get JWT token from localStorage
+      const token = localStorage.getItem('etop_token') || '';
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/ws/audio/stream?channel=${encodeURIComponent(channel)}`;
+      const wsUrl = `${protocol}//${window.location.host}/ws/audio/stream?channel=${encodeURIComponent(channel)}&token=${encodeURIComponent(token)}`;
 
       const ws = new WebSocket(wsUrl);
       ws.binaryType = 'arraybuffer';
