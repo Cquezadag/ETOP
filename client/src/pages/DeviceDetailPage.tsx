@@ -61,18 +61,36 @@ const severityColors: Record<string, "default" | "primary" | "secondary" | "erro
 
 function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 1, borderBottom: '1px solid', borderColor: 'rgba(255,255,255,0.06)' }}>
       <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{label}</Typography>
       <Typography variant="body2" sx={{ fontWeight: 500, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{value || '-'}</Typography>
     </Box>
   );
 }
 
-function StatCard({ label, value, color }: { label: string; value: number | string; color: string }) {
+function StatCard({ label, value, color, icon }: { label: string; value: number | string; color: string; icon?: string }) {
   return (
-    <Paper elevation={2} sx={{ p: { xs: 1.5, sm: 2 }, textAlign: 'center', border: '1px solid', borderColor: 'divider', flex: '1 1 0', minWidth: { xs: 100, sm: 140 } }}>
-      <Typography variant="h4" sx={{ fontWeight: 700, color, fontSize: { xs: '1.25rem', sm: '1.75rem' } }}>{value}</Typography>
-      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>{label}</Typography>
+    <Paper
+      elevation={0}
+      sx={{
+        p: { xs: 1.5, sm: 2 },
+        textAlign: 'center',
+        border: '1px solid',
+        borderColor: `${color}30`,
+        borderRadius: 3,
+        background: `linear-gradient(135deg, ${color}08 0%, ${color}03 100%)`,
+        transition: 'all 0.2s ease-in-out',
+        cursor: 'pointer',
+        '&:hover': {
+          transform: 'translateY(-2px)',
+          boxShadow: `0 8px 25px ${color}20`,
+          borderColor: `${color}60`,
+        },
+      }}
+    >
+      {icon && <Typography sx={{ fontSize: '1.5rem', mb: 0.5 }}>{icon}</Typography>}
+      <Typography variant="h4" sx={{ fontWeight: 800, color, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{value}</Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' }, fontWeight: 500, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Typography>
     </Paper>
   );
 }
@@ -268,27 +286,52 @@ export default function DeviceDetailPage() {
       </Box>
 
       {/* Stats */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' }, gap: 1.5, mb: 3 }}>
-        <StatCard label="Total Commands" value={stats.totalCommands} color="#60a5fa" />
-        <StatCard label="Commands (24h)" value={stats.commandsLast24h} color="#a78bfa" />
-        <StatCard label="Successful" value={stats.successfulCommands} color="#22c55e" />
-        <StatCard label="Failed" value={stats.failedCommands} color="#ef4444" />
-        <StatCard label="Active Incidents" value={stats.activeIncidents} color="#f97316" />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 1, sm: 1.5 }, mb: 3 }}>
+        <StatCard label="Total Commands" value={stats.totalCommands} color="#60a5fa" icon="📊" />
+        <StatCard label="Commands (24h)" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
+        <StatCard label="Successful" value={stats.successfulCommands} color="#22c55e" icon="✅" />
+        <StatCard label="Failed" value={stats.failedCommands} color="#ef4444" icon="❌" />
+        <StatCard label="Incidents" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
       </Box>
 
       {/* Tabs */}
-      <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)} variant="scrollable" scrollButtons="auto" sx={{ mb: 3, borderBottom: 1, borderColor: 'divider', minHeight: 40, '& .MuiTab-root': { minHeight: 40, textTransform: 'none', fontWeight: 500, fontSize: { xs: '0.75rem', sm: '0.875rem' } } }}>
-        <Tab label="Overview" />
-        <Tab label="Commands" />
-        <Tab label="Schedule" />
-        <Tab label="Recordings" />
-      </Tabs>
+      <Box sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'rgba(255,255,255,0.06)' }}>
+        <Tabs
+          value={activeTab}
+          onChange={(_, v) => setActiveTab(v)}
+          variant="scrollable"
+          scrollButtons="auto"
+          sx={{
+            minHeight: 44,
+            '& .MuiTab-root': {
+              minHeight: 44,
+              textTransform: 'none',
+              fontWeight: 500,
+              fontSize: { xs: '0.8rem', sm: '0.875rem' },
+              borderRadius: '12px 12px 0 0',
+              transition: 'all 0.2s ease',
+              '&:hover': { backgroundColor: 'rgba(255,255,255,0.05)' },
+            },
+            '& .Mui-selected': {
+              color: 'primary.main',
+              fontWeight: 700,
+            },
+          }}
+        >
+          <Tab label="Overview" />
+          <Tab label="Commands" />
+          <Tab label="Schedule" />
+          <Tab label="Recordings" />
+        </Tabs>
+      </Box>
 
       {activeTab === 0 && (
         <>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, mb: 3 }}>
-            <Paper elevation={2} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>{t('device.information')}</Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 2, sm: 3 }, mb: 3 }}>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+                📋 {t('device.information')}
+              </Typography>
               <InfoRow label="Device Name" value={device.deviceName} />
               <InfoRow label="Serial Number" value={device.serialNumber} />
               <InfoRow label="Model" value={device.model} />
@@ -301,8 +344,10 @@ export default function DeviceDetailPage() {
               <InfoRow label="Last Seen" value={device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : null} />
               <InfoRow label="Created At" value={new Date(device.createdAt).toLocaleString()} />
             </Paper>
-            <Paper elevation={2} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>{t('device.recentTelemetry')}</Typography>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+                📡 {t('device.recentTelemetry')}
+              </Typography>
               {recentTelemetry.length === 0 ? (
                 <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>No telemetry data yet.</Typography>
               ) : (
@@ -331,9 +376,11 @@ export default function DeviceDetailPage() {
               )}
             </Paper>
           </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3 }}>
-            <Paper elevation={2} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>{t('device.recentCommands')}</Typography>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 2, sm: 3 } }}>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+                📨 {t('device.recentCommands')}
+              </Typography>
               {recentCommands.length === 0 ? (
                 <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>No commands sent yet.</Typography>
               ) : (
@@ -353,8 +400,10 @@ export default function DeviceDetailPage() {
                 </Box>
               )}
             </Paper>
-            <Paper elevation={2} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>Active Incidents</Typography>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+                🔔 Active Incidents
+              </Typography>
               {activeIncidents.length === 0 ? (
                 <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>No active incidents.</Typography>
               ) : (
@@ -381,12 +430,16 @@ export default function DeviceDetailPage() {
       {activeTab === 2 && (
         <Box sx={{ maxWidth: 800 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>Scheduled Calls</Typography>
-            {canUpdate && <Button variant="contained" size="small" onClick={() => setShowScheduleForm(!showScheduleForm)}>{showScheduleForm ? 'Cancel' : '+ New Schedule'}</Button>}
+            <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+              📅 Scheduled Calls
+            </Typography>
+            {canUpdate && <Button variant="contained" size="small" onClick={() => setShowScheduleForm(!showScheduleForm)} sx={{ borderRadius: 2 }}>{showScheduleForm ? 'Cancel' : '+ New Schedule'}</Button>}
           </Box>
           {showScheduleForm && (
-            <Paper sx={{ p: { xs: 2, sm: 2.5 }, mb: 3, border: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>New Schedule</Typography>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+                📅 Scheduled Calls
+              </Typography>
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
                 <TextField label="Name" size="small" value={scheduleForm.name} onChange={e => setScheduleForm(p => ({...p, name: e.target.value}))} />
                 <TextField label="Phone Number" size="small" value={scheduleForm.phoneNumber} onChange={e => setScheduleForm(p => ({...p, phoneNumber: e.target.value}))} />
@@ -417,7 +470,7 @@ export default function DeviceDetailPage() {
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {(schedules as any[]).map((s: any) => (
-                <Paper key={s.id} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: s.isEnabled ? 'success.main' : 'divider' }}>
+                <Paper key={s.id} elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: s.isEnabled ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: s.isEnabled ? 'linear-gradient(135deg, rgba(34,197,94,0.05) 0%, rgba(34,197,94,0.02) 100%)' : 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)', transition: 'all 0.2s ease', '&:hover': { borderColor: s.isEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(255,255,255,0.15)' } }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                       <Chip label={s.isEnabled ? 'ACTIVE' : 'PAUSED'} size="small" color={s.isEnabled ? 'success' : 'default'} sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
@@ -448,22 +501,24 @@ export default function DeviceDetailPage() {
       {activeTab === 3 && (
         <Box sx={{ maxWidth: 800 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
-            <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '1rem', sm: '1.25rem' } }}>Call Recordings</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+              🎙️ Call Recordings
+            </Typography>
             <Typography variant="caption" color="text.secondary">{(recordings as any[]).length} recordings</Typography>
           </Box>
           {isRecordingsLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3 }}>
               <CircularProgress size={24} />
-              <Typography variant="body2" sx={{ ml: 2, color: 'text.secondary' }}>Cargando grabaciones...</Typography>
+              <Typography variant="body2" sx={{ ml: 2, color: 'text.secondary' }}>Loading recordings...</Typography>
             </Box>
           ) : (recordings as any[]).length === 0 ? (
-            <Paper sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'divider' }}>
+            <Paper elevation={0} sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3 }}>
               <Typography variant="body2" color="text.secondary">No recordings yet. Configure MixMonitor on Asterisk to enable automatic recording.</Typography>
             </Paper>
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {(recordings as any[]).map((rec: any) => (
-                <Paper key={rec.id} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: rec.status === 'Recording' ? 'success.main' : 'divider' }}>
+                <Paper key={rec.id} elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)', transition: 'all 0.2s ease', '&:hover': { borderColor: 'rgba(255,255,255,0.15)' } }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                       <Chip label={rec.status} size="small" color={rec.status === 'Completed' ? 'success' : rec.status === 'Recording' ? 'warning' : 'error'} sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
