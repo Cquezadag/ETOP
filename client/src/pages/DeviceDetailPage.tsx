@@ -31,6 +31,7 @@ import {
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import DownloadIcon from '@mui/icons-material/Download';
 import PhoneIcon from '@mui/icons-material/Phone';
 import MicIcon from '@mui/icons-material/Mic';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
@@ -500,6 +501,17 @@ export default function DeviceDetailPage() {
                     </Box>
                     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                       {rec.status === 'Completed' && <AudioPlayerWithControls src={api.getRecordingAudioUrl(rec.id)} />}
+                      {rec.status === 'Completed' && (
+                        <IconButton
+                          size="small"
+                          color="primary"
+                          href={api.getRecordingDownloadUrl(rec.id)}
+                          download
+                          title={t('devices.recordingsDownload') || 'Download recording'}
+                        >
+                          <DownloadIcon fontSize="small" />
+                        </IconButton>
+                      )}
                       {canDelete && (
                         <IconButton
                           size="small"

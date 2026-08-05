@@ -206,6 +206,11 @@ export const api = {
     return `${API_BASE}/recordings/${id}/audio${token ? `/${token}` : ''}`;
   },
 
+  getRecordingDownloadUrl: (id: string) => {
+    const token = getAuthToken();
+    return `${API_BASE}/recordings/${id}/download${token ? `?token=${token}` : ''}`;
+  },
+
   deleteRecording: (id: string) =>
     deleteJson(`/recordings/${id}`),
 
