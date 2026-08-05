@@ -217,39 +217,39 @@ export default function DeviceDetailPage() {
   return (
     <Box sx={{ px: { xs: 2, sm: 3 } }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, mb: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1.5 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <IconButton onClick={() => navigate('/devices')} size="small" sx={{ border: 1, borderColor: 'divider' }}>
             <ArrowBackIcon fontSize="small" />
           </IconButton>
           <Box>
-            <Typography variant="h5" sx={{ fontWeight: 700, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>{device.deviceName}</Typography>
-            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mt: 0.5 }}>
-              <Chip label={device.status} size="small" color={statusColors[device.status] || 'default'} sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }} />
-              <Typography variant="caption" color="text.secondary">{device.serialNumber}</Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700, fontSize: { xs: '1.1rem', sm: '1.5rem' } }}>{device.deviceName}</Typography>
+            <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', mt: 0.25 }}>
+              <Chip label={device.status} size="small" color={statusColors[device.status] || 'default'} sx={{ fontWeight: 600, fontSize: { xs: '0.65rem', sm: '0.75rem' } }} />
+              <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>{device.serialNumber}</Typography>
             </Box>
           </Box>
         </Box>
-        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: { xs: 0.5, sm: 1 }, alignItems: 'center', flexWrap: 'wrap' }}>
           {rssi && (
-            <Paper elevation={0} sx={{ px: 1.5, py: 1, textAlign: 'center', border: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="body1" sx={{ fontWeight: 700, color: rssi.value >= 20 ? 'success.main' : rssi.value >= 10 ? 'warning.main' : 'error.main', fontSize: { xs: '1rem', sm: '1.125rem' } }}>{rssi.value}</Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>RSSI</Typography>
+            <Paper elevation={0} sx={{ px: 1, py: 0.5, textAlign: 'center', border: '1px solid', borderColor: 'divider', minWidth: 50 }}>
+              <Typography variant="body2" sx={{ fontWeight: 700, color: rssi.value >= 20 ? 'success.main' : rssi.value >= 10 ? 'warning.main' : 'error.main', fontSize: { xs: '0.9rem', sm: '1rem' } }}>{rssi.value}</Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6rem' }}>RSSI</Typography>
             </Paper>
           )}
           {ber !== undefined && (
-            <Paper elevation={0} sx={{ px: 1.5, py: 1, textAlign: 'center', border: '1px solid', borderColor: 'divider' }}>
-              <Typography variant="body1" sx={{ fontWeight: 700, color: ber.value === 0 ? 'success.main' : 'warning.main', fontSize: { xs: '1rem', sm: '1.125rem' } }}>{ber.value}</Typography>
-              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>BER</Typography>
+            <Paper elevation={0} sx={{ px: 1, py: 0.5, textAlign: 'center', border: '1px solid', borderColor: 'divider', minWidth: 40 }}>
+              <Typography variant="body2" sx={{ fontWeight: 700, color: ber.value === 0 ? 'success.main' : 'warning.main', fontSize: { xs: '0.9rem', sm: '1rem' } }}>{ber.value}</Typography>
+              <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6rem' }}>BER</Typography>
             </Paper>
           )}
-          {canUpdate && <Button variant="outlined" size="small" startIcon={<EditIcon />} onClick={() => navigate(`/devices/${id}/edit`)} sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem' } }}>{t('device.edit')}</Button>}
-          {canDelete && <Button variant="outlined" size="small" color="error" startIcon={<DeleteIcon />} onClick={() => setConfirmOpen(true)} sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem' } }}>Delete</Button>}
+          {canUpdate && <Button variant="outlined" size="small" startIcon={<EditIcon />} onClick={() => navigate(`/devices/${id}/edit`)} sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, py: 0.75 }}>{t('device.edit')}</Button>}
+          {canDelete && <Button variant="outlined" size="small" color="error" startIcon={<DeleteIcon />} onClick={() => setConfirmOpen(true)} sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, py: 0.75 }}>Delete</Button>}
         </Box>
       </Box>
 
       {/* Phone Dialpad & Softphone */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'auto 1fr' }, gap: 3, mb: 3, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '380px 1fr' }, gap: 3, mb: 3, alignItems: 'stretch' }}>
         <Dialpad
           phoneNumber={phoneNumber}
           setPhoneNumber={setPhoneNumber}
@@ -262,7 +262,7 @@ export default function DeviceDetailPage() {
           pendingCommand={sendCommandMutation.variables?.commandType}
           formatDuration={formatDuration}
         />
-        <Box sx={{ width: '100%' }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
           <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
         </Box>
       </Box>

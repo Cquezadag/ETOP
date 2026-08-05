@@ -48,9 +48,9 @@ const GlassCard = ({ children, sx = {} }: any) => {
   );
 };
 
-function DeviceStatusCard({ label, value, color, gradient, icon }: { label: string; value: number; color: string; gradient: string; icon: string }) {
+function DeviceStatusCard({ label, value, color, gradient, icon, onClick }: { label: string; value: number; color: string; gradient: string; icon: string; onClick?: () => void }) {
   return (
-    <GlassCard>
+    <GlassCard sx={{ cursor: onClick ? 'pointer' : 'default' }} onClick={onClick}>
       <CardContent sx={{ position: 'relative', overflow: 'hidden', p: { xs: 1.5, sm: 2 } }}>
         <Box sx={{ 
           position: 'absolute', top: -20, right: -20, 
@@ -162,19 +162,19 @@ export default function DashboardPage() {
       {/* Top KPI Cards */}
       <Box sx={{ display: 'grid', gap: { xs: 1.5, sm: 3 }, gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: 4 }}>
         <Box>
-          <DeviceStatusCard label={t("dashboard.totalDevices")} value={summary?.totalDevices ?? 0} color={theme.palette.primary.main} gradient="linear-gradient(135deg, #60a5fa, #a78bfa)" icon="🛰️" />
+          <DeviceStatusCard label={t("dashboard.totalDevices")} value={summary?.totalDevices ?? 0} color={theme.palette.primary.main} gradient="linear-gradient(135deg, #60a5fa, #a78bfa)" icon="🛰️" onClick={() => navigate('/devices')} />
         </Box>
         <Box>
-          <DeviceStatusCard label={t("dashboard.online")} value={summary?.onlineDevices ?? 0} color={theme.palette.success.main} gradient="linear-gradient(135deg, #34d399, #10b981)" icon="🟢" />
+          <DeviceStatusCard label={t("dashboard.online")} value={summary?.onlineDevices ?? 0} color={theme.palette.success.main} gradient="linear-gradient(135deg, #34d399, #10b981)" icon="🟢" onClick={() => navigate('/devices?status=Online')} />
         </Box>
         <Box>
-          <DeviceStatusCard label={t("dashboard.warning")} value={summary?.warningDevices ?? 0} color={theme.palette.warning.main} gradient="linear-gradient(135deg, #fbbf24, #f59e0b)" icon="🟡" />
+          <DeviceStatusCard label={t("dashboard.warning")} value={summary?.warningDevices ?? 0} color={theme.palette.warning.main} gradient="linear-gradient(135deg, #fbbf24, #f59e0b)" icon="🟡" onClick={() => navigate('/devices?status=Degraded')} />
         </Box>
         <Box>
-          <DeviceStatusCard label={t("dashboard.offline")} value={summary?.offlineDevices ?? 0} color={theme.palette.error.main} gradient="linear-gradient(135deg, #f87171, #ef4444)" icon="🔴" />
+          <DeviceStatusCard label={t("dashboard.offline")} value={summary?.offlineDevices ?? 0} color={theme.palette.error.main} gradient="linear-gradient(135deg, #f87171, #ef4444)" icon="🔴" onClick={() => navigate('/devices?status=Offline')} />
         </Box>
         <Box>
-          <DeviceStatusCard label={t("dashboard.maintenance")} value={summary?.maintenanceDevices ?? 0} color={theme.palette.info.main} gradient="linear-gradient(135deg, #38bdf8, #0ea5e9)" icon="🔧" />
+          <DeviceStatusCard label={t("dashboard.maintenance")} value={summary?.maintenanceDevices ?? 0} color={theme.palette.info.main} gradient="linear-gradient(135deg, #38bdf8, #0ea5e9)" icon="🔧" onClick={() => navigate('/devices?status=Maintenance')} />
         </Box>
       </Box>
 
