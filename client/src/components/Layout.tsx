@@ -183,7 +183,7 @@ export default function Layout() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <AppBar position="sticky" color="default" elevation={1} sx={{ backgroundColor: 'background.paper' }}>
+      <AppBar position="sticky" color="default" elevation={0} sx={{ backgroundColor: 'rgba(17, 24, 39, 0.85)', backdropFilter: 'blur(12px)', borderBottom: '1px solid', borderColor: 'rgba(255,255,255,0.08)' }}>
         <Container maxWidth="xl" disableGutters>
           <Toolbar disableGutters sx={{ justifyContent: 'space-between', px: { xs: 1.5, sm: 3 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

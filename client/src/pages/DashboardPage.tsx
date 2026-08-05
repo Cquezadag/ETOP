@@ -23,13 +23,15 @@ import {
 } from '@mui/material';
 
 // Modern Glassmorphism Card
-const GlassCard = ({ children, sx = {} }: any) => {
+const GlassCard = ({ children, sx = {}, onClick }: any) => {
   const theme = useTheme();
   return (
     <Card 
       elevation={0}
+      onClick={onClick}
       sx={{ 
         height: '100%',
+        cursor: onClick ? 'pointer' : 'default',
         background: `linear-gradient(135deg, ${alpha(theme.palette.background.paper, 0.8)} 0%, ${alpha(theme.palette.background.paper, 0.4)} 100%)`,
         backdropFilter: 'blur(10px)',
         border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
@@ -50,7 +52,7 @@ const GlassCard = ({ children, sx = {} }: any) => {
 
 function DeviceStatusCard({ label, value, color, gradient, icon, onClick }: { label: string; value: number; color: string; gradient: string; icon: string; onClick?: () => void }) {
   return (
-    <GlassCard sx={{ cursor: onClick ? 'pointer' : 'default' }} onClick={onClick}>
+    <GlassCard onClick={onClick}>
       <CardContent sx={{ position: 'relative', overflow: 'hidden', p: { xs: 1.5, sm: 2 } }}>
         <Box sx={{ 
           position: 'absolute', top: -20, right: -20, 

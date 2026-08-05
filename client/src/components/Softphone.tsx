@@ -41,8 +41,8 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
   };
 
   return (
-    <Card elevation={2} sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+    <Card elevation={2} sx={{ display: 'flex', flexDirection: 'column' }}>
+      <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, py: { xs: 3, sm: 4 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <SettingsInputAntennaIcon color="primary" />
           <Typography variant="h6" sx={{ fontWeight: 700 }}>

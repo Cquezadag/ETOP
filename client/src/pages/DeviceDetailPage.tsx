@@ -249,7 +249,7 @@ export default function DeviceDetailPage() {
       </Box>
 
       {/* Phone Dialpad & Softphone */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '380px 1fr' }, gap: 3, mb: 3, alignItems: 'stretch' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '380px 1fr' }, gap: 3, mb: 3, alignItems: 'start' }}>
         <Dialpad
           phoneNumber={phoneNumber}
           setPhoneNumber={setPhoneNumber}
@@ -262,7 +262,7 @@ export default function DeviceDetailPage() {
           pendingCommand={sendCommandMutation.variables?.commandType}
           formatDuration={formatDuration}
         />
-        <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+        <Box>
           <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
         </Box>
       </Box>
