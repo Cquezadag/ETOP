@@ -1,7 +1,10 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Net.WebSockets;
+using System.Security.Claims;
 using System.Text;
 using ETOP.Infrastructure.Recordings;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using Renci.SshNet;
 using SshConnectionInfo = Renci.SshNet.ConnectionInfo;
 
@@ -11,15 +14,21 @@ public class AudioStreamMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly AsteriskCallConfig _asteriskConfig;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<AudioStreamMiddleware> _logger;
+
+    private static readonly HashSet<char> AllowedChannelChars = new(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_/. ");
 
     public AudioStreamMiddleware(
         RequestDelegate next,
         IOptions<AsteriskCallConfig> asteriskConfig,
+        IConfiguration configuration,
         ILogger<AudioStreamMiddleware> logger)
     {
         _next = next;
         _asteriskConfig = asteriskConfig.Value;
+        _configuration = configuration;
         _logger = logger;
     }
 
@@ -31,11 +40,39 @@ public class AudioStreamMiddleware
             return;
         }
 
+        // JWT Authentication
+        var token = context.Request.Query["token"].FirstOrDefault();
+        if (string.IsNullOrEmpty(token) || !ValidateJwtToken(token))
+        {
+            context.Response.StatusCode = 401;
+            await context.Response.WriteAsJsonAsync(new { error = "Unauthorized" });
+            return;
+        }
+
+        // Channel parameter validation and sanitization
         var channel = context.Request.Query["channel"].FirstOrDefault();
         if (string.IsNullOrEmpty(channel))
         {
             context.Response.StatusCode = 400;
             await context.Response.WriteAsJsonAsync(new { error = "Missing 'channel' query parameter" });
+            return;
+        }
+
+        // Sanitize: only allow safe characters
+        if (!IsChannelSafe(channel))
+        {
+            _logger.LogWarning("Rejected unsafe channel parameter: {Channel}", channel);
+            context.Response.StatusCode = 400;
+            await context.Response.WriteAsJsonAsync(new { error = "Invalid channel parameter" });
+            return;
+        }
+
+        // Path traversal check: reject if channel contains path traversal patterns
+        if (channel.Contains("..") || channel.Contains("//"))
+        {
+            _logger.LogWarning("Rejected channel with path traversal: {Channel}", channel);
+            context.Response.StatusCode = 400;
+            await context.Response.WriteAsJsonAsync(new { error = "Invalid channel parameter" });
             return;
         }
 
@@ -51,6 +88,43 @@ public class AudioStreamMiddleware
 
         using var ws = await context.WebSockets.AcceptWebSocketAsync();
         await StreamAudioAsync(ws, channel, connectionId, context.RequestAborted);
+    }
+
+    private bool ValidateJwtToken(string token)
+    {
+        try
+        {
+            var jwtKey = _configuration["Jwt:Key"];
+            if (string.IsNullOrEmpty(jwtKey)) return false;
+
+            var handler = new JwtSecurityTokenHandler();
+            var validationParams = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+                ValidateIssuer = true,
+                ValidIssuer = _configuration["Jwt:Issuer"],
+                ValidateAudience = true,
+                ValidAudience = _configuration["Jwt:Audience"],
+                ValidateLifetime = true
+            };
+
+            handler.ValidateToken(token, validationParams, out _);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static bool IsChannelSafe(string channel)
+    {
+        foreach (var c in channel)
+        {
+            if (!AllowedChannelChars.Contains(c)) return false;
+        }
+        return true;
     }
 
     private async Task StreamAudioAsync(WebSocket ws, string channel, string connectionId, CancellationToken ct)

@@ -133,6 +133,14 @@ public class RecordingsController : ControllerBase
         var recordingsDir = _config.LocalRecordingPath;
         var filePath = Path.Combine(recordingsDir, recording.RecordingPath);
 
+        // Path traversal validation: ensure the resolved path is within the recordings directory
+        var fullRecordingsDir = Path.GetFullPath(recordingsDir);
+        var fullFilePath = Path.GetFullPath(filePath);
+        if (!fullFilePath.StartsWith(fullRecordingsDir, StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new { error = "Invalid recording path" });
+        }
+
         if (!System.IO.File.Exists(filePath))
         {
             try
@@ -211,6 +219,14 @@ public class RecordingsController : ControllerBase
         if (string.IsNullOrEmpty(recording.RecordingPath)) return NotFound();
 
         var filePath = Path.Combine(_config.LocalRecordingPath, recording.RecordingPath);
+
+        // Path traversal validation
+        var fullRecordingsDir2 = Path.GetFullPath(_config.LocalRecordingPath);
+        var fullFilePath2 = Path.GetFullPath(filePath);
+        if (!fullFilePath2.StartsWith(fullRecordingsDir2, StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(new { error = "Invalid recording path" });
+        }
 
         if (!System.IO.File.Exists(filePath))
         {

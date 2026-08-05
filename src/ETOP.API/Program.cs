@@ -16,6 +16,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ETOP.Infrastructure.Middleware;
 using ETOP.API.Middleware;
+using AspNetCoreRateLimit;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -28,6 +29,13 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 builder.Host.UseSerilog();
+
+// Rate Limiting
+builder.Services.AddMemoryCache();
+builder.Services.Configure<IpRateLimitOptions>(builder.Configuration.GetSection("IpRateLimiting"));
+builder.Services.Configure<IpRateLimitPolicy>(builder.Configuration.GetSection("IpRateLimitPolicies"));
+builder.Services.AddInMemoryRateLimiting();
+builder.Services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
 
 // Application & Infrastructure
 builder.Services.AddApplication();
@@ -312,6 +320,9 @@ app.UseWebSockets(new WebSocketOptions
 // Audio stream WebSocket middleware
 app.UseMiddleware<AudioStreamMiddleware>();
 
+// Rate Limiting
+app.UseIpRateLimiting();
+
 // Request logging
 app.UseMiddleware<RequestLoggingMiddleware>();
 
@@ -326,17 +337,20 @@ app.Use(async (context, next) =>
     context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
     context.Response.Headers.Append("Referrer-Policy", "strict-origin-when-cross-origin");
     context.Response.Headers.Append("Content-Security-Policy",
-        "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:;");
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' wss: ws:");
     await next();
 });
 
-// Swagger
-app.UseSwagger();
-app.UseSwaggerUI(c =>
+// Swagger (only in non-production)
+if (!app.Environment.IsProduction())
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "ETOP API v1");
-    c.RoutePrefix = "swagger";
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "ETOP API v1");
+        c.RoutePrefix = "swagger";
+    });
+}
 
 // CORS
 app.UseCors("ETOP");
@@ -353,7 +367,7 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 app.MapHealthChecksUI(options =>
 {
     options.UIPath = "/health-ui";
-});
+}).RequireAuthorization();
 
 // Controllers
 app.MapControllers();

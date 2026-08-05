@@ -1,6 +1,7 @@
 using ETOP.Application.IAM.Commands.RegisterUser;
 using ETOP.Application.IAM.Queries.Login;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ETOP.API.Controllers;
@@ -17,6 +18,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Register([FromBody] RegisterUserCommand command)
     {
         var userId = await _sender.Send(command);
