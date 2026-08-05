@@ -33,12 +33,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         palette: {
           mode,
           primary: {
-            main: mode === 'dark' ? '#3b82f6' : '#2563eb', // Richer blues
+            main: mode === 'dark' ? '#3b82f6' : '#2563eb',
             light: mode === 'dark' ? '#60a5fa' : '#60a5fa',
             dark: mode === 'dark' ? '#2563eb' : '#1d4ed8',
           },
           secondary: {
-            main: mode === 'dark' ? '#a78bfa' : '#7c3aed', // Richer violets
+            main: mode === 'dark' ? '#a78bfa' : '#7c3aed',
             light: mode === 'dark' ? '#c4b5fd' : '#8b5cf6',
             dark: mode === 'dark' ? '#8b5cf6' : '#5b21b6',
           },
@@ -59,14 +59,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             contrastText: '#ffffff',
           },
           background: {
-            default: mode === 'dark' ? '#0f172a' : '#f8fafc', // Slate 900 / Slate 50
-            paper: mode === 'dark' ? '#1e293b' : '#ffffff',   // Slate 800 / White
+            default: mode === 'dark' ? '#0f172a' : '#f8fafc',
+            paper: mode === 'dark' ? '#1e293b' : '#ffffff',
           },
           text: {
             primary: mode === 'dark' ? '#f8fafc' : '#0f172a',
             secondary: mode === 'dark' ? '#94a3b8' : '#475569',
           },
-          divider: mode === 'dark' ? '#334155' : '#e2e8f0',
+          divider: mode === 'dark' ? 'rgba(255,255,255,0.08)' : '#e2e8f0',
         },
         typography: {
           fontFamily: [
@@ -89,21 +89,56 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
               root: {
                 textTransform: 'none',
                 fontWeight: 600,
-                borderRadius: 8,
+                borderRadius: 10,
+                transition: 'all 0.2s ease-in-out',
+                '&:hover': {
+                  transform: 'translateY(-1px)',
+                },
+                '&:active': {
+                  transform: 'scale(0.98)',
+                },
               },
             },
           },
           MuiCard: {
             styleOverrides: {
               root: {
-                backgroundImage: 'none', 
-                boxShadow: mode === 'dark' 
-                  ? '0px 8px 30px rgba(0, 0, 0, 0.4)'
-                  : '0px 2px 12px rgba(15, 23, 42, 0.08)',
-                border: mode === 'dark' ? '1px solid #334155' : '1px solid #e2e8f0',
+                backgroundImage: 'none',
+                borderRadius: 16,
+                border: mode === 'dark' ? '1px solid rgba(255,255,255,0.08)' : '1px solid #e2e8f0',
+                transition: 'all 0.2s ease-in-out',
+                '&:hover': {
+                  boxShadow: mode === 'dark'
+                    ? '0 8px 32px rgba(0, 0, 0, 0.3)'
+                    : '0 4px 20px rgba(15, 23, 42, 0.12)',
+                },
               }
             }
-          }
+          },
+          MuiPaper: {
+            styleOverrides: {
+              root: {
+                backgroundImage: 'none',
+              },
+            },
+          },
+          MuiChip: {
+            styleOverrides: {
+              root: {
+                borderRadius: 8,
+                fontWeight: 600,
+              },
+            },
+          },
+          MuiTab: {
+            styleOverrides: {
+              root: {
+                textTransform: 'none',
+                fontWeight: 500,
+                minHeight: 44,
+              },
+            },
+          },
         },
       }),
     [mode]
