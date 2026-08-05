@@ -171,6 +171,10 @@ const en = {
   dialer: {
     enterNumber: "Enter number",
     call: "Call",
+    hangUp: "Hang Up",
+    hanging: "Hanging up...",
+    calling: "Calling...",
+    inCall: "Call in progress",
     clear: "Clear",
     freeInmarsat: "Free Inmarsat",
     voicemail: "Voicemail",
@@ -368,6 +372,10 @@ const es = {
   dialer: {
     enterNumber: "Ingresar número",
     call: "Llamar",
+    hangUp: "Colgar",
+    hanging: "Colgando...",
+    calling: "Llamando...",
+    inCall: "Llamada en curso",
     clear: "Borrar",
     freeInmarsat: "Inmarsat Gratis",
     voicemail: "Buzón de voz",

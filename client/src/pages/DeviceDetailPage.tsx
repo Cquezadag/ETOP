@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Softphone from '../components/Softphone';
+import Dialpad from '../components/Dialpad';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDeviceDetails } from '../hooks/useDashboard';
 import { useDeleteDevice } from '../hooks/useDevices';
@@ -32,9 +33,6 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DownloadIcon from '@mui/icons-material/Download';
-import PhoneIcon from '@mui/icons-material/Phone';
-import MicIcon from '@mui/icons-material/Mic';
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 
 const statusColors: Record<string, "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning"> = {
   Online: 'success',
@@ -114,6 +112,8 @@ export default function DeviceDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['recordings', id] });
     }
   });  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmScheduleDelete, setConfirmScheduleDelete] = useState<string | null>(null);
+  const [confirmRecordingDelete, setConfirmRecordingDelete] = useState<string | null>(null);
   const confirmDelete = async () => {
     await deleteDevice.mutateAsync(id || '', { onSuccess: () => navigate('/devices') });
     setConfirmOpen(false);
@@ -250,47 +250,18 @@ export default function DeviceDetailPage() {
 
       {/* Phone Dialpad & Softphone */}
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mb: 3, alignItems: 'flex-start' }}>
-        {/* Dialer */}
-        <Paper elevation={2} sx={{ p: { xs: 2, sm: 2.5 }, flex: '1 1 300px', maxWidth: { xs: '100%', sm: 380 }, border: '1px solid', borderColor: isInCall ? 'success.main' : 'divider', boxShadow: isInCall ? '0 0 30px rgba(34,197,94,0.1)' : 'none' }}>
-          {isInCall && (
-            <Box sx={{ textAlign: 'center', mb: 2 }}>
-              <Chip icon={<FiberManualRecordIcon sx={{ color: 'success.main', animation: 'pulse 1.5s ease-in-out infinite' }} />} label={`Llamada en curso${currentPhoneNumber ? ` a ${currentPhoneNumber}` : ''}`} color="success" variant="outlined" sx={{ fontWeight: 600 }} />
-              <Typography variant="h5" sx={{ fontFamily: 'monospace', fontWeight: 700, color: 'success.main', mt: 1 }}>{formatDuration(callDuration)}</Typography>
-            </Box>
-          )}
-          <Paper variant="outlined" sx={{ p: 1.5, mb: 2, textAlign: 'right', minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-            <Typography variant="h6" sx={{ fontFamily: 'monospace', color: isInCall ? 'success.main' : 'text.primary', fontWeight: 500 }}>
-              {phoneNumber || <span style={{ color: 'var(--text-secondary)' }}>{t('dialer.enterNumber')}</span>}
-            </Typography>
-          </Paper>
-          <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, mb: 2 }}>
-            <Button variant="outlined" size="small" onClick={() => setPhoneNumber('+870776999999')} disabled={isInCall} startIcon={<PhoneIcon />} sx={{ textTransform: 'none', fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>{t('dialer.freeInmarsat')}</Button>
-            <Button variant="outlined" size="small" onClick={() => setPhoneNumber('+870776591234')} disabled={isInCall} startIcon={<MicIcon />} sx={{ textTransform: 'none', fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>{t('dialer.voicemail')}</Button>
-          </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, mb: 2 }}>
-            {['1','2','3','4','5','6','7','8','9','*','0','#'].map(key => (
-              <Button key={key} variant="outlined" onClick={() => { if (!isInCall) setPhoneNumber(p => p + key); }} disabled={isInCall} sx={{ minWidth: 0, py: 1.5, fontSize: { xs: '1rem', sm: '1.125rem' }, fontWeight: 500 }}>{key}</Button>
-            ))}
-          </Box>
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <Button variant="outlined" onClick={() => setPhoneNumber(p => p.slice(0, -1))} disabled={isInCall || !phoneNumber} sx={{ flex: 1, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>&#9003; {t('dialer.del')}</Button>
-            <Button variant="contained" color={isInCall || (sendCommandMutation.isPending && sendCommandMutation.variables?.commandType === 'ATH') ? 'error' : 'success'} onClick={() => {
-              if (isInCall) {
-                setRecentHangup(true);
-                sendCommandMutation.mutate({ commandType: 'ATH' }, {
-                  onSettled: () => setTimeout(() => setRecentHangup(false), 20000)
-                });
-              }
-              else if (phoneNumber) { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }
-            }} disabled={(!isInCall && !phoneNumber) || sendCommandMutation.isPending} sx={{ flex: 2, fontSize: { xs: '0.875rem', sm: '1rem' }, fontWeight: 700 }}>
-              {sendCommandMutation.isPending 
-                ? (sendCommandMutation.variables?.commandType === 'ATH' ? 'Colgando...' : 'Llamando...') 
-                : (isInCall ? 'Hang Up' : `${t('dialer.call')}`)}
-            </Button>
-            <Button variant="outlined" onClick={() => setPhoneNumber('')} disabled={isInCall || !phoneNumber} sx={{ flex: 1, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t('dialer.clear')}</Button>
-          </Box>
-        </Paper>
-        {/* Softphone */}
+        <Dialpad
+          phoneNumber={phoneNumber}
+          setPhoneNumber={setPhoneNumber}
+          isInCall={isInCall}
+          callDuration={callDuration}
+          currentPhoneNumber={currentPhoneNumber}
+          onDial={() => { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }}
+          onHangup={() => { setRecentHangup(true); sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); }}
+          isPending={sendCommandMutation.isPending}
+          pendingCommand={sendCommandMutation.variables?.commandType}
+          formatDuration={formatDuration}
+        />
         <Box sx={{ flex: '1 1 300px', maxWidth: { xs: '100%', sm: 380 } }}>
           <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
         </Box>
@@ -455,7 +426,7 @@ export default function DeviceDetailPage() {
                     </Box>
                     <Box sx={{ display: 'flex', gap: 1 }}>
                       <Button size="small" variant="outlined" color={s.isEnabled ? 'warning' : 'success'} onClick={() => toggleScheduleMutation.mutate(s.id)} sx={{ fontSize: '0.7rem' }}>{s.isEnabled ? 'Pause' : 'Resume'}</Button>
-                      {canDelete && <Button size="small" variant="outlined" color="error" onClick={() => { if (confirm('Delete this schedule?')) deleteScheduleMutation.mutate(s.id); }} sx={{ fontSize: '0.7rem' }}>Delete</Button>}
+                      {canDelete && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmScheduleDelete(s.id)} sx={{ fontSize: '0.7rem' }}>Delete</Button>}
                     </Box>
                   </Box>
                   <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 1, mt: 1 }}>
@@ -516,11 +487,7 @@ export default function DeviceDetailPage() {
                         <IconButton
                           size="small"
                           color="error"
-                          onClick={() => {
-                            if (window.confirm('¿Está seguro de eliminar esta grabación?')) {
-                              deleteRecordingMutation.mutate(rec.id);
-                            }
-                          }}
+                          onClick={() => setConfirmRecordingDelete(rec.id)}
                           disabled={deleteRecordingMutation.isPending}
                         >
                           <DeleteIcon fontSize="small" />
@@ -545,6 +512,8 @@ export default function DeviceDetailPage() {
       )}
 
       <ConfirmModal open={confirmOpen} title={t("devices.delete")} content={`Are you sure you want to delete device "${device.deviceName}"? This action cannot be undone.`} confirmText={t("devices.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={confirmDelete} onCancel={() => setConfirmOpen(false)} />
+      <ConfirmModal open={!!confirmScheduleDelete} title={t("scheduling.delete")} content={t("scheduling.deleteConfirm")} confirmText={t("scheduling.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmScheduleDelete) { deleteScheduleMutation.mutate(confirmScheduleDelete); setConfirmScheduleDelete(null); } }} onCancel={() => setConfirmScheduleDelete(null)} />
+      <ConfirmModal open={!!confirmRecordingDelete} title={t("devices.recordings")} content={t("recordings.deleteConfirm")} confirmText={t("devices.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmRecordingDelete) { deleteRecordingMutation.mutate(confirmRecordingDelete); setConfirmRecordingDelete(null); } }} onCancel={() => setConfirmRecordingDelete(null)} />
     </Box>
   );
 }
