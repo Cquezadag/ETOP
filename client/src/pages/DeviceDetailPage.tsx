@@ -290,21 +290,23 @@ export default function DeviceDetailPage() {
       </Box>
 
       {/* Phone Dialpad & Softphone */}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mb: 3, justifyContent: { xs: 'stretch', md: 'center' }, alignItems: 'flex-start' }}>
-        <Dialpad
-          phoneNumber={phoneNumber}
-          setPhoneNumber={setPhoneNumber}
-          isInCall={isInCall}
-          callDuration={callDuration}
-          currentPhoneNumber={currentPhoneNumber}
-          onDial={() => { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }}
-          onHangup={() => { setRecentHangup(true); sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); }}
-          isPending={sendCommandMutation.isPending}
-          pendingCommand={sendCommandMutation.variables?.commandType}
-          formatDuration={formatDuration}
-        />
-        <Box sx={{ flex: '0 0 auto', width: { xs: '100%', sm: 'auto' }, maxWidth: 380 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 380px' }, gap: { xs: 0, lg: 3 }, mb: 3, alignItems: 'start' }}>
+        <Box sx={{ order: { xs: 2, lg: 1 } }}>
           <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
+        </Box>
+        <Box sx={{ order: { xs: 1, lg: 2 } }}>
+          <Dialpad
+            phoneNumber={phoneNumber}
+            setPhoneNumber={setPhoneNumber}
+            isInCall={isInCall}
+            callDuration={callDuration}
+            currentPhoneNumber={currentPhoneNumber}
+            onDial={() => { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }}
+            onHangup={() => { setRecentHangup(true); sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); }}
+            isPending={sendCommandMutation.isPending}
+            pendingCommand={sendCommandMutation.variables?.commandType}
+            formatDuration={formatDuration}
+          />
         </Box>
       </Box>
 
