@@ -60,8 +60,9 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
             iceServers: [
               { urls: 'stun:stun.l.google.com:19302' },
               { urls: 'stun:stun1.l.google.com:19302' },
-              { urls: 'turn:38.25.18.213:3478?transport=tcp', username: 'etop', credential: 'EtopTurn2026!' },
-              { urls: 'turn:38.25.18.213:3478', username: 'etop', credential: 'EtopTurn2026!' },
+              { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+              { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+              { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
             ],
           },
         },
