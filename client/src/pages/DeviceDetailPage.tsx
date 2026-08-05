@@ -291,7 +291,7 @@ export default function DeviceDetailPage() {
         </Paper>
         {/* Softphone */}
         <Box sx={{ flex: '1 1 300px', maxWidth: { xs: '100%', sm: 380 } }}>
-          <Softphone isInCall={isInCall} />
+          <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
         </Box>
       </Box>
 

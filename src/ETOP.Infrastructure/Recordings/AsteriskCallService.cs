@@ -17,6 +17,7 @@ public interface IAsteriskCallService
     string? ActivePhoneNumber { get; }
     DateTime? CallStartedAt { get; }
     DateTime? LastCallEndedAt { get; }
+    string? ActiveMixMonitorFile { get; }
     bool IsInCooldown { get; }
     double CooldownRemaining { get; }
 }
@@ -43,6 +44,7 @@ public class AsteriskCallService : IAsteriskCallService
     public string? ActivePhoneNumber { get; private set; }
     public DateTime? CallStartedAt { get; private set; }
     public DateTime? LastCallEndedAt { get; private set; }
+    public string? ActiveMixMonitorFile { get; private set; }
     public bool IsInCooldown => LastCallEndedAt.HasValue && CooldownRemaining > 0;
     public double CooldownRemaining => LastCallEndedAt.HasValue
         ? Math.Max(0, _config.CallCooldownSeconds - (DateTime.UtcNow - LastCallEndedAt.Value).TotalSeconds)
@@ -95,6 +97,7 @@ public class AsteriskCallService : IAsteriskCallService
                     ActiveChannel = null;
                     ActivePhoneNumber = null;
                     CallStartedAt = null;
+                    ActiveMixMonitorFile = null;
                 }
             }
 
@@ -226,6 +229,7 @@ public class AsteriskCallService : IAsteriskCallService
                 ActiveChannel = null;
                 ActivePhoneNumber = null;
                 CallStartedAt = null;
+                ActiveMixMonitorFile = null;
             }
 
             // Hangup ALL PJSIP/addpac_isatdock-* channels using a direct
@@ -280,6 +284,7 @@ public class AsteriskCallService : IAsteriskCallService
                 ActiveChannel = null;
                 ActivePhoneNumber = null;
                 CallStartedAt = null;
+                ActiveMixMonitorFile = null;
             }
         }
     }
@@ -563,6 +568,12 @@ public class AsteriskCallService : IAsteriskCallService
             var recording = await _recordingService.StartRecordingAsync(
                 tenantId, deviceId, phoneNumber, channel, filename, ct);
 
+            if (monitorOk || mixOk)
+            {
+                ActiveMixMonitorFile = $"/var/spool/asterisk/monitor/{filename}.wav";
+                _logger.LogInformation("ActiveMixMonitorFile set: {File}", ActiveMixMonitorFile);
+            }
+
             if (recording != null)
                 _logger.LogInformation("Recording metadata saved: {Id} on {Channel} (Monitor={Monitor}, Mix={Mix})",
                     recording.Id, channel, monitorOk, mixOk);
@@ -607,6 +618,7 @@ public class AsteriskCallService : IAsteriskCallService
             ActiveChannel = null;
             ActivePhoneNumber = null;
             CallStartedAt = null;
+            ActiveMixMonitorFile = null;
 
             return success;
         }
@@ -631,6 +643,7 @@ public class AsteriskCallService : IAsteriskCallService
             ActiveChannel = null;
             ActivePhoneNumber = null;
             CallStartedAt = null;
+            ActiveMixMonitorFile = null;
 
             try
             {
@@ -649,6 +662,7 @@ public class AsteriskCallService : IAsteriskCallService
             ActiveChannel = null;
             ActivePhoneNumber = null;
             CallStartedAt = null;
+            ActiveMixMonitorFile = null;
         }
 
         // Step 2: ALWAYS scan all active channels and kill any addpac trunk channel

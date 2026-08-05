@@ -144,6 +144,7 @@ public class DevicesController : ControllerBase
             isActive = _callService.IsCallActive,
             channel = _callService.ActiveChannel,
             phoneNumber = _callService.ActivePhoneNumber,
+            mixMonitorFile = _callService.ActiveMixMonitorFile,
             startedAt = _callService.IsCallActive && _callService.CallStartedAt.HasValue 
                 ? _callService.CallStartedAt.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") 
                 : null,

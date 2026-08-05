@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ETOP.Infrastructure.Middleware;
+using ETOP.API.Middleware;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -301,6 +302,15 @@ if (!app.Environment.IsEnvironment("Testing"))
         Log.Information("IsatPhoneAdapter disabled. Configure Adapters:IsatPhone:ComPort to enable.");
     }
 }
+
+// WebSocket support for audio streaming
+app.UseWebSockets(new WebSocketOptions
+{
+    KeepAliveInterval = TimeSpan.FromSeconds(30)
+});
+
+// Audio stream WebSocket middleware
+app.UseMiddleware<AudioStreamMiddleware>();
 
 // Request logging
 app.UseMiddleware<RequestLoggingMiddleware>();
