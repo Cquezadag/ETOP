@@ -124,7 +124,7 @@ export default function UsersPage() {
   };
 
   return (
-    <Box sx={{ px: { xs: 0, sm: 0 } }}>
+    <Box sx={{ px: { xs: 2, sm: 3 } }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
         <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{t('users.title')}</Typography>
         {canCreateUsers && (
@@ -166,7 +166,7 @@ export default function UsersPage() {
       {!loading && data && (
         <>
           <TableContainer component={Paper} elevation={2} sx={{ overflowX: 'auto' }}>
-            <Table sx={{ minWidth: { xs: 500, sm: 650 } }}>
+            <Table sx={{ minWidth: { xs: 400, sm: 600 } }}>
               <TableHead sx={{ backgroundColor: 'background.default' }}>
                 <TableRow>
                   <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>User</TableCell>

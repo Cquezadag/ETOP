@@ -105,7 +105,7 @@ export default function RolesPage() {
 
   return (
     <Box>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 4 }}>
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, gap: 2, mb: 4 }}>
         <Typography variant="h4" sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 1 }}>
           <SecurityIcon fontSize="large" color="primary" />
           {t('roles.title')}
@@ -123,7 +123,7 @@ export default function RolesPage() {
       <Grid container spacing={4}>
         {/* Roles List */}
         <Grid size={{ xs: 12, md: 4 }}>
-          <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, height: 'calc(100vh - 180px)', display: 'flex', flexDirection: 'column' }}>
+          <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, height: { xs: 'auto', md: 'calc(100vh - 180px)' }, minHeight: { xs: 300, md: 'auto' }, display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
               <TextField
                 variant="outlined"
@@ -185,7 +185,7 @@ export default function RolesPage() {
 
         {/* Permissions Panel */}
         <Grid size={{ xs: 12, md: 8 }}>
-          <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, height: 'calc(100vh - 180px)', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
+          <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, height: { xs: 'auto', md: 'calc(100vh - 180px)' }, minHeight: { xs: 300, md: 'auto' }, display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
             {!selectedRole ? (
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'text.secondary' }}>
                 <SecurityIcon sx={{ fontSize: 64, mb: 2, opacity: 0.2 }} />

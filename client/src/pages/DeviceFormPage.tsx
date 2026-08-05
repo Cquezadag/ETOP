@@ -105,7 +105,7 @@ export default function DeviceFormPage() {
   }
 
   return (
-    <Box sx={{ maxWidth: 700, mx: 'auto', px: { xs: 0, sm: 0 } }}>
+    <Box sx={{ maxWidth: 700, mx: 'auto', px: { xs: 2, sm: 3 } }}>
       <Typography variant="h4" sx={{ fontWeight: 700, mb: 3, fontSize: { xs: '1.5rem', sm: '2rem' } }}>
         {isEdit ? 'Edit Device' : 'New Device'}
       </Typography>

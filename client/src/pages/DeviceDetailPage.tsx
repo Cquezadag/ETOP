@@ -215,7 +215,7 @@ export default function DeviceDetailPage() {
   if (!data) return <Box sx={{ p: 3, color: 'text.secondary' }}>Device not found</Box>;
 
   return (
-    <Box sx={{ px: { xs: 0, sm: 0 } }}>
+    <Box sx={{ px: { xs: 2, sm: 3 } }}>
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
@@ -277,7 +277,7 @@ export default function DeviceDetailPage() {
       </Box>
 
       {/* Tabs */}
-      <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider', minHeight: 40, '& .MuiTab-root': { minHeight: 40, textTransform: 'none', fontWeight: 500, fontSize: { xs: '0.8rem', sm: '0.875rem' } } }}>
+      <Tabs value={activeTab} onChange={(_, v) => setActiveTab(v)} variant="scrollable" scrollButtons="auto" sx={{ mb: 3, borderBottom: 1, borderColor: 'divider', minHeight: 40, '& .MuiTab-root': { minHeight: 40, textTransform: 'none', fontWeight: 500, fontSize: { xs: '0.75rem', sm: '0.875rem' } } }}>
         <Tab label="Overview" />
         <Tab label="Commands" />
         <Tab label="Schedule" />
