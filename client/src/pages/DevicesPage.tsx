@@ -129,16 +129,16 @@ export default function DevicesPage() {
                 )}
                 <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
                   <Button size="small" variant="contained" color="success" onClick={() => navigate(`/devices/${device.id}`)} sx={{ flex: 1, textTransform: 'none', fontSize: '0.8rem' }}>
-                    {t("devices.table.view")}
+                    {t("devices.view")}
                   </Button>
                   {canUpdate && (
                     <Button size="small" variant="outlined" color="primary" onClick={() => navigate(`/devices/${device.id}/edit`)} sx={{ flex: 1, textTransform: 'none', fontSize: '0.8rem' }}>
-                      {t("devices.table.edit")}
+                      {t("devices.edit")}
                     </Button>
                   )}
                   {canDelete && (
                     <Button size="small" variant="outlined" color="error" onClick={() => handleDelete(device.id, device.deviceName)} sx={{ flex: 1, textTransform: 'none', fontSize: '0.8rem' }}>
-                      {t("devices.table.delete")}
+                      {t("devices.delete")}
                     </Button>
                   )}
                 </Box>

@@ -249,7 +249,7 @@ export default function DeviceDetailPage() {
       </Box>
 
       {/* Phone Dialpad & Softphone */}
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3, mb: 3, alignItems: 'flex-start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'auto 1fr' }, gap: 3, mb: 3, alignItems: 'start' }}>
         <Dialpad
           phoneNumber={phoneNumber}
           setPhoneNumber={setPhoneNumber}
@@ -262,13 +262,13 @@ export default function DeviceDetailPage() {
           pendingCommand={sendCommandMutation.variables?.commandType}
           formatDuration={formatDuration}
         />
-        <Box sx={{ flex: '1 1 300px', maxWidth: { xs: '100%', sm: 380 } }}>
+        <Box sx={{ width: '100%' }}>
           <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
         </Box>
       </Box>
 
       {/* Stats */}
-      <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' }, gap: 1.5, mb: 3 }}>
         <StatCard label="Total Commands" value={stats.totalCommands} color="#60a5fa" />
         <StatCard label="Commands (24h)" value={stats.commandsLast24h} color="#a78bfa" />
         <StatCard label="Successful" value={stats.successfulCommands} color="#22c55e" />
