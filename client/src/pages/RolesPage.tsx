@@ -28,8 +28,11 @@ import {
   IconButton,
   InputAdornment,
   FormGroup,
-  FormControlLabel
+  FormControlLabel,
+  alpha,
+  useTheme,
 } from '@mui/material';
+import GlassCard from '../components/GlassCard';
 import SearchIcon from '@mui/icons-material/Search';
 import AddIcon from '@mui/icons-material/Add';
 import SecurityIcon from '@mui/icons-material/Security';
@@ -104,17 +107,20 @@ export default function RolesPage() {
   ) || [];
 
   return (
-    <Box sx={{ px: { xs: 2, sm: 3 } }}>
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, gap: 2, mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
-          <SecurityIcon fontSize="large" color="primary" />
-          {t('roles.title')}
-        </Typography>
-        <Button 
-          variant="contained" 
-          startIcon={<AddIcon />} 
+    <Box sx={{ px: { xs: 2, sm: 3 }, pb: 6 }}>
+      {/* Header */}
+      <Box sx={{ mb: { xs: 3, sm: 4 }, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', sm: '2rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+            <SecurityIcon color="primary" /> {t('roles.title')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>Gestión de roles y permisos de acceso</Typography>
+        </Box>
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
           onClick={() => setIsCreateOpen(true)}
-          sx={{ borderRadius: 2, px: 3 }}
+          sx={{ borderRadius: 2, fontWeight: 700, px: 3, width: { xs: '100%', sm: 'auto' } }}
         >
           {t('roles.create')}
         </Button>
@@ -123,7 +129,7 @@ export default function RolesPage() {
       <Grid container spacing={4}>
         {/* Roles List */}
         <Grid size={{ xs: 12, md: 4 }}>
-          <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, height: { xs: 'auto', md: 'calc(100vh - 180px)' }, minHeight: { xs: 300, md: 'auto' }, display: 'flex', flexDirection: 'column' }}>
+          <GlassCard sx={{ height: { xs: 'auto', md: 'calc(100vh - 200px)' }, minHeight: { xs: 300, md: 'auto' }, display: 'flex', flexDirection: 'column' }}>
             <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
               <TextField
                 variant="outlined"
@@ -159,19 +165,20 @@ export default function RolesPage() {
                         <ListItemButton
                           selected={selectedRole?.id === role.id}
                           onClick={() => handleSelectRole(role)}
-                          sx={{ p: 2, '&.Mui-selected': { bgcolor: 'primary.light', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.main' } } }}
+                          sx={{ p: 2, '&.Mui-selected': { bgcolor: 'primary.main', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.dark' } } }}
                         >
                           <ListItemText 
                             primary={<Typography sx={{ fontWeight: 600 }}>{role.name}</Typography>}
                             secondary={
                               <Typography 
                                 variant="body2" 
-                                sx={{ color: selectedRole?.id === role.id ? 'inherit' : 'text.secondary', opacity: 0.8 }}
+                                sx={{ color: selectedRole?.id === role.id ? 'rgba(255,255,255,0.7)' : 'text.secondary' }}
                               >
                                 {`${role.permissions?.length || 0} ${t('roles.permissions').toLowerCase()}`}
                               </Typography>
                             }
                           />
+                          {selectedRole?.id === role.id && <Chip label="Activo" size="small" sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'inherit', fontWeight: 700, fontSize: '0.65rem' }} />}
                         </ListItemButton>
                       </ListItem>
                       <Divider component="li" />
@@ -180,30 +187,30 @@ export default function RolesPage() {
                 </List>
               )}
             </Box>
-          </Paper>
+          </GlassCard>
         </Grid>
 
         {/* Permissions Panel */}
         <Grid size={{ xs: 12, md: 8 }}>
-          <Paper elevation={0} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 3, height: { xs: 'auto', md: 'calc(100vh - 180px)' }, minHeight: { xs: 300, md: 'auto' }, display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
+          <GlassCard sx={{ height: { xs: 'auto', md: 'calc(100vh - 200px)' }, minHeight: { xs: 300, md: 'auto' }, display: 'flex', flexDirection: 'column' }}>
             {!selectedRole ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'text.secondary' }}>
-                <SecurityIcon sx={{ fontSize: 64, mb: 2, opacity: 0.2 }} />
-                <Typography variant="h6">Selecciona un rol para ver y editar sus permisos</Typography>
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'text.secondary', py: 8 }}>
+                <SecurityIcon sx={{ fontSize: 80, mb: 2, opacity: 0.15 }} />
+                <Typography variant="h6" sx={{ fontWeight: 600, opacity: 0.5 }}>Selecciona un rol para ver sus permisos</Typography>
               </Box>
             ) : (
               <>
-                <Box sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.default', borderTopLeftRadius: 12, borderTopRightRadius: 12 }}>
+                <Box sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box>
-                      <Typography variant="h5" sx={{ fontWeight: 700 }}>{selectedRole.name}</Typography>
+                      <Typography variant="h5" sx={{ fontWeight: 800 }}>{selectedRole.name}</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                        {selectedRole.description || 'Sin descripciÃ³n'}
+                        {selectedRole.description || 'Sin descripción'}
                       </Typography>
                     </Box>
                     <Box>
                       {!isEditing ? (
-                        <Button variant="outlined" onClick={() => setIsEditing(true)}>
+                        <Button variant="outlined" onClick={() => setIsEditing(true)} sx={{ borderRadius: 2, fontWeight: 600 }}>
                           {t('roles.edit')} Permisos
                         </Button>
                       ) : (
@@ -220,6 +227,7 @@ export default function RolesPage() {
                             onClick={handleSavePermissions}
                             disabled={updatePermsMutation.isPending}
                             startIcon={updatePermsMutation.isPending ? <CircularProgress size={16} /> : <CheckCircleIcon />}
+                            sx={{ borderRadius: 2, fontWeight: 700 }}
                           >
                             {t('roles.save')}
                           </Button>
@@ -258,16 +266,18 @@ export default function RolesPage() {
                         const hasPerm = editedPermissions.includes(perm.name);
                         return (
                           <Grid size={{ xs: 12, sm: 6, md: 6 }} key={perm.name}>
-                            <Paper 
-                              elevation={0}
+                            <Box 
                               sx={{ 
                                 p: 2, 
                                 border: '1px solid', 
+                                borderRadius: 2,
                                 borderColor: hasPerm ? 'primary.main' : 'divider',
-                                bgcolor: hasPerm ? 'primary.50' : 'background.paper',
+                                background: hasPerm ? (theme: any) => alpha(theme.palette.primary.main, 0.08) : 'transparent',
                                 transition: 'all 0.2s',
+                                cursor: isEditing ? 'pointer' : 'default',
                                 '&:hover': {
                                   borderColor: isEditing ? 'primary.main' : 'divider',
+                                  background: isEditing ? (theme: any) => alpha(theme.palette.primary.main, 0.05) : 'transparent',
                                 }
                               }}
                             >
@@ -283,18 +293,18 @@ export default function RolesPage() {
                                   }
                                   label={
                                     <Box>
-                                      <Typography variant="body1" sx={{ fontWeight: hasPerm ? 600 : 400, color: hasPerm ? 'primary.main' : 'text.primary' }}>
+                                      <Typography variant="body1" sx={{ fontWeight: hasPerm ? 700 : 400, color: hasPerm ? 'primary.main' : 'text.primary', fontSize: '0.85rem' }}>
                                         {perm.name}
                                       </Typography>
-                                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                                        {perm.description || 'Sin descripciÃ³n'}
+                                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
+                                        {perm.description || 'Sin descripción'}
                                       </Typography>
                                     </Box>
                                   }
                                   sx={{ m: 0, alignItems: 'flex-start', '& .MuiFormControlLabel-label': { flexGrow: 1, ml: 1 } }}
                                 />
                               </FormGroup>
-                            </Paper>
+                            </Box>
                           </Grid>
                         );
                       })}
@@ -303,7 +313,7 @@ export default function RolesPage() {
                 </Box>
               </>
             )}
-          </Paper>
+          </GlassCard>
         </Grid>
       </Grid>
 

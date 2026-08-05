@@ -12,7 +12,10 @@ import {
   Paper,
   MenuItem,
   Alert,
+  CardContent,
 } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import GlassCard from '../components/GlassCard';
 
 export default function DeviceFormPage() {
   const { t } = useTranslation();
@@ -101,142 +104,160 @@ export default function DeviceFormPage() {
   };
 
   if (isEdit && loadingDevice) {
-    return <Box sx={{ p: 3, color: 'text.secondary' }}>{t("rules.loading")}</Box>;
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 6, color: 'text.secondary' }}>
+        {t("rules.loading")}
+      </Box>
+    );
   }
 
   return (
-    <Box sx={{ maxWidth: 700, mx: 'auto', px: { xs: 2, sm: 3 } }}>
-      <Typography variant="h4" sx={{ fontWeight: 700, mb: 3, fontSize: { xs: '1.5rem', sm: '2rem' } }}>
-        {isEdit ? 'Edit Device' : 'New Device'}
-      </Typography>
-
-      <Paper
-        component="form"
-        onSubmit={handleSubmit}
-        elevation={2}
-        sx={{ p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider' }}
-      >
-        <TextField
-          label="Name *"
-          fullWidth
-          size="small"
-          value={form.deviceName}
-          onChange={e => update('deviceName', e.target.value)}
-          placeholder="e.g. IsatDock-001"
-          error={!!errors.deviceName}
-          helperText={errors.deviceName}
-          sx={{ mb: 2 }}
+    <Box sx={{ maxWidth: 720, mx: 'auto', px: { xs: 2, sm: 3 }, pb: 6 }}>
+      {/* Header */}
+      <Box sx={{ mb: { xs: 3, sm: 4 }, display: 'flex', alignItems: 'center', gap: 2 }}>
+        <Button
+          variant="text"
+          color="inherit"
+          startIcon={<ArrowBackIcon />}
+          onClick={() => navigate('/devices')}
+          sx={{ minWidth: 0, px: 1, opacity: 0.6, '&:hover': { opacity: 1 } }}
         />
-
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
-          <TextField
-            label="Serial Number *"
-            size="small"
-            value={form.serialNumber}
-            onChange={e => update('serialNumber', e.target.value)}
-            placeholder="e.g. ISD-001"
-            error={!!errors.serialNumber}
-            helperText={errors.serialNumber}
-            fullWidth
-          />
-          <TextField
-            label="Device Type *"
-            size="small"
-            value={form.deviceTypeId}
-            onChange={e => update('deviceTypeId', e.target.value)}
-            placeholder="e.g. isatdock-100"
-            error={!!errors.deviceTypeId}
-            helperText={errors.deviceTypeId}
-            fullWidth
-          />
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', sm: '2rem' } }}>
+            {isEdit ? 'Editar Dispositivo' : 'Nuevo Dispositivo'}
+          </Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>
+            {isEdit ? 'Actualiza los datos del dispositivo' : 'Registra un nuevo dispositivo en la plataforma'}
+          </Typography>
         </Box>
+      </Box>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
-          <TextField
-            label="Manufacturer *"
-            size="small"
-            value={form.manufacturer}
-            onChange={e => update('manufacturer', e.target.value)}
-            placeholder="e.g. Inmarsat"
-            error={!!errors.manufacturer}
-            helperText={errors.manufacturer}
-            fullWidth
-          />
-          <TextField
-            label="Model *"
-            size="small"
-            value={form.model}
-            onChange={e => update('model', e.target.value)}
-            placeholder="e.g. IsatDock Pro"
-            error={!!errors.model}
-            helperText={errors.model}
-            fullWidth
-          />
-        </Box>
+      <GlassCard>
+        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+          <Box component="form" onSubmit={handleSubmit}>
+            <TextField
+              label="Nombre *"
+              fullWidth
+              size="small"
+              value={form.deviceName}
+              onChange={e => update('deviceName', e.target.value)}
+              placeholder="e.g. IsatDock-001"
+              error={!!errors.deviceName}
+              helperText={errors.deviceName}
+              sx={{ mb: 2 }}
+            />
 
-        <TextField
-          label="Location"
-          fullWidth
-          size="small"
-          value={form.location}
-          onChange={e => update('location', e.target.value)}
-          placeholder="e.g. Building A, Floor 3"
-          sx={{ mb: 2 }}
-        />
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
+              <TextField
+                label="Número de Serie *"
+                size="small"
+                value={form.serialNumber}
+                onChange={e => update('serialNumber', e.target.value)}
+                placeholder="e.g. ISD-001"
+                error={!!errors.serialNumber}
+                helperText={errors.serialNumber}
+                fullWidth
+              />
+              <TextField
+                label="Tipo de Dispositivo *"
+                size="small"
+                value={form.deviceTypeId}
+                onChange={e => update('deviceTypeId', e.target.value)}
+                placeholder="e.g. isatdock-100"
+                error={!!errors.deviceTypeId}
+                helperText={errors.deviceTypeId}
+                fullWidth
+              />
+            </Box>
 
-        <TextField
-          label="Description"
-          fullWidth
-          size="small"
-          multiline
-          rows={3}
-          value={form.description}
-          onChange={e => update('description', e.target.value)}
-          placeholder="Optional description..."
-          sx={{ mb: 2 }}
-        />
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
+              <TextField
+                label="Fabricante *"
+                size="small"
+                value={form.manufacturer}
+                onChange={e => update('manufacturer', e.target.value)}
+                placeholder="e.g. Inmarsat"
+                error={!!errors.manufacturer}
+                helperText={errors.manufacturer}
+                fullWidth
+              />
+              <TextField
+                label="Modelo *"
+                size="small"
+                value={form.model}
+                onChange={e => update('model', e.target.value)}
+                placeholder="e.g. IsatDock Pro"
+                error={!!errors.model}
+                helperText={errors.model}
+                fullWidth
+              />
+            </Box>
 
-        <TextField
-          select
-          label="Assign to User"
-          fullWidth
-          size="small"
-          value={form.tenantId}
-          onChange={e => update('tenantId', e.target.value)}
-          sx={{ mb: 2 }}
-        >
-          <MenuItem value="">-- Assign to User (Default: Self) --</MenuItem>
-          {users.map(u => (
-            <MenuItem key={u.id} value={u.id}>{u.displayName} ({u.email})</MenuItem>
-          ))}
-        </TextField>
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
-          Assigning a device to a user places it in their isolated workspace.
-        </Typography>
+            <TextField
+              label="Ubicación"
+              fullWidth
+              size="small"
+              value={form.location}
+              onChange={e => update('location', e.target.value)}
+              placeholder="e.g. Edificio A, Piso 3"
+              sx={{ mb: 2 }}
+            />
 
-        {errors.submit && (
-          <Alert severity="error" sx={{ mb: 2 }}>{errors.submit}</Alert>
-        )}
+            <TextField
+              label="Descripción"
+              fullWidth
+              size="small"
+              multiline
+              rows={3}
+              value={form.description}
+              onChange={e => update('description', e.target.value)}
+              placeholder="Descripción opcional..."
+              sx={{ mb: 2 }}
+            />
 
-        <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end', mt: 3, flexDirection: { xs: 'column', sm: 'row' } }}>
-          <Button
-            type="button"
-            variant="outlined"
-            onClick={() => navigate('/devices')}
-            sx={{ width: { xs: '100%', sm: 'auto' } }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={createDevice.isPending || updateDevice.isPending}
-            sx={{ width: { xs: '100%', sm: 'auto' } }}
-          >
-            {createDevice.isPending || updateDevice.isPending ? 'Saving...' : isEdit ? 'Update Device' : 'Create Device'}
-          </Button>
-        </Box>
-      </Paper>
+            <TextField
+              select
+              label="Asignar a Usuario"
+              fullWidth
+              size="small"
+              value={form.tenantId}
+              onChange={e => update('tenantId', e.target.value)}
+              sx={{ mb: 1 }}
+            >
+              <MenuItem value="">-- Asignar a Usuario (Por defecto: propio) --</MenuItem>
+              {users.map(u => (
+                <MenuItem key={u.id} value={u.id}>{u.displayName} ({u.email})</MenuItem>
+              ))}
+            </TextField>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 3 }}>
+              Asignar un dispositivo a un usuario lo coloca en su espacio de trabajo aislado.
+            </Typography>
+
+            {errors.submit && (
+              <Alert severity="error" sx={{ mb: 2 }}>{errors.submit}</Alert>
+            )}
+
+            <Box sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end', mt: 1, flexDirection: { xs: 'column-reverse', sm: 'row' } }}>
+              <Button
+                type="button"
+                variant="outlined"
+                onClick={() => navigate('/devices')}
+                sx={{ width: { xs: '100%', sm: 'auto' }, borderRadius: 2 }}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                variant="contained"
+                disabled={createDevice.isPending || updateDevice.isPending}
+                sx={{ width: { xs: '100%', sm: 'auto' }, borderRadius: 2, fontWeight: 700, px: 4 }}
+              >
+                {createDevice.isPending || updateDevice.isPending ? 'Guardando...' : isEdit ? 'Actualizar Dispositivo' : 'Crear Dispositivo'}
+              </Button>
+            </Box>
+          </Box>
+        </CardContent>
+      </GlassCard>
     </Box>
   );
 }

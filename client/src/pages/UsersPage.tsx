@@ -10,6 +10,9 @@ import {
   Button,
   TextField,
   Paper,
+  Card,
+  CardContent,
+  CardActions,
   Table,
   TableBody,
   TableCell,
@@ -28,7 +31,10 @@ import {
   Checkbox,
   Avatar,
   Pagination,
+  useTheme,
+  alpha,
 } from '@mui/material';
+import GlassCard from '../components/GlassCard';
 import AddIcon from '@mui/icons-material/Add';
 
 function getStatusColor(status: string): "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning" {
@@ -124,34 +130,27 @@ export default function UsersPage() {
   };
 
   return (
-    <Box sx={{ px: { xs: 2, sm: 3 } }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, mb: 3, flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
-        <Typography variant="h4" sx={{ fontWeight: 700, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{t('users.title')}</Typography>
-        {canCreateUsers && (
-          <Button
-            variant="contained"
-            color="primary"
-            startIcon={<AddIcon />}
-            onClick={() => setShowCreateModal(true)}
-            sx={{ width: { xs: '100%', sm: 'auto' } }}
-            size="small"
-          >
-            New User
-          </Button>
-        )}
+    <Box sx={{ px: { xs: 2, sm: 3 }, pb: 6 }}>
+      {/* Page Header */}
+      <Box sx={{ mb: { xs: 3, sm: 4 }, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
+        <Box>
+          <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{t('nav.users')}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>Gestión de usuarios y accesos</Typography>
+        </Box>
+        {canCreateUsers && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setShowCreateModal(true)} sx={{ borderRadius: 2, fontWeight: 700, px: 3, width: { xs: '100%', sm: 'auto' } }}>Nuevo Usuario</Button>}
       </Box>
 
       {/* Search */}
-      <Box sx={{ mb: 3 }}>
+      <GlassCard sx={{ mb: 3, p: 2 }}>
         <TextField
           label={t("users.search")}
           variant="outlined"
           size="small"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          sx={{ width: { xs: '100%', sm: 300 } }}
+          sx={{ width: { xs: '100%', sm: 350 } }}
         />
-      </Box>
+      </GlassCard>
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
@@ -165,107 +164,135 @@ export default function UsersPage() {
 
       {!loading && data && (
         <>
-          <TableContainer component={Paper} elevation={2} sx={{ overflowX: 'auto' }}>
-            <Table sx={{ minWidth: { xs: 400, sm: 600 } }}>
-              <TableHead sx={{ backgroundColor: 'background.default' }}>
-                <TableRow>
-                  <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>User</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', md: 'table-cell' } }}>Roles</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t("users.table.status")}</TableCell>
-                  <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', lg: 'table-cell' } }}>Last Login</TableCell>
-                  {canManageUsers && <TableCell align="right" sx={{ fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t("users.table.actions")}</TableCell>}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {data.users.length === 0 ? (
+          {/* Mobile card layout */}
+          <Box sx={{ display: { xs: 'grid', md: 'none' }, gridTemplateColumns: '1fr', gap: 2, mb: 3 }}>
+            {data?.users?.map((u) => (
+              <GlassCard key={u.id}>
+                <CardContent>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5 }}>
+                    <Avatar sx={{ bgcolor: 'primary.main', fontWeight: 700, background: 'linear-gradient(135deg, #1976d2, #9c27b0)' }}>{u.displayName?.[0] || u.email[0]}</Avatar>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography variant="body1" sx={{ fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{u.displayName || u.email}</Typography>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</Typography>
+                    </Box>
+                    <Chip label={u.status} size="small" color={getStatusColor(u.status)} sx={{ fontWeight: 700 }} />
+                  </Box>
+                  <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', mb: 1 }}>
+                    {u.roles?.map(r => <Chip key={r.id} label={r.name} size="small" variant="outlined" sx={{ fontSize: '0.65rem', fontWeight: 600 }} />)}
+                  </Box>
+                </CardContent>
+                <CardActions sx={{ px: 2, pb: 2, pt: 0, gap: 1 }}>
+                  {canUpdateUsers && <Button size="small" variant="outlined" onClick={() => { setEditingUser(u); setCreateForm({ email: u.email, displayName: u.displayName || '', password: '', roleIds: u.roles?.map(r => r.id) || [] }); setShowCreateModal(true); }} sx={{ flex: 1, borderRadius: 2 }}>Editar</Button>}
+                  {canDeleteUsers && currentUser?.id !== u.id && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmState({ open: true, id: u.id })} sx={{ flex: 1, borderRadius: 2 }}>Eliminar</Button>}
+                </CardActions>
+              </GlassCard>
+            ))}
+          </Box>
+
+          {/* Desktop table layout */}
+          <GlassCard sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
+            <TableContainer>
+              <Table sx={{ minWidth: { xs: 400, sm: 600 } }}>
+                <TableHead sx={{ '& th': { fontWeight: 700, borderBottom: '2px solid', borderColor: 'divider' } }}>
                   <TableRow>
-                    <TableCell colSpan={5} align="center" sx={{ py: 4, color: 'text.secondary' }}>
-                      No users found
-                    </TableCell>
+                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>User</TableCell>
+                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', md: 'table-cell' } }}>Roles</TableCell>
+                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t("users.table.status")}</TableCell>
+                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', lg: 'table-cell' } }}>Last Login</TableCell>
+                    {canManageUsers && <TableCell align="right" sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t("users.table.actions")}</TableCell>}
                   </TableRow>
-                ) : (
-                  data.users.map((u) => (
-                    <TableRow key={u.id} sx={{ '&:last-child td, &:last-child th': { border: 0 }, '&:hover': { backgroundColor: 'action.hover' } }}>
-                      <TableCell>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
-                          <Avatar
-                            sx={{
-                              width: { xs: 30, sm: 36 },
-                              height: { xs: 30, sm: 36 },
-                              bgcolor: u.id === currentUser?.tenantId ? 'primary.main' : 'action.disabledBackground',
-                              color: u.id === currentUser?.tenantId ? 'primary.contrastText' : 'text.secondary',
-                              fontWeight: 600,
-                              fontSize: { xs: '0.8rem', sm: '1rem' },
-                            }}
-                          >
-                            {u.displayName?.charAt(0)?.toUpperCase() || u.email.charAt(0).toUpperCase()}
-                          </Avatar>
-                          <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{u.displayName}</Typography>
-                            <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>{u.email}</Typography>
-                          </Box>
-                        </Box>
+                </TableHead>
+                <TableBody>
+                  {data.users.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} align="center" sx={{ py: 4, color: 'text.secondary' }}>
+                        No users found
                       </TableCell>
-                      <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
-                        <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                          {u.roles.map((r) => (
-                            <Chip
-                              key={r.id}
-                              label={r.name}
-                              size="small"
-                              color={r.name === 'Admin' ? 'error' : r.name === 'Operator' ? 'primary' : 'default'}
-                              variant={r.name === 'Admin' ? 'filled' : 'outlined'}
-                              sx={{ fontWeight: 600, height: 24 }}
-                            />
-                          ))}
-                          {u.roles.length === 0 && <Typography variant="caption" color="text.secondary">No roles</Typography>}
-                        </Box>
-                      </TableCell>
-                      <TableCell>
-                        <Chip
-                          label={u.status}
-                          size="small"
-                          color={getStatusColor(u.status)}
-                          sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
-                        />
-                      </TableCell>
-                      <TableCell sx={{ color: 'text.secondary', display: { xs: 'none', lg: 'table-cell' }, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
-                        {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : 'Never'}
-                      </TableCell>
-                      {canManageUsers && (
-                        <TableCell align="right">
-                          <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end', flexDirection: { xs: 'column', sm: 'row' } }}>
-                            {canUpdateUsers && (
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                color="primary"
-                                onClick={() => setEditingUser(u)}
-                                sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
-                              >
-                                Edit
-                              </Button>
-                            )}
-                            {canDeleteUsers && u.id !== currentUser?.id && (
-                              <Button
-                                size="small"
-                                variant="outlined"
-                                color={u.status === 'Active' ? 'error' : 'success'}
-                                onClick={() => handleToggleStatus(u.id, u.status)}
-                                sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
-                              >
-                                {u.status === 'Active' ? 'Deactivate' : 'Activate'}
-                              </Button>
-                            )}
+                    </TableRow>
+                  ) : (
+                    data.users.map((u) => (
+                      <TableRow key={u.id} sx={{ '&:hover': { bgcolor: 'action.hover' }, transition: 'background 0.15s', '&:last-child td': { border: 0 } }}>
+                        <TableCell>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
+                            <Avatar
+                              sx={{
+                                width: { xs: 30, sm: 36 },
+                                height: { xs: 30, sm: 36 },
+                                bgcolor: u.id === currentUser?.tenantId ? 'primary.main' : 'action.disabledBackground',
+                                color: u.id === currentUser?.tenantId ? 'primary.contrastText' : 'text.secondary',
+                                fontWeight: 600,
+                                fontSize: { xs: '0.8rem', sm: '1rem' },
+                              }}
+                            >
+                              {u.displayName?.charAt(0)?.toUpperCase() || u.email.charAt(0).toUpperCase()}
+                            </Avatar>
+                            <Box>
+                              <Typography variant="body2" sx={{ fontWeight: 600, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{u.displayName}</Typography>
+                              <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>{u.email}</Typography>
+                            </Box>
                           </Box>
                         </TableCell>
-                      )}
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
+                        <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
+                          <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                            {u.roles.map((r) => (
+                              <Chip
+                                key={r.id}
+                                label={r.name}
+                                size="small"
+                                color={r.name === 'Admin' ? 'error' : r.name === 'Operator' ? 'primary' : 'default'}
+                                variant={r.name === 'Admin' ? 'filled' : 'outlined'}
+                                sx={{ fontWeight: 600, height: 24 }}
+                              />
+                            ))}
+                            {u.roles.length === 0 && <Typography variant="caption" color="text.secondary">No roles</Typography>}
+                          </Box>
+                        </TableCell>
+                        <TableCell>
+                          <Chip
+                            label={u.status}
+                            size="small"
+                            color={getStatusColor(u.status)}
+                            sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                          />
+                        </TableCell>
+                        <TableCell sx={{ color: 'text.secondary', display: { xs: 'none', lg: 'table-cell' }, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
+                          {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : 'Never'}
+                        </TableCell>
+                        {canManageUsers && (
+                          <TableCell align="right">
+                            <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end', flexDirection: { xs: 'column', sm: 'row' } }}>
+                              {canUpdateUsers && (
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  color="primary"
+                                  onClick={() => setEditingUser(u)}
+                                  sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
+                                >
+                                  Edit
+                                </Button>
+                              )}
+                              {canDeleteUsers && u.id !== currentUser?.id && (
+                                <Button
+                                  size="small"
+                                  variant="outlined"
+                                  color={u.status === 'Active' ? 'error' : 'success'}
+                                  onClick={() => handleToggleStatus(u.id, u.status)}
+                                  sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
+                                >
+                                  {u.status === 'Active' ? 'Deactivate' : 'Activate'}
+                                </Button>
+                              )}
+                            </Box>
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </GlassCard>
 
           {data.totalPages > 1 && (
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 3 }}>
