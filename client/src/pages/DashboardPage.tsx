@@ -60,21 +60,21 @@ function DeviceStatusCard({ label, value, color, gradient, icon }: { label: stri
           filter: 'blur(20px)'
         }} />
         
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, mb: { xs: 0.5, sm: 1 } }}>
           <Box sx={{ 
-            p: 1, borderRadius: 2, 
+            p: { xs: 0.5, sm: 1 }, borderRadius: 2, 
             background: `linear-gradient(135deg, ${alpha(color, 0.2)} 0%, ${alpha(color, 0.05)} 100%)`,
             border: `1px solid ${alpha(color, 0.2)}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '1.5rem'
+            fontSize: { xs: '1.2rem', sm: '1.5rem' }
           }}>
             {icon}
           </Box>
-          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase' }}>
+          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase', fontSize: { xs: '0.7rem', sm: '0.875rem' } }}>
             {label}
           </Typography>
         </Box>
-        <Typography variant="h3" sx={{ fontWeight: 800, color, mt: 1 }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, color, mt: { xs: 0.5, sm: 1 }, fontSize: { xs: '1.5rem', sm: '2rem' } }}>
           {value}
         </Typography>
       </CardContent>

@@ -59,9 +59,9 @@ export default function Dialpad({
     <Paper
       elevation={2}
       sx={{
-        p: { xs: 2, sm: 2.5 },
-        flex: '1 1 300px',
-        maxWidth: { xs: '100%', sm: 380 },
+        p: { xs: 1.5, sm: 2.5 },
+        flex: '1 1 280px',
+        maxWidth: { xs: '100%', sm: 360 },
         border: '1px solid',
         borderColor: isInCall ? 'success.main' : 'divider',
         boxShadow: isInCall ? '0 0 30px rgba(34,197,94,0.1)' : 'none',
@@ -84,14 +84,14 @@ export default function Dialpad({
       )}
 
       {/* Phone number display */}
-      <Paper variant="outlined" sx={{ p: 1.5, mb: 2, textAlign: 'right', minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+      <Paper variant="outlined" sx={{ p: { xs: 1, sm: 1.5 }, mb: { xs: 1.5, sm: 2 }, textAlign: 'right', minHeight: 40, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
         <Typography variant="h6" sx={{ fontFamily: 'monospace', color: isInCall ? 'success.main' : 'text.primary', fontWeight: 500 }}>
           {phoneNumber || <span style={{ color: 'var(--text-secondary)' }}>{t('dialer.enterNumber')}</span>}
         </Typography>
       </Paper>
 
       {/* Preset buttons */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, mb: 2 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: { xs: 0.5, sm: 1 }, mb: { xs: 1.5, sm: 2 } }}>
         <Button variant="outlined" size="small" onClick={() => setPhoneNumber('+870776999999')} disabled={isInCall} startIcon={<PhoneIcon />} sx={{ textTransform: 'none', fontSize: { xs: '0.7rem', sm: '0.75rem' }, py: 1.5, minHeight: 44 }}>
           {t('dialer.freeInmarsat')}
         </Button>
@@ -101,29 +101,29 @@ export default function Dialpad({
       </Box>
 
       {/* Dialpad grid */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, mb: 2 }}>
-        {keys.map(key => (
-          <Button
-            key={key}
-            variant="outlined"
-            onClick={() => { if (!isInCall) setPhoneNumber(p => p + key); }}
-            disabled={isInCall}
-            sx={{
-              minWidth: 0,
-              py: 2,
-              minHeight: 48,
-              fontSize: { xs: '1.125rem', sm: '1.25rem' },
-              fontWeight: 500,
-              '&:active': { transform: 'scale(0.95)' },
-            }}
-          >
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: { xs: 0.5, sm: 1 }, mb: { xs: 1.5, sm: 2 } }}>
+            {keys.map(key => (
+              <Button
+                key={key}
+                variant="outlined"
+                onClick={() => { if (!isInCall) setPhoneNumber(p => p + key); }}
+                disabled={isInCall}
+                sx={{
+                  minWidth: 0,
+                  py: { xs: 1.2, sm: 2 },
+                  minHeight: { xs: 42, sm: 48 },
+                  fontSize: { xs: '1rem', sm: '1.25rem' },
+                  fontWeight: 500,
+                  '&:active': { transform: 'scale(0.95)' },
+                }}
+              >
             {key}
           </Button>
         ))}
       </Box>
 
       {/* Action buttons */}
-      <Box sx={{ display: 'flex', gap: 1 }}>
+      <Box sx={{ display: 'flex', gap: { xs: 0.5, sm: 1 } }}>
         <Button
           variant="outlined"
           onClick={() => setPhoneNumber(p => p.slice(0, -1))}
