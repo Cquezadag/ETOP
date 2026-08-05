@@ -51,30 +51,30 @@ const GlassCard = ({ children, sx = {} }: any) => {
 function DeviceStatusCard({ label, value, color, gradient, icon }: { label: string; value: number; color: string; gradient: string; icon: string }) {
   return (
     <GlassCard>
-      <CardContent sx={{ position: 'relative', overflow: 'hidden' }}>
+      <CardContent sx={{ position: 'relative', overflow: 'hidden', p: { xs: 1.5, sm: 2 } }}>
         <Box sx={{ 
           position: 'absolute', top: -20, right: -20, 
-          width: 100, height: 100, 
+          width: 80, height: 80, 
           background: gradient,
           borderRadius: '50%', opacity: 0.1,
           filter: 'blur(20px)'
         }} />
         
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.5 }, mb: { xs: 0.5, sm: 1 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
           <Box sx={{ 
-            p: { xs: 0.5, sm: 1 }, borderRadius: 2, 
+            p: { xs: 0.5, sm: 0.75 }, borderRadius: 1.5, 
             background: `linear-gradient(135deg, ${alpha(color, 0.2)} 0%, ${alpha(color, 0.05)} 100%)`,
             border: `1px solid ${alpha(color, 0.2)}`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: { xs: '1.2rem', sm: '1.5rem' }
+            fontSize: { xs: '1rem', sm: '1.25rem' }
           }}>
             {icon}
           </Box>
-          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase', fontSize: { xs: '0.7rem', sm: '0.875rem' } }}>
+          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase', fontSize: { xs: '0.6rem', sm: '0.75rem' }, lineHeight: 1.2 }}>
             {label}
           </Typography>
         </Box>
-        <Typography variant="h4" sx={{ fontWeight: 800, color, mt: { xs: 0.5, sm: 1 }, fontSize: { xs: '1.5rem', sm: '2rem' } }}>
+        <Typography variant="h5" sx={{ fontWeight: 800, color, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
           {value}
         </Typography>
       </CardContent>
@@ -160,7 +160,7 @@ export default function DashboardPage() {
       </Box>
 
       {/* Top KPI Cards */}
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: 4 }}>
+      <Box sx={{ display: 'grid', gap: { xs: 1.5, sm: 3 }, gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: 4 }}>
         <Box>
           <DeviceStatusCard label={t("dashboard.totalDevices")} value={summary?.totalDevices ?? 0} color={theme.palette.primary.main} gradient="linear-gradient(135deg, #60a5fa, #a78bfa)" icon="🛰️" />
         </Box>

@@ -463,46 +463,39 @@ export default function DeviceDetailPage() {
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {(recordings as any[]).map((rec: any) => (
-                <Paper key={rec.id} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: rec.status === 'Recording' ? 'success.main' : 'divider' }}>
+                <Paper key={rec.id} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: rec.status === 'Recording' ? 'success.main' : 'divider' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                       <Chip label={rec.status} size="small" color={rec.status === 'Completed' ? 'success' : rec.status === 'Recording' ? 'warning' : 'error'} sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
                       <Typography variant="body2" sx={{ fontWeight: 600, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{rec.phoneNumber}</Typography>
                       <Typography variant="caption" color="text.secondary">{rec.direction}</Typography>
-                    </Box>
-                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                      {rec.status === 'Completed' && <AudioPlayerWithControls src={api.getRecordingAudioUrl(rec.id)} />}
-                      {rec.status === 'Completed' && (
-                        <IconButton
-                          size="small"
-                          color="primary"
-                          href={api.getRecordingDownloadUrl(rec.id)}
-                          download
-                          title={t('devices.recordingsDownload') || 'Download recording'}
-                        >
-                          <DownloadIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                      {canDelete && (
-                        <IconButton
-                          size="small"
-                          color="error"
-                          onClick={() => setConfirmRecordingDelete(rec.id)}
-                          disabled={deleteRecordingMutation.isPending}
-                        >
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      )}
                       {rec.maxBer !== undefined && rec.maxBer !== null && (
                         <Chip label={`Max BER: ${rec.maxBer}`} size="small" color={rec.maxBer === 0 ? 'success' : rec.maxBer < 5 ? 'warning' : 'error'} sx={{ fontWeight: 700, fontSize: '0.7rem' }} />
                       )}
                     </Box>
+                    <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap' }}>
+                      {rec.status === 'Completed' && (
+                        <IconButton size="small" color="primary" href={api.getRecordingDownloadUrl(rec.id)} download title={t('devices.recordingsDownload') || 'Download'}>
+                          <DownloadIcon fontSize="small" />
+                        </IconButton>
+                      )}
+                      {canDelete && (
+                        <IconButton size="small" color="error" onClick={() => setConfirmRecordingDelete(rec.id)} disabled={deleteRecordingMutation.isPending}>
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      )}
+                    </Box>
                   </Box>
-                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 1, mt: 1 }}>
-                    <Typography variant="caption" color="text.secondary">Date: {new Date(rec.startedAt).toLocaleString()}</Typography>
-                    <Typography variant="caption" color="text.secondary">Duration: {rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
-                    <Typography variant="caption" color="text.secondary">Size: {rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>Channel: {rec.asteriskChannel || '-'}</Typography>
+                  {rec.status === 'Completed' && (
+                    <Box sx={{ mb: 1 }}>
+                      <AudioPlayerWithControls src={api.getRecordingAudioUrl(rec.id)} />
+                    </Box>
+                  )}
+                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 0.5, mt: 0.5 }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Date: {new Date(rec.startedAt).toLocaleString()}</Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Duration: {rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Size: {rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: '0.65rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Channel: {rec.asteriskChannel || '-'}</Typography>
                   </Box>
                 </Paper>
               ))}
