@@ -193,7 +193,8 @@ const en = {
     autoMonitor: "Auto-monitoring active call...",
     waiting: "Waiting for an active call...",
     unmute: "Click to unmute",
-    monitoringAudio: "Listening..."
+    monitoringAudio: "Listening...",
+    clickToUnmute: "Click speaker to enable audio"
   }
 };
 
@@ -388,7 +389,8 @@ const es = {
     autoMonitor: "Monitoreo automático de llamada activa...",
     waiting: "Esperando llamada activa...",
     unmute: "Clic para activar audio",
-    monitoringAudio: "Escuchando..."
+    monitoringAudio: "Escuchando...",
+    clickToUnmute: "Clic en el altavoz para activar audio"
   }
 };
 

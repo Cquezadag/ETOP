@@ -233,17 +233,30 @@ export default function Softphone({ isInCall }: SoftphoneProps) {
         </Typography>
 
         {status === 'monitoring' && (
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
-            <IconButton onClick={toggleMute} color={muted ? 'error' : 'success'} size="small">
-              {muted ? <VolumeOffIcon /> : <VolumeUpIcon />}
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+            <IconButton 
+              onClick={toggleMute} 
+              color={muted ? 'error' : 'success'} 
+              size="large"
+              sx={{ 
+                width: 64, 
+                height: 64, 
+                border: '2px solid',
+                borderColor: muted ? 'error.main' : 'success.main',
+                '&:hover': { borderColor: muted ? 'error.dark' : 'success.dark' }
+              }}
+            >
+              {muted ? <VolumeOffIcon sx={{ fontSize: 32 }} /> : <VolumeUpIcon sx={{ fontSize: 32 }} />}
             </IconButton>
-            <Typography variant="caption" color={muted ? 'error' : 'success.main'}>
-              {muted ? (t('softphone.unmute') || 'Click to unmute') : (t('softphone.monitoringAudio') || 'Listening...')}
+            <Typography variant="body2" color={muted ? 'error' : 'success.main'} sx={{ fontWeight: 600 }}>
+              {muted 
+                ? (t('softphone.clickToUnmute') || 'Click speaker to enable audio') 
+                : (t('softphone.monitoringAudio') || 'Listening...')}
             </Typography>
           </Box>
         )}
 
-        <audio ref={audioRef} autoPlay playsInline />
+        <audio ref={audioRef} autoPlay playsInline controls={status === 'monitoring'} style={{ marginTop: 16, width: '100%', display: status === 'monitoring' ? 'block' : 'none' }} />
       </CardContent>
     </Card>
   );
