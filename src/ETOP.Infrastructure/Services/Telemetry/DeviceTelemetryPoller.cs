@@ -18,8 +18,13 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<DeviceTelemetryPoller> _logger;
 
-    private static readonly TimeSpan IdleInterval = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan ActiveCallInterval = TimeSpan.FromSeconds(1);
+    // Adaptive polling intervals
+    private static readonly TimeSpan IdlePollInterval = TimeSpan.FromSeconds(300);    // 5 min - general poll
+    private static readonly TimeSpan ActiveCallPollInterval = TimeSpan.FromSeconds(5); // 5s - general poll during call
+    private static readonly TimeSpan CsqIdleInterval = TimeSpan.FromSeconds(300);      // 5 min - signal quality
+    private static readonly TimeSpan CsqActiveInterval = TimeSpan.FromSeconds(10);     // 10s - signal quality during call
+    private static readonly TimeSpan CregInterval = TimeSpan.FromSeconds(900);         // 15 min - network registration
+    private static readonly TimeSpan CpinInterval = TimeSpan.FromSeconds(1800);        // 30 min - SIM status
 
     private readonly ConcurrentDictionary<Guid, DevicePollState> _deviceStates = new();
 
@@ -36,8 +41,9 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _logger.LogInformation(
-            "Device Telemetry Poller started. Idle: {Idle}s, Active call: {Active}s",
-            IdleInterval.TotalSeconds, ActiveCallInterval.TotalSeconds);
+            "Device Telemetry Poller started. Idle: {Idle}s, Active call: {Active}s, CSQ idle: {CsqIdle}s, CSQ active: {CsqActive}s",
+            IdlePollInterval.TotalSeconds, ActiveCallPollInterval.TotalSeconds,
+            CsqIdleInterval.TotalSeconds, CsqActiveInterval.TotalSeconds);
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -62,7 +68,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error in telemetry poller");
-                await Task.Delay(IdleInterval, stoppingToken);
+                await Task.Delay(IdlePollInterval, stoppingToken);
             }
         }
 
@@ -97,7 +103,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 
             if (CommandsInProgress.ContainsKey(device.Id))
             {
-                state.NextPollAt = now + TimeSpan.FromSeconds(2);
+                state.NextPollAt = now + TimeSpan.FromSeconds(5);
                 continue;
             }
 
@@ -106,22 +112,23 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                 var wasInCall = state.IsInCall;
                 await PollDeviceAsync(device, state, adapterHost, adapterRegistry, telemetryRepo, context, cancellationToken);
 
-                state.NextPollAt = now + (state.IsInCall ? ActiveCallInterval : IdleInterval);
+                state.NextPollAt = now + (state.IsInCall ? ActiveCallPollInterval : IdlePollInterval);
 
                 if (state.IsInCall != wasInCall)
                 {
                     _logger.LogInformation(
-                        "Device {DeviceName} call state changed: {OldState} -> {NewState}. Poll interval: {Interval}s",
+                        "Device {DeviceName} call state changed: {OldState} -> {NewState}. Poll interval: {Interval}s, CSQ interval: {CsqInterval}s",
                         device.DeviceName,
                         wasInCall ? "ACTIVE" : "IDLE",
                         state.IsInCall ? "ACTIVE" : "IDLE",
-                        state.IsInCall ? ActiveCallInterval.TotalSeconds : IdleInterval.TotalSeconds);
+                        state.IsInCall ? ActiveCallPollInterval.TotalSeconds : IdlePollInterval.TotalSeconds,
+                        state.IsInCall ? CsqActiveInterval.TotalSeconds : CsqIdleInterval.TotalSeconds);
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Failed to poll device {DeviceName}", device.DeviceName);
-                state.NextPollAt = now + IdleInterval;
+                state.NextPollAt = now + IdlePollInterval;
             }
         }
 
@@ -159,7 +166,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 
         if (CommandsInProgress.ContainsKey(device.Id)) return;
 
-        // CPAS - Phone Activity Status
+        // CPAS - Phone Activity Status (always send, low battery impact)
         var cpasResponse = await SendCommand(connection, "CPAS", cancellationToken);
         int cpasValue = 0;
         if (cpasResponse != null && cpasResponse.Contains("OK"))
@@ -168,25 +175,6 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             cpasValue = ParseCpasResponse(data);
             telemetryBatch.Add(new TelemetryStream(
                 device.Id, "call-status", "phone-activity", cpasValue, "status", timestamp, 0, 4));
-        }
-
-        // CSQ - Signal Quality
-        var csqResponse = await SendCommand(connection, "CSQ", cancellationToken);
-        if (csqResponse != null && csqResponse.Contains("OK"))
-        {
-            var data = ExtractData(csqResponse);
-            var csqParts = data.Split(':', StringSplitOptions.RemoveEmptyEntries);
-            var valueStr = csqParts.Length > 1 ? csqParts[^1].Trim() : data.Trim();
-            var parts = valueStr.Split(',', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length >= 2 &&
-                int.TryParse(parts[0].Trim(), out int rssi) &&
-                int.TryParse(parts[1].Trim(), out int ber))
-            {
-                telemetryBatch.Add(new TelemetryStream(
-                    device.Id, "signal-quality", "rssi", rssi, "dBm", timestamp, 0, 60));
-                telemetryBatch.Add(new TelemetryStream(
-                    device.Id, "signal-quality", "ber", ber, "%", timestamp, 0, 7));
-            }
         }
 
         // Determine call state from Asterisk (not IsatDock RSSI which never changes
@@ -200,8 +188,35 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                 device.Id, "call-status", "call-active", state.IsInCall ? 1.0 : 0.0, "bool", timestamp, 0, 1));
         }
 
-        // CREG - Network Registration (only in idle mode to reduce traffic)
-        if (!state.IsInCall)
+        // CSQ - Signal Quality (adaptive interval: 10s during call, 5min idle)
+        // CSQ triggers satellite RF measurement - biggest battery drainer
+        var csqDue = state.IsInCall
+            ? state.LastCsqAt + CsqActiveInterval
+            : state.LastCsqAt + CsqIdleInterval;
+        if (timestamp >= csqDue)
+        {
+            var csqResponse = await SendCommand(connection, "CSQ", cancellationToken);
+            if (csqResponse != null && csqResponse.Contains("OK"))
+            {
+                var data = ExtractData(csqResponse);
+                var csqParts = data.Split(':', StringSplitOptions.RemoveEmptyEntries);
+                var valueStr = csqParts.Length > 1 ? csqParts[^1].Trim() : data.Trim();
+                var parts = valueStr.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 2 &&
+                    int.TryParse(parts[0].Trim(), out int rssi) &&
+                    int.TryParse(parts[1].Trim(), out int ber))
+                {
+                    telemetryBatch.Add(new TelemetryStream(
+                        device.Id, "signal-quality", "rssi", rssi, "dBm", timestamp, 0, 60));
+                    telemetryBatch.Add(new TelemetryStream(
+                        device.Id, "signal-quality", "ber", ber, "%", timestamp, 0, 7));
+                }
+            }
+            state.LastCsqAt = timestamp;
+        }
+
+        // CREG - Network Registration (only in idle mode, every 15 min)
+        if (!state.IsInCall && timestamp >= state.LastCregAt + CregInterval)
         {
             var cregResponse = await SendCommand(connection, "CREG", cancellationToken);
             if (cregResponse != null && cregResponse.Contains("OK"))
@@ -214,8 +229,12 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                         device.Id, "network-registration", "registration-status", regStatus, "status", timestamp, 0, 5));
                 }
             }
+            state.LastCregAt = timestamp;
+        }
 
-            // CPIN - SIM Status (only in idle mode)
+        // CPIN - SIM Status (only in idle mode, every 30 min)
+        if (!state.IsInCall && timestamp >= state.LastCpinAt + CpinInterval)
+        {
             var cpinResponse = await SendCommand(connection, "CPIN", cancellationToken);
             if (cpinResponse != null && cpinResponse.Contains("OK"))
             {
@@ -224,6 +243,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                 telemetryBatch.Add(new TelemetryStream(
                     device.Id, "sim-status", "sim-status", simReady, "status", timestamp, 0, 1));
             }
+            state.LastCpinAt = timestamp;
         }
 
         if (telemetryBatch.Count > 0)
@@ -234,12 +254,13 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             await context.SaveChangesAsync(cancellationToken);
 
             _logger.LogDebug(
-                "Polled {DeviceName}: CPAS={Cpas} RSSI={Rssi} BER={Ber} Mode={Mode}",
+                "Polled {DeviceName}: CPAS={Cpas} RSSI={Rssi} BER={Ber} Mode={Mode} CSQdue={CsqDue}",
                 device.DeviceName,
                 state.IsInCall ? "ACTIVE" : "IDLE",
                 telemetryBatch.FirstOrDefault(t => t.MetricName == "rssi")?.Value,
                 telemetryBatch.FirstOrDefault(t => t.MetricName == "ber")?.Value,
-                state.IsInCall ? "FAST(1s)" : "SLOW(30s)");
+                state.IsInCall ? $"FAST({CsqActiveInterval.TotalSeconds}s)" : $"SLOW({CsqIdleInterval.TotalSeconds}s)",
+                state.LastCsqAt);
         }
     }
 
@@ -269,5 +290,8 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
     {
         public DateTime NextPollAt { get; set; }
         public bool IsInCall { get; set; }
+        public DateTime LastCsqAt { get; set; }
+        public DateTime LastCregAt { get; set; }
+        public DateTime LastCpinAt { get; set; }
     }
 }

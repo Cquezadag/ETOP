@@ -429,7 +429,8 @@ public class AsteriskCallService : IAsteriskCallService
 
             if (result != "Success")
             {
-                _logger.LogWarning("AMI Originate failed: {Result}", result);
+                _logger.LogWarning("AMI Originate failed: {Result}. Setting cooldown to prevent rapid retry.", result);
+                LastCallEndedAt = DateTime.UtcNow;
                 return new CallResult
                 {
                     Success = false,
