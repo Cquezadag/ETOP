@@ -61,7 +61,7 @@ const severityColors: Record<string, "default" | "primary" | "secondary" | "erro
 
 function InfoRow({ label, value }: { label: string; value: string | null | undefined }) {
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 1, borderBottom: '1px solid', borderColor: 'rgba(255,255,255,0.06)' }}>
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
       <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{label}</Typography>
       <Typography variant="body2" sx={{ fontWeight: 500, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{value || '-'}</Typography>
     </Box>
@@ -237,7 +237,7 @@ export default function DeviceDetailPage() {
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'center', sm: 'center' }, mb: 2, flexDirection: { xs: 'row', sm: 'row' }, gap: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
-          <IconButton onClick={() => navigate('/devices')} size="small" sx={{ border: '1px solid', borderColor: 'rgba(255,255,255,0.1)', borderRadius: 2, flexShrink: 0 }}>
+          <IconButton onClick={() => navigate('/devices')} size="small" sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, flexShrink: 0 }}>
             <ArrowBackIcon fontSize="small" />
           </IconButton>
           <Box sx={{ minWidth: 0 }}>
@@ -259,8 +259,8 @@ export default function DeviceDetailPage() {
                 height: 28,
                 color: rssi.value >= 20 ? 'success.main' : rssi.value >= 10 ? 'warning.main' : 'error.main',
                 border: '1px solid',
-                borderColor: 'rgba(255,255,255,0.1)',
-                background: 'rgba(255,255,255,0.03)',
+                borderColor: 'divider',
+                background: 'action.hover',
               }}
             />
           )}
@@ -274,15 +274,15 @@ export default function DeviceDetailPage() {
                 height: 28,
                 color: ber.value === 0 ? 'success.main' : 'warning.main',
                 border: '1px solid',
-                borderColor: 'rgba(255,255,255,0.1)',
-                background: 'rgba(255,255,255,0.03)',
+                borderColor: 'divider',
+                background: 'action.hover',
               }}
             />
           )}
-          <Button variant="outlined" size="small" startIcon={<EditIcon />} onClick={() => navigate(`/devices/${id}/edit`)} sx={{ fontSize: '0.7rem', py: 0.5, borderRadius: 2, borderColor: 'rgba(255,255,255,0.12)', display: { xs: 'none', sm: 'flex' } }}>{t('device.edit')}</Button>
+          <Button variant="outlined" size="small" startIcon={<EditIcon />} onClick={() => navigate(`/devices/${id}/edit`)} sx={{ fontSize: '0.7rem', py: 0.5, borderRadius: 2, borderColor: 'divider', display: { xs: 'none', sm: 'flex' } }}>{t('device.edit')}</Button>
           {canDelete && <Button variant="outlined" size="small" color="error" startIcon={<DeleteIcon />} onClick={() => setConfirmOpen(true)} sx={{ fontSize: '0.7rem', py: 0.5, borderRadius: 2, display: { xs: 'none', sm: 'flex' } }}>Delete</Button>}
           {/* Mobile: overflow menu */}
-          <IconButton size="small" sx={{ border: '1px solid', borderColor: 'rgba(255,255,255,0.1)', borderRadius: 2, display: { xs: 'flex', sm: 'none' } }}
+          <IconButton size="small" sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, display: { xs: 'flex', sm: 'none' } }}
             onClick={(e) => { e.currentTarget.setAttribute('aria-controls', 'device-menu'); e.currentTarget.setAttribute('aria-expanded', 'true'); }}>
             <Typography sx={{ fontSize: '1.2rem', lineHeight: 1 }}>⋮</Typography>
           </IconButton>
@@ -320,7 +320,7 @@ export default function DeviceDetailPage() {
       </Box>
 
       {/* Tabs */}
-      <Box sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'rgba(255,255,255,0.06)' }}>
+      <Box sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Tabs
           value={activeTab}
           onChange={(_, v) => setActiveTab(v)}
@@ -353,7 +353,7 @@ export default function DeviceDetailPage() {
       {activeTab === 0 && (
         <>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 2, sm: 3 }, mb: 3 }}>
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📋 {t('device.information')}
               </Typography>
@@ -369,7 +369,7 @@ export default function DeviceDetailPage() {
               <InfoRow label="Last Seen" value={device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : null} />
               <InfoRow label="Created At" value={new Date(device.createdAt).toLocaleString()} />
             </Paper>
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📡 {t('device.recentTelemetry')}
               </Typography>
@@ -402,7 +402,7 @@ export default function DeviceDetailPage() {
             </Paper>
           </Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 2, sm: 3 } }}>
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📨 {t('device.recentCommands')}
               </Typography>
@@ -425,7 +425,7 @@ export default function DeviceDetailPage() {
                 </Box>
               )}
             </Paper>
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 🔔 Active Incidents
               </Typography>
@@ -461,7 +461,7 @@ export default function DeviceDetailPage() {
             {canUpdate && <Button variant="contained" size="small" onClick={() => setShowScheduleForm(!showScheduleForm)} sx={{ borderRadius: 2 }}>{showScheduleForm ? 'Cancel' : '+ New Schedule'}</Button>}
           </Box>
           {showScheduleForm && (
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)' }}>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📅 Scheduled Calls
               </Typography>
@@ -532,18 +532,18 @@ export default function DeviceDetailPage() {
             <Typography variant="caption" color="text.secondary">{(recordings as any[]).length} recordings</Typography>
           </Box>
           {isRecordingsLoading ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4, border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4, border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
               <CircularProgress size={24} />
               <Typography variant="body2" sx={{ ml: 2, color: 'text.secondary' }}>Loading recordings...</Typography>
             </Box>
           ) : (recordings as any[]).length === 0 ? (
-            <Paper elevation={0} sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'rgba(255,255,255,0.08)', borderRadius: 3 }}>
+            <Paper elevation={0} sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
               <Typography variant="body2" color="text.secondary">No recordings yet. Configure MixMonitor on Asterisk to enable automatic recording.</Typography>
             </Paper>
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {(recordings as any[]).map((rec: any) => (
-                <Paper key={rec.id} elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)', transition: 'all 0.2s ease', '&:hover': { borderColor: 'rgba(255,255,255,0.15)' } }}>
+                <Paper key={rec.id} elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'background.paper', transition: 'all 0.2s ease', '&:hover': { borderColor: 'rgba(255,255,255,0.15)' } }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                       <Chip label={rec.status} size="small" color={rec.status === 'Completed' ? 'success' : rec.status === 'Recording' ? 'warning' : 'error'} sx={{ fontWeight: 600, fontSize: '0.7rem' }} />

@@ -104,9 +104,9 @@ export default function RolesPage() {
   ) || [];
 
   return (
-    <Box>
+    <Box sx={{ px: { xs: 2, sm: 3 } }}>
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, gap: 2, mb: 4 }}>
-        <Typography variant="h4" sx={{ fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Typography variant="h4" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
           <SecurityIcon fontSize="large" color="primary" />
           {t('roles.title')}
         </Typography>
@@ -196,7 +196,7 @@ export default function RolesPage() {
                 <Box sx={{ p: 3, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.default', borderTopLeftRadius: 12, borderTopRightRadius: 12 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <Box>
-                      <Typography variant="h5" sx={{ fontWeight: 'bold' }}>{selectedRole.name}</Typography>
+                      <Typography variant="h5" sx={{ fontWeight: 700 }}>{selectedRole.name}</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
                         {selectedRole.description || 'Sin descripciÃ³n'}
                       </Typography>
