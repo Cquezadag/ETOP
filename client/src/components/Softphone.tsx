@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Card, CardContent, Typography, Chip, IconButton, CircularProgress } from '@mui/material';
 import SettingsInputAntennaIcon from '@mui/icons-material/SettingsInputAntenna';
@@ -15,18 +15,16 @@ interface SoftphoneProps {
 
 export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
   const { t } = useTranslation();
-  const prevIsInCall = useRef(false);
 
   const { status, error, muted, connect, disconnect, toggleMute } = useAudioStream({});
 
   useEffect(() => {
-    if (isInCall && !prevIsInCall.current && activeChannel) {
+    if (isInCall && activeChannel && status === 'disconnected') {
       connect(activeChannel);
-    } else if (!isInCall && prevIsInCall.current) {
+    } else if (!isInCall && status !== 'disconnected') {
       disconnect();
     }
-    prevIsInCall.current = isInCall;
-  }, [isInCall, activeChannel, connect, disconnect]);
+  }, [isInCall, activeChannel, status, connect, disconnect]);
 
   const statusColor: Record<string, 'default' | 'info' | 'success' | 'warning' | 'error'> = {
     disconnected: 'default',

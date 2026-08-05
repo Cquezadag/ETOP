@@ -41,6 +41,7 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
       wsRef.current = ws;
 
       const audioContext = new AudioContext({ sampleRate: 8000 });
+      await audioContext.resume();
       audioContextRef.current = audioContext;
 
       const gainNode = audioContext.createGain();
@@ -48,7 +49,8 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
       gainNodeRef.current = gainNode;
 
       ws.onopen = () => {
-        console.log('[AudioStream] WebSocket connected');
+        console.log('[AudioStream] WebSocket connected, waiting for metadata...');
+        updateStatus('connecting');
       };
 
       ws.onmessage = (event) => {
