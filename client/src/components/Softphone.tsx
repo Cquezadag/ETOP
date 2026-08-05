@@ -1,12 +1,10 @@
-import React, { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Box, Card, CardContent, Typography, Chip, IconButton, CircularProgress } from '@mui/material';
-import SettingsInputAntennaIcon from '@mui/icons-material/SettingsInputAntenna';
-import PhoneInTalkIcon from '@mui/icons-material/PhoneInTalk';
-import PhoneDisabledIcon from '@mui/icons-material/PhoneDisabled';
-import VolumeUpIcon from '@mui/icons-material/VolumeUp';
-import VolumeOffIcon from '@mui/icons-material/VolumeOff';
-import { useAudioStream } from '../hooks/useAudioStream';
+﻿import React, { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { Box, Typography, IconButton, CircularProgress, alpha, useTheme } from "@mui/material";
+import SettingsInputAntennaIcon from "@mui/icons-material/SettingsInputAntenna";
+import VolumeUpIcon from "@mui/icons-material/VolumeUp";
+import VolumeOffIcon from "@mui/icons-material/VolumeOff";
+import { useAudioStream } from "../hooks/useAudioStream";
 
 interface SoftphoneProps {
   isInCall: boolean;
@@ -15,88 +13,104 @@ interface SoftphoneProps {
 
 export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
   const { t } = useTranslation();
-
+  const theme = useTheme();
   const { status, error, muted, connect, disconnect, toggleMute } = useAudioStream({});
 
   useEffect(() => {
-    if (isInCall && activeChannel && status === 'disconnected') {
+    if (isInCall && activeChannel && status === "disconnected") {
       connect(activeChannel);
-    } else if (!isInCall && status !== 'disconnected') {
+    } else if (!isInCall && status !== "disconnected") {
       disconnect();
     }
   }, [isInCall, activeChannel, status, connect, disconnect]);
 
-  const statusColor: Record<string, 'default' | 'info' | 'success' | 'warning' | 'error'> = {
-    disconnected: 'default',
-    connecting: 'info',
-    streaming: 'success',
-    error: 'error',
-  };
-
-  const statusLabel: Record<string, string> = {
-    disconnected: t('softphone.disconnected') || 'Disconnected',
-    connecting: t('softphone.connecting') || 'Connecting...',
-    streaming: t('softphone.monitoringAudio') || 'Listening...',
-    error: t('softphone.error') || 'Error',
-  };
+  const isStreaming = status === "streaming";
+  const isConnecting = status === "connecting";
+  const statusColor = isStreaming
+    ? theme.palette.success.main
+    : isConnecting
+    ? theme.palette.info.main
+    : theme.palette.text.disabled;
 
   return (
-    <Card elevation={2} sx={{ display: 'flex', flexDirection: 'column' }}>
-      <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, py: { xs: 3, sm: 4 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <SettingsInputAntennaIcon color="primary" />
-          <Typography variant="h6" sx={{ fontWeight: 700 }}>
-            {t('softphone.title')}
-          </Typography>
-        </Box>
-
-        {error && (
-          <Typography variant="body2" color="error" sx={{ textAlign: 'center' }}>
-            {error}
-          </Typography>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1.5,
+        px: 2,
+        py: 1,
+        borderRadius: 2,
+        border: "1px solid",
+        borderColor: isStreaming
+          ? alpha(theme.palette.success.main, 0.3)
+          : alpha(theme.palette.divider, 0.5),
+        background: isStreaming
+          ? alpha(theme.palette.success.main, 0.06)
+          : alpha(theme.palette.background.paper, 0.5),
+        backdropFilter: "blur(8px)",
+        transition: "all 0.3s ease",
+        minWidth: 0,
+      }}
+    >
+      <Box sx={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
+        {isConnecting ? (
+          <CircularProgress size={16} color="info" />
+        ) : (
+          <SettingsInputAntennaIcon sx={{ fontSize: 16, color: statusColor }} />
         )}
+      </Box>
 
-        <Chip
-          icon={status === 'streaming' ? <PhoneInTalkIcon /> : status === 'connecting' ? <CircularProgress size={16} /> : <PhoneDisabledIcon />}
-          label={statusLabel[status]}
-          color={statusColor[status]}
-          variant="outlined"
-          sx={{ fontWeight: 600, fontSize: '0.9rem', px: 1 }}
-        />
+      <Typography
+        variant="caption"
+        sx={{
+          fontWeight: 600,
+          color: statusColor,
+          fontSize: "0.7rem",
+          whiteSpace: "nowrap",
+          flex: 1,
+          minWidth: 0,
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+        }}
+      >
+        {isStreaming
+          ? t("softphone.monitoringAudio") || "Audio activo"
+          : isConnecting
+          ? t("softphone.connecting") || "Conectando..."
+          : t("softphone.disconnected") || "Softphone desconectado"}
+      </Typography>
 
-        <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
-          {isInCall
-            ? status === 'streaming'
-              ? (t('softphone.monitoringAudio') || 'Listening to live audio...')
-              : (t('softphone.connecting') || 'Connecting to audio stream...')
-            : (t('softphone.waiting') || 'Waiting for an active call...')}
+      {isStreaming && (
+        <IconButton
+          onClick={toggleMute}
+          size="small"
+          sx={{
+            width: 28,
+            height: 28,
+            flexShrink: 0,
+            color: muted ? "error.main" : "success.main",
+            border: "1px solid",
+            borderColor: muted ? "error.main" : "success.main",
+            borderRadius: 1.5,
+            "&:hover": {
+              background: muted
+                ? alpha(theme.palette.error.main, 0.1)
+                : alpha(theme.palette.success.main, 0.1),
+            },
+          }}
+        >
+          {muted ? <VolumeOffIcon sx={{ fontSize: 14 }} /> : <VolumeUpIcon sx={{ fontSize: 14 }} />}
+        </IconButton>
+      )}
+
+      {error && (
+        <Typography variant="caption" color="error" sx={{ fontSize: "0.65rem", flexShrink: 0 }}>
+          {error}
         </Typography>
+      )}
 
-        {status === 'streaming' && (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-            <IconButton
-              onClick={toggleMute}
-              color={muted ? 'error' : 'success'}
-              size="large"
-              sx={{
-                width: 64, height: 64,
-                border: '2px solid',
-                borderColor: muted ? 'error.main' : 'success.main',
-                '&:hover': { borderColor: muted ? 'error.dark' : 'success.dark' }
-              }}
-            >
-              {muted ? <VolumeOffIcon sx={{ fontSize: 32 }} /> : <VolumeUpIcon sx={{ fontSize: 32 }} />}
-            </IconButton>
-            <Typography variant="body2" color={muted ? 'error' : 'success.main'} sx={{ fontWeight: 600 }}>
-              {muted
-                ? (t('softphone.clickToUnmute') || 'Click speaker to enable audio')
-                : (t('softphone.monitoringAudio') || 'Listening...')}
-            </Typography>
-          </Box>
-        )}
-
-        <audio autoPlay playsInline style={{ display: 'none' }} />
-      </CardContent>
-    </Card>
+      <audio autoPlay playsInline style={{ display: "none" }} />
+    </Box>
   );
 }

@@ -100,7 +100,7 @@ export default function Dialpad({
       </Box>
 
       {/* Dialpad grid - circular buttons */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: { xs: 1, sm: 1.2 }, mb: 2 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: { xs: 0.75, sm: 1 }, mb: 1.5 }}>
         {keys.map(key => (
           <Button
             key={key}
@@ -109,10 +109,10 @@ export default function Dialpad({
             disabled={isInCall}
             sx={{
               minWidth: 0,
-              py: { xs: 1.2, sm: 1.5 },
+              py: { xs: 0.8, sm: 1 },
               borderRadius: '50%',
               aspectRatio: '1',
-              fontSize: { xs: '1rem', sm: '1.125rem' },
+              fontSize: { xs: '0.9rem', sm: '1rem' },
               fontWeight: 500,
               borderColor: 'rgba(255,255,255,0.12)',
               color: 'text.primary',
@@ -169,8 +169,8 @@ export default function Dialpad({
     <Paper
       elevation={0}
       sx={{
-        p: 2.5,
-        width: 360,
+        p: 2,
+        width: 300,
         border: '1px solid',
         borderColor: isInCall ? 'success.main' : 'divider',
         borderRadius: 4,
