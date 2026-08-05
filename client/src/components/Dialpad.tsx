@@ -141,7 +141,7 @@ export default function Dialpad({
     </Box>
   );
 
-  // Mobile: collapsible bottom sheet style
+  // Mobile: regular card (scrolls with page)
   if (isMobile) {
     return (
       <Paper
@@ -149,48 +149,17 @@ export default function Dialpad({
         sx={{
           width: '100%',
           border: '1px solid',
-          borderColor: isInCall ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)',
-          borderRadius: expanded ? '24px 24px 0 0' : 4,
+          borderColor: isInCall ? 'success.main' : 'divider',
+          borderRadius: 4,
           background: isInCall
             ? 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)'
-            : 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
+            : 'background.paper',
           transition: 'all 0.3s ease',
-          position: 'fixed',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1000,
         }}
       >
-        {/* Collapsed header - always visible */}
-        <Box
-          onClick={() => setExpanded(!expanded)}
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            p: 1.5,
-            cursor: 'pointer',
-            borderBottom: expanded ? '1px solid rgba(255,255,255,0.08)' : 'none',
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <PhoneIcon sx={{ color: isInCall ? 'success.main' : 'primary.main', fontSize: '1.2rem' }} />
-            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: '0.85rem' }}>
-              {isInCall ? t('dialer.hangUp') : (phoneNumber || t('dialer.enterNumber'))}
-            </Typography>
-          </Box>
-          <IconButton size="small" sx={{ color: 'text.secondary' }}>
-            {expanded ? <ExpandMoreIcon /> : <ExpandLessIcon />}
-          </IconButton>
+        <Box sx={{ p: 1.5 }}>
+          {dialpadContent}
         </Box>
-
-        {/* Expandable dialpad */}
-        <Collapse in={expanded}>
-          <Box sx={{ p: 1.5 }}>
-            {dialpadContent}
-          </Box>
-        </Collapse>
       </Paper>
     );
   }
@@ -203,11 +172,11 @@ export default function Dialpad({
         p: 2.5,
         width: 360,
         border: '1px solid',
-        borderColor: isInCall ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)',
+        borderColor: isInCall ? 'success.main' : 'divider',
         borderRadius: 4,
         background: isInCall
           ? 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)'
-          : 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)',
+          : 'background.paper',
         transition: 'all 0.3s ease',
       }}
     >
