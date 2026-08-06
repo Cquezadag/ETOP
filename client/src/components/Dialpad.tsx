@@ -141,7 +141,7 @@ export default function Dialpad({
     </Box>
   );
 
-  // Mobile: regular card (scrolls with page)
+  // Mobile: full width card
   if (isMobile) {
     return (
       <Paper
@@ -150,7 +150,7 @@ export default function Dialpad({
           width: '100%',
           border: '1px solid',
           borderColor: isInCall ? 'success.main' : 'divider',
-          borderRadius: 4,
+          borderRadius: 3,
           background: isInCall
             ? 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)'
             : 'background.paper',
@@ -164,16 +164,16 @@ export default function Dialpad({
     );
   }
 
-  // Desktop: regular card
+  // Desktop: full width card
   return (
     <Paper
       elevation={0}
       sx={{
         p: 2,
-        width: 300,
+        width: '100%',
         border: '1px solid',
         borderColor: isInCall ? 'success.main' : 'divider',
-        borderRadius: 4,
+        borderRadius: 3,
         background: isInCall
           ? 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)'
           : 'background.paper',

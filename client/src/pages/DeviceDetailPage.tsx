@@ -298,8 +298,8 @@ export default function DeviceDetailPage() {
         <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
       </Box>
 
-      {/* Dialpad + Softphone — centered, stacked */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2, maxWidth: 400, mx: 'auto' }}>
+      {/* Dialpad + Softphone — full width, stacked */}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
         <Dialpad
           phoneNumber={phoneNumber}
           setPhoneNumber={setPhoneNumber}
