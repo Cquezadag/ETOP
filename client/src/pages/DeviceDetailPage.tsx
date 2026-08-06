@@ -289,37 +289,30 @@ export default function DeviceDetailPage() {
         </Box>
       </Box>
 
-      {/* Phone Dialpad & Softphone — compact row */}
-      <Box sx={{ display: 'flex', gap: { xs: 2, lg: 3 }, mb: 3, alignItems: 'start', flexDirection: { xs: 'column', lg: 'row' } }}>
-        {/* Dialpad — always visible, compact */}
-        <Box sx={{ width: { xs: '100%', lg: 'auto' } }}>
-          <Dialpad
-            phoneNumber={phoneNumber}
-            setPhoneNumber={setPhoneNumber}
-            isInCall={isInCall}
-            callDuration={callDuration}
-            currentPhoneNumber={currentPhoneNumber}
-            onDial={() => { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }}
-            onHangup={() => { setRecentHangup(true); sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); }}
-            isPending={sendCommandMutation.isPending}
-            pendingCommand={sendCommandMutation.variables?.commandType}
-            formatDuration={formatDuration}
-          />
-        </Box>
-        {/* Softphone — compact status strip */}
-        <Box sx={{ width: { xs: '100%', lg: 'auto' }, flexShrink: 0 }}>
-          <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
-        </Box>
-      </Box>
-
-
-      {/* Stats */}
+      {/* Stats — full width row */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 1, sm: 1.5 }, mb: 3 }}>
         <StatCard label="Total Commands" value={stats.totalCommands} color="#60a5fa" icon="📊" />
         <StatCard label="Commands (24h)" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
         <StatCard label="Successful" value={stats.successfulCommands} color="#22c55e" icon="✅" />
         <StatCard label="Failed" value={stats.failedCommands} color="#ef4444" icon="❌" />
         <StatCard label="Incidents" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
+      </Box>
+
+      {/* Phone Dialpad & Softphone — stacked vertically */}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 3, maxWidth: { xs: '100%', sm: 400 } }}>
+        <Dialpad
+          phoneNumber={phoneNumber}
+          setPhoneNumber={setPhoneNumber}
+          isInCall={isInCall}
+          callDuration={callDuration}
+          currentPhoneNumber={currentPhoneNumber}
+          onDial={() => { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }}
+          onHangup={() => { setRecentHangup(true); sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); }}
+          isPending={sendCommandMutation.isPending}
+          pendingCommand={sendCommandMutation.variables?.commandType}
+          formatDuration={formatDuration}
+        />
+        <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
       </Box>
 
       {/* Tabs */}
