@@ -313,7 +313,7 @@ export default function DeviceDetailPage() {
 
         {/* Right column: Stats + Device Info */}
         <Box sx={{ order: { xs: 1, lg: 2 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {/* Stats grid */}
+          {/* Stats: 2 rows */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(5, 1fr)' }, gap: 1 }}>
             <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
             <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
@@ -322,25 +322,34 @@ export default function DeviceDetailPage() {
             <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
 
-          {/* Device Quick Info */}
-          <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-            <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, fontSize: '0.8rem', color: 'text.secondary' }}>Device Info</Typography>
-            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+          {/* Device Info - rich card */}
+          <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600, fontSize: '0.85rem' }}>📋 Device Information</Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: '1fr 1fr 1fr' }, gap: 2 }}>
+              {[
+                { label: 'Type', value: device.deviceTypeId },
+                { label: 'Model', value: device.model },
+                { label: 'Manufacturer', value: device.manufacturer },
+                { label: 'Firmware', value: device.firmwareVersion },
+                { label: 'Location', value: device.deviceLocation },
+                { label: 'Adapter', value: device.adapterId },
+                { label: 'Serial', value: device.serialNumber },
+                { label: 'Description', value: device.description },
+              ].filter(item => item.value).map((item) => (
+                <Box key={item.label}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>{item.label}</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem', mt: 0.25 }}>{item.value}</Typography>
+                </Box>
+              ))}
+            </Box>
+            <Box sx={{ mt: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'divider', display: 'flex', gap: 3 }}>
               <Box>
-                <Typography variant="caption" color="text.secondary">Type</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{device.deviceTypeId || '-'}</Typography>
-              </Box>
-              <Box>
-                <Typography variant="caption" color="text.secondary">Model</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{device.model || '-'}</Typography>
-              </Box>
-              <Box>
-                <Typography variant="caption" color="text.secondary">Location</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{device.deviceLocation || '-'}</Typography>
-              </Box>
-              <Box>
-                <Typography variant="caption" color="text.secondary">Last Seen</Typography>
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>Last Seen</Typography>
                 <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : '-'}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>Created</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{new Date(device.createdAt).toLocaleString()}</Typography>
               </Box>
             </Box>
           </Paper>
