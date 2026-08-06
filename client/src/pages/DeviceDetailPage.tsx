@@ -73,24 +73,24 @@ function StatCard({ label, value, color, icon }: { label: string; value: number 
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 0.75, sm: 1.5 },
+        p: { xs: 0.5, sm: 1 },
         textAlign: 'center',
         border: '1px solid',
         borderColor: `${color}30`,
-        borderRadius: 2,
+        borderRadius: 1.5,
         background: `linear-gradient(135deg, ${color}08 0%, ${color}03 100%)`,
         transition: 'all 0.2s ease-in-out',
         cursor: 'pointer',
         '&:hover': {
-          transform: 'translateY(-2px)',
-          boxShadow: `0 8px 25px ${color}20`,
+          transform: 'translateY(-1px)',
+          boxShadow: `0 4px 12px ${color}20`,
           borderColor: `${color}60`,
         },
       }}
     >
-      {icon && <Typography sx={{ fontSize: { xs: '0.9rem', sm: '1.2rem' }, mb: 0.25 }}>{icon}</Typography>}
-      <Typography variant="h5" sx={{ fontWeight: 800, color, fontSize: { xs: '1rem', sm: '1.5rem' } }}>{value}</Typography>
-      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.55rem', sm: '0.65rem' }, fontWeight: 500, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Typography>
+      {icon && <Typography sx={{ fontSize: { xs: '0.75rem', sm: '1rem' }, mb: 0 }}>{icon}</Typography>}
+      <Typography variant="body1" sx={{ fontWeight: 800, color, fontSize: { xs: '0.85rem', sm: '1.1rem' } }}>{value}</Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.5rem', sm: '0.6rem' }, fontWeight: 500, textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</Typography>
     </Paper>
   );
 }
@@ -312,9 +312,9 @@ export default function DeviceDetailPage() {
         </Box>
 
         {/* Right column: Stats + Device Info */}
-        <Box sx={{ order: { xs: 1, lg: 2 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {/* Stats: 2 rows */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(5, 1fr)' }, gap: 1 }}>
+        <Box sx={{ order: { xs: 1, lg: 2 }, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 2 } }}>
+          {/* Stats: compact on mobile */}
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(5, 1fr)', sm: 'repeat(5, 1fr)' }, gap: { xs: 0.5, sm: 1 } }}>
             <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
             <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
             <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
@@ -322,10 +322,10 @@ export default function DeviceDetailPage() {
             <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
 
-          {/* Device Info - rich card */}
-          <Paper elevation={0} sx={{ p: 2.5, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-            <Typography variant="subtitle2" sx={{ mb: 1.5, fontWeight: 600, fontSize: '0.85rem' }}>📋 Device Information</Typography>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: '1fr 1fr 1fr' }, gap: 2 }}>
+          {/* Device Info - compact list on mobile */}
+          <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, fontSize: '0.8rem' }}>📋 {t('device.information')}</Typography>
+            <Box sx={{ display: { xs: 'block', md: 'grid' }, gridTemplateColumns: { md: '1fr 1fr 1fr' }, gap: { xs: 0.5, md: 2 } }}>
               {[
                 { label: 'Type', value: device.deviceTypeId },
                 { label: 'Model', value: device.model },
@@ -336,20 +336,20 @@ export default function DeviceDetailPage() {
                 { label: 'Serial', value: device.serialNumber },
                 { label: 'Description', value: device.description },
               ].filter(item => item.value).map((item) => (
-                <Box key={item.label}>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>{item.label}</Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem', mt: 0.25 }}>{item.value}</Typography>
+                <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.5, borderBottom: '1px solid', borderColor: 'rgba(255,255,255,0.06)' }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>{item.label}</Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 500, fontSize: '0.7rem', textAlign: 'right', maxWidth: '60%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.value}</Typography>
                 </Box>
               ))}
             </Box>
-            <Box sx={{ mt: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'divider', display: 'flex', gap: 3 }}>
-              <Box>
+            <Box sx={{ mt: 1, pt: 1, borderTop: '1px solid', borderColor: 'divider', display: 'flex', gap: { xs: 2, md: 3 }, flexDirection: { xs: 'column', sm: 'row' } }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                 <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>Last Seen</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : '-'}</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 500, fontSize: '0.7rem' }}>{device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : '-'}</Typography>
               </Box>
-              <Box>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                 <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem' }}>Created</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{new Date(device.createdAt).toLocaleString()}</Typography>
+                <Typography variant="caption" sx={{ fontWeight: 500, fontSize: '0.7rem' }}>{new Date(device.createdAt).toLocaleString()}</Typography>
               </Box>
             </Box>
           </Paper>
