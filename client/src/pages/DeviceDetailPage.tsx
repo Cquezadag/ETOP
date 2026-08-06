@@ -289,11 +289,11 @@ export default function DeviceDetailPage() {
         </Box>
       </Box>
 
-      {/* Main Content: 2-column layout on desktop, stacked on mobile */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '320px 1fr' }, gap: { xs: 2, lg: 3 }, mb: 3, alignItems: 'start' }}>
-        
-        {/* Left column: Dialpad + Softphone */}
-        <Box sx={{ order: { xs: 2, lg: 1 } }}>
+      {/* Main Content: Dialpad + KPIs in a row on desktop, stacked on mobile */}
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: { xs: 1.5, lg: 2 }, mb: 1.5, alignItems: { lg: 'start' } }}>
+
+        {/* Left: Dialpad */}
+        <Box sx={{ order: { xs: 2, lg: 1 }, flex: { lg: '0 0 300px' } }}>
           <Dialpad
             phoneNumber={phoneNumber}
             setPhoneNumber={setPhoneNumber}
@@ -311,17 +311,13 @@ export default function DeviceDetailPage() {
           </Box>
         </Box>
 
-        {/* Right column: Stats + Device Info */}
-        <Box sx={{ order: { xs: 1, lg: 2 }, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 2 } }}>
-          {/* Stats: compact on mobile */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(5, 1fr)', sm: 'repeat(5, 1fr)' }, gap: { xs: 0.5, sm: 1 } }}>
-            <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
-            <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
-            <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
-            <StatCard label="Fail" value={stats.failedCommands} color="#ef4444" icon="❌" />
-            <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
-          </Box>
-
+        {/* Right: KPIs - fills remaining space */}
+        <Box sx={{ order: { xs: 1, lg: 2 }, flex: 1, display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: { xs: 0.5, sm: 1 } }}>
+          <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
+          <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
+          <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
+          <StatCard label="Fail" value={stats.failedCommands} color="#ef4444" icon="❌" />
+          <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
         </Box>
       </Box>
 
