@@ -73,11 +73,11 @@ function StatCard({ label, value, color, icon }: { label: string; value: number 
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 1.5, sm: 2 },
+        p: { xs: 0.75, sm: 1.5 },
         textAlign: 'center',
         border: '1px solid',
         borderColor: `${color}30`,
-        borderRadius: 3,
+        borderRadius: 2,
         background: `linear-gradient(135deg, ${color}08 0%, ${color}03 100%)`,
         transition: 'all 0.2s ease-in-out',
         cursor: 'pointer',
@@ -88,9 +88,9 @@ function StatCard({ label, value, color, icon }: { label: string; value: number 
         },
       }}
     >
-      {icon && <Typography sx={{ fontSize: '1.5rem', mb: 0.5 }}>{icon}</Typography>}
-      <Typography variant="h4" sx={{ fontWeight: 800, color, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{value}</Typography>
-      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' }, fontWeight: 500, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Typography>
+      {icon && <Typography sx={{ fontSize: { xs: '0.9rem', sm: '1.2rem' }, mb: 0.25 }}>{icon}</Typography>}
+      <Typography variant="h5" sx={{ fontWeight: 800, color, fontSize: { xs: '1rem', sm: '1.5rem' } }}>{value}</Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.55rem', sm: '0.65rem' }, fontWeight: 500, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Typography>
     </Paper>
   );
 }
@@ -289,17 +289,17 @@ export default function DeviceDetailPage() {
         </Box>
       </Box>
 
-      {/* Stats — full width row */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 1, sm: 1.5 }, mb: 3 }}>
-        <StatCard label="Total Commands" value={stats.totalCommands} color="#60a5fa" icon="📊" />
-        <StatCard label="Commands (24h)" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
-        <StatCard label="Successful" value={stats.successfulCommands} color="#22c55e" icon="✅" />
-        <StatCard label="Failed" value={stats.failedCommands} color="#ef4444" icon="❌" />
-        <StatCard label="Incidents" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
+      {/* Stats — compact cards, centered */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(5, 1fr)', sm: 'repeat(5, 1fr)' }, gap: { xs: 0.5, sm: 1 }, mb: 2 }}>
+        <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
+        <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
+        <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
+        <StatCard label="Fail" value={stats.failedCommands} color="#ef4444" icon="❌" />
+        <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
       </Box>
 
-      {/* Phone Dialpad & Softphone — stacked vertically */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mb: 3, maxWidth: { xs: '100%', sm: 400 } }}>
+      {/* Dialpad + Softphone — centered, stacked */}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2, maxWidth: 400, mx: 'auto' }}>
         <Dialpad
           phoneNumber={phoneNumber}
           setPhoneNumber={setPhoneNumber}
