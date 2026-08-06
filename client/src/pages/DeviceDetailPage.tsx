@@ -289,30 +289,62 @@ export default function DeviceDetailPage() {
         </Box>
       </Box>
 
-      {/* Stats — compact cards, centered */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(5, 1fr)', sm: 'repeat(5, 1fr)' }, gap: { xs: 0.5, sm: 1 }, mb: 2 }}>
-        <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
-        <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
-        <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
-        <StatCard label="Fail" value={stats.failedCommands} color="#ef4444" icon="❌" />
-        <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
-      </Box>
+      {/* Main Content: 2-column layout on desktop, stacked on mobile */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '320px 1fr' }, gap: { xs: 2, lg: 3 }, mb: 3, alignItems: 'start' }}>
+        
+        {/* Left column: Dialpad + Softphone */}
+        <Box sx={{ order: { xs: 2, lg: 1 } }}>
+          <Dialpad
+            phoneNumber={phoneNumber}
+            setPhoneNumber={setPhoneNumber}
+            isInCall={isInCall}
+            callDuration={callDuration}
+            currentPhoneNumber={currentPhoneNumber}
+            onDial={() => { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }}
+            onHangup={() => { setRecentHangup(true); sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); }}
+            isPending={sendCommandMutation.isPending}
+            pendingCommand={sendCommandMutation.variables?.commandType}
+            formatDuration={formatDuration}
+          />
+          <Box sx={{ mt: 1.5 }}>
+            <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
+          </Box>
+        </Box>
 
-      {/* Dialpad + Softphone — full width, stacked */}
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
-        <Dialpad
-          phoneNumber={phoneNumber}
-          setPhoneNumber={setPhoneNumber}
-          isInCall={isInCall}
-          callDuration={callDuration}
-          currentPhoneNumber={currentPhoneNumber}
-          onDial={() => { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }}
-          onHangup={() => { setRecentHangup(true); sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); }}
-          isPending={sendCommandMutation.isPending}
-          pendingCommand={sendCommandMutation.variables?.commandType}
-          formatDuration={formatDuration}
-        />
-        <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
+        {/* Right column: Stats + Device Info */}
+        <Box sx={{ order: { xs: 1, lg: 2 }, display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {/* Stats grid */}
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(5, 1fr)' }, gap: 1 }}>
+            <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
+            <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
+            <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
+            <StatCard label="Fail" value={stats.failedCommands} color="#ef4444" icon="❌" />
+            <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
+          </Box>
+
+          {/* Device Quick Info */}
+          <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600, fontSize: '0.8rem', color: 'text.secondary' }}>Device Info</Typography>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Type</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{device.deviceTypeId || '-'}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Model</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{device.model || '-'}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Location</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{device.deviceLocation || '-'}</Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Last Seen</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 500, fontSize: '0.8rem' }}>{device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : '-'}</Typography>
+              </Box>
+            </Box>
+          </Paper>
+        </Box>
       </Box>
 
       {/* Tabs */}
