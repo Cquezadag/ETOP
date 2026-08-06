@@ -62,12 +62,12 @@ export default function Layout() {
   };
 
   const navItems = [
-    { to: '/', label: t('nav.dashboard'), icon: <SpeedIcon />, permission: '' },
-    { to: '/devices', label: t('nav.devices'), icon: <RouterIcon />, permission: 'device:read' },
-    { to: '/rules', label: t('nav.alertRules'), icon: <RuleIcon />, permission: 'alarm:read' },
-    { to: '/notifications', label: t('nav.notifications'), icon: <NotificationsIcon />, permission: 'alarm:read' },
-    { to: '/users', label: t('nav.users'), icon: <GroupIcon />, permission: 'user:read' },
-    { to: '/roles', label: t('nav.roles', 'Roles'), icon: <SecurityIcon />, permission: 'role:read' },
+    { to: '/', label: t('nav.dashboard'), permission: '' },
+    { to: '/devices', label: t('nav.devices'), permission: 'device:read' },
+    { to: '/rules', label: t('nav.alertRules'), permission: 'alarm:read' },
+    { to: '/notifications', label: t('nav.notifications'), permission: 'alarm:read' },
+    { to: '/users', label: t('nav.users'), permission: 'user:read' },
+    { to: '/roles', label: t('nav.roles', 'Roles'), permission: 'role:read' },
   ];
 
   const visibleNavItems = navItems.filter(item => !item.permission || hasPermission(item.permission));
@@ -116,13 +116,9 @@ export default function Layout() {
                     backgroundColor: 'primary.main',
                     color: 'primary.contrastText',
                     '&:hover': { backgroundColor: 'primary.dark' },
-                    '& .MuiListItemIcon-root': { color: 'primary.contrastText' },
                   },
                 }}
               >
-                <ListItemIcon sx={{ minWidth: 40, color: isActive ? 'inherit' : 'text.secondary' }}>
-                  {item.icon}
-                </ListItemIcon>
                 <ListItemText primary={item.label} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem', fontWeight: isActive ? 600 : 400 } }} />
               </ListItemButton>
             </ListItem>
@@ -133,25 +129,16 @@ export default function Layout() {
       <List sx={{ px: 1, pt: 1 }}>
         <ListItem disablePadding>
           <ListItemButton onClick={toggleTheme} sx={{ borderRadius: 2 }}>
-            <ListItemIcon sx={{ minWidth: 40, color: 'text.secondary' }}>
-              {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
-            </ListItemIcon>
             <ListItemText primary={mode === 'light' ? t('theme.dark', 'Dark Mode') : t('theme.light', 'Light Mode')} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
           </ListItemButton>
         </ListItem>
         <ListItem disablePadding>
           <ListItemButton onClick={(e) => { handleOpenLangMenu(e); setMobileOpen(false); }} sx={{ borderRadius: 2 }}>
-            <ListItemIcon sx={{ minWidth: 40, color: 'text.secondary' }}>
-              <PublicIcon />
-            </ListItemIcon>
             <ListItemText primary={`${t('nav.language', 'Language')}: ${i18n.language.toUpperCase()}`} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
           </ListItemButton>
         </ListItem>
         <ListItem disablePadding>
           <ListItemButton onClick={() => { handleLogout(); setMobileOpen(false); }} sx={{ borderRadius: 2, color: 'error.main' }}>
-            <ListItemIcon sx={{ minWidth: 40, color: 'error.main' }}>
-              <LogoutIcon />
-            </ListItemIcon>
             <ListItemText primary={t('nav.signOut')} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
           </ListItemButton>
         </ListItem>
@@ -183,7 +170,7 @@ export default function Layout() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <AppBar position="sticky" color="default" elevation={0} sx={{ backgroundColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.85)', backdropFilter: 'blur(12px)', borderBottom: '1px solid', borderColor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)' }}>
+      <AppBar position="sticky" color="default" elevation={0} sx={{ backgroundColor: 'transparent', backdropFilter: 'blur(20px) saturate(180%)', borderBottom: 'none' }}>
         <Container maxWidth="xl" disableGutters>
           <Toolbar disableGutters sx={{ justifyContent: 'space-between', px: { xs: 1.5, sm: 3 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -233,7 +220,6 @@ export default function Layout() {
                     <Button
                       variant={isActive ? 'contained' : 'text'}
                       color={isActive ? 'primary' : 'inherit'}
-                      startIcon={item.icon}
                       disableElevation
                       size="small"
                       sx={{
