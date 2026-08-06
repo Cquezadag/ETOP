@@ -322,8 +322,8 @@ export default function DeviceDetailPage() {
             <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
 
-          {/* Device Info - compact list on mobile */}
-          <Paper elevation={0} sx={{ p: { xs: 1, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
+          {/* Device Info - compact list on desktop only (mobile has full version in Overview tab) */}
+          <Paper elevation={0} sx={{ display: { xs: 'none', md: 'block' }, p: { xs: 1, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
             <Typography variant="subtitle2" sx={{ mb: 0.5, fontWeight: 600, fontSize: '0.75rem' }}>📋 {t('device.information')}</Typography>
             <Box sx={{ display: { xs: 'block', md: 'grid' }, gridTemplateColumns: { md: '1fr 1fr 1fr' }, gap: { xs: 0.25, md: 1.5 } }}>
               {[
@@ -389,9 +389,9 @@ export default function DeviceDetailPage() {
 
       {activeTab === 0 && (
         <>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 2, sm: 3 }, mb: 3 }}>
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 1.5, sm: 3 }, mb: 3 }}>
+            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
+              <Typography variant="h6" sx={{ mb: { xs: 1, sm: 2 }, fontWeight: 600, fontSize: { xs: '0.9rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📋 {t('device.information')}
               </Typography>
               <InfoRow label="Device Name" value={device.deviceName} />
