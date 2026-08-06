@@ -290,9 +290,9 @@ export default function DeviceDetailPage() {
       </Box>
 
       {/* Phone Dialpad & Softphone — compact row */}
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '300px 1fr' }, gap: { xs: 2, lg: 3 }, mb: 3, alignItems: 'start' }}>
+      <Box sx={{ display: 'flex', gap: { xs: 2, lg: 3 }, mb: 3, alignItems: 'start', flexDirection: { xs: 'column', lg: 'row' } }}>
         {/* Dialpad — always visible, compact */}
-        <Box sx={{ order: { xs: 2, lg: 1 } }}>
+        <Box sx={{ flex: '0 0 auto' }}>
           <Dialpad
             phoneNumber={phoneNumber}
             setPhoneNumber={setPhoneNumber}
@@ -307,7 +307,7 @@ export default function DeviceDetailPage() {
           />
         </Box>
         {/* Softphone — compact status strip on the right */}
-        <Box sx={{ order: { xs: 1, lg: 2 }, alignSelf: 'center' }}>
+        <Box sx={{ flex: '1 1 auto', minWidth: 0 }}>
           <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
         </Box>
       </Box>
