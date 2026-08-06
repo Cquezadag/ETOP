@@ -326,7 +326,7 @@ export default function DeviceDetailPage() {
       </Box>
 
       {/* Tabs */}
-      <Box sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
+      <Box sx={{ mb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
         <Tabs
           value={activeTab}
           onChange={(_, v) => setActiveTab(v)}
@@ -358,9 +358,10 @@ export default function DeviceDetailPage() {
 
       {activeTab === 0 && (
         <>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 1.5, sm: 3 }, mb: 3 }}>
-            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
-              <Typography variant="h6" sx={{ mb: { xs: 1, sm: 2 }, fontWeight: 600, fontSize: { xs: '0.9rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+          {/* Row 1: Device Info + Recent Commands */}
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 1.5, sm: 2.5 }, mb: 2 }}>
+            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
+              <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📋 {t('device.information')}
               </Typography>
               <InfoRow label="Device Name" value={device.deviceName} />
@@ -375,52 +376,19 @@ export default function DeviceDetailPage() {
               <InfoRow label="Last Seen" value={device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : null} />
               <InfoRow label="Created At" value={new Date(device.createdAt).toLocaleString()} />
             </Paper>
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
-                📡 {t('device.recentTelemetry')}
-              </Typography>
-              {recentTelemetry.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>No telemetry data yet.</Typography>
-              ) : (
-                <Box sx={{ maxHeight: 400, overflowY: 'auto' }}>
-                  <TableContainer>
-                    <Table size="small">
-                      <TableHead><TableRow>
-                        <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Stream</TableCell>
-                        <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' }, display: { xs: 'none', sm: 'table-cell' } }}>Metric</TableCell>
-                        <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }} align="right">Value</TableCell>
-                        <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' }, display: { xs: 'none', md: 'table-cell' } }} align="right">Time</TableCell>
-                      </TableRow></TableHead>
-                      <TableBody>
-                        {recentTelemetry.map((t: any) => (
-                          <TableRow key={t.id}>
-                            <TableCell sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem' } }}>{t.streamName}</TableCell>
-                            <TableCell sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem' }, display: { xs: 'none', sm: 'table-cell' } }}>{t.metricName}</TableCell>
-                            <TableCell align="right" sx={{ color: 'primary.main', fontWeight: 600, fontSize: { xs: '0.75rem', sm: '0.8rem' } }}>{t.value != null ? t.value.toFixed(1) : '-'} {t.unit}</TableCell>
-                            <TableCell align="right" sx={{ color: 'text.secondary', fontSize: { xs: '0.7rem', sm: '0.75rem' }, display: { xs: 'none', md: 'table-cell' } }}>{new Date(t.timestamp).toLocaleTimeString()}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </TableContainer>
-                </Box>
-              )}
-            </Paper>
-          </Box>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 2, sm: 3 } }}>
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
+              <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📨 {t('device.recentCommands')}
               </Typography>
               {recentCommands.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>No commands sent yet.</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>No commands sent yet.</Typography>
               ) : (
-                <Box sx={{ maxHeight: 300, overflowY: 'auto' }}>
+                <Box sx={{ maxHeight: 350, overflowY: 'auto' }}>
                   {recentCommands.map((cmd: any) => (
-                    <Box key={cmd.id} sx={{ py: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
+                    <Box key={cmd.id} sx={{ py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="body2" sx={{ fontWeight: 500, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{cmd.commandType}</Typography>
-                        <Chip label={cmd.status} size="small" color={commandStatusColors[cmd.status] || 'default'} sx={{ fontSize: { xs: '0.65rem', sm: '0.7rem' } }} />
+                        <Typography variant="body2" sx={{ fontWeight: 500, fontSize: { xs: '0.78rem', sm: '0.875rem' } }}>{cmd.commandType}</Typography>
+                        <Chip label={cmd.status} size="small" color={commandStatusColors[cmd.status] || 'default'} sx={{ fontSize: { xs: '0.6rem', sm: '0.7rem' } }} />
                       </Box>
                       <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>
                         {new Date(cmd.sentAt).toLocaleString()} {cmd.executionTime && `(${(cmd.executionTime.totalSeconds || 0).toFixed(1)}s)`}
@@ -431,28 +399,61 @@ export default function DeviceDetailPage() {
                 </Box>
               )}
             </Paper>
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+          </Box>
+
+          {/* Row 2: Telemetry (full width) */}
+          <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', mb: 2 }}>
+            <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+              📡 {t('device.recentTelemetry')}
+            </Typography>
+            {recentTelemetry.length === 0 ? (
+              <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>No telemetry data yet.</Typography>
+            ) : (
+              <Box sx={{ maxHeight: 400, overflowY: 'auto' }}>
+                <TableContainer>
+                  <Table size="small">
+                    <TableHead><TableRow>
+                      <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>Stream</TableCell>
+                      <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' }, display: { xs: 'none', sm: 'table-cell' } }}>Metric</TableCell>
+                      <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' } }} align="right">Value</TableCell>
+                      <TableCell sx={{ fontWeight: 600, fontSize: { xs: '0.7rem', sm: '0.75rem' }, display: { xs: 'none', md: 'table-cell' } }} align="right">Time</TableCell>
+                    </TableRow></TableHead>
+                    <TableBody>
+                      {recentTelemetry.map((t: any) => (
+                        <TableRow key={t.id}>
+                          <TableCell sx={{ fontSize: { xs: '0.72rem', sm: '0.8rem' } }}>{t.streamName}</TableCell>
+                          <TableCell sx={{ fontSize: { xs: '0.72rem', sm: '0.8rem' }, display: { xs: 'none', sm: 'table-cell' } }}>{t.metricName}</TableCell>
+                          <TableCell align="right" sx={{ color: 'primary.main', fontWeight: 600, fontSize: { xs: '0.72rem', sm: '0.8rem' } }}>{t.value != null ? t.value.toFixed(1) : '-'} {t.unit}</TableCell>
+                          <TableCell align="right" sx={{ color: 'text.secondary', fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: { xs: 'none', md: 'table-cell' } }}>{new Date(t.timestamp).toLocaleTimeString()}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </Box>
+            )}
+          </Paper>
+
+          {/* Row 3: Active Incidents (full width) */}
+          {activeIncidents.length > 0 && (
+            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
+              <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 🔔 Active Incidents
               </Typography>
-              {activeIncidents.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>No active incidents.</Typography>
-              ) : (
-                <Box sx={{ maxHeight: 300, overflowY: 'auto' }}>
-                  {activeIncidents.map((inc: any) => (
-                    <Box key={inc.id} sx={{ py: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="body2" sx={{ fontWeight: 500, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{inc.title}</Typography>
-                        <Chip label={inc.severity} size="small" color={severityColors[inc.severity] || 'default'} sx={{ fontSize: { xs: '0.65rem', sm: '0.7rem' } }} />
-                      </Box>
-                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>{inc.description}</Typography>
-                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: { xs: '0.65rem', sm: '0.7rem' } }}>{new Date(inc.createdAt).toLocaleString()}</Typography>
+              <Box sx={{ maxHeight: 200, overflowY: 'auto' }}>
+                {activeIncidents.map((inc: any) => (
+                  <Box key={inc.id} sx={{ py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 500, fontSize: { xs: '0.78rem', sm: '0.875rem' } }}>{inc.title}</Typography>
+                      <Chip label={inc.severity} size="small" color={severityColors[inc.severity] || 'default'} sx={{ fontSize: { xs: '0.6rem', sm: '0.7rem' } }} />
                     </Box>
-                  ))}
-                </Box>
-              )}
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>{inc.description}</Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: { xs: '0.6rem', sm: '0.7rem' } }}>{new Date(inc.createdAt).toLocaleString()}</Typography>
+                  </Box>
+                ))}
+              </Box>
             </Paper>
-          </Box>
+          )}
         </>
       )}
 
