@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../auth/AuthContext';
 import { useDashboardSummary, useAlerts, useAlertStats, useAcknowledgeAlert, useResolveAlert } from '../hooks/useDashboard';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, AreaChart, Area, XAxis, YAxis, CartesianGrid } from 'recharts';
 import {
@@ -128,6 +129,7 @@ export default function DashboardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const theme = useTheme();
+  const { user } = useAuth();
   
   const { data: summary, isLoading: summaryLoading } = useDashboardSummary();
   const { data: alerts, isLoading: alertsLoading } = useAlerts();
@@ -150,16 +152,15 @@ export default function DashboardPage() {
 
   return (
     <Box sx={{ pb: 6 }}>
-      <Box sx={{ mb: { xs: 3, sm: 4 }, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
-        <Box>
-          <Typography variant="h3" sx={{ fontWeight: 800, background: 'linear-gradient(90deg, var(--text-primary) 0%, var(--text-secondary) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', fontSize: { xs: '1.75rem', sm: '2.5rem' } }}>
-            {t('dashboard.title')}
-          </Typography>
-          <Typography variant="subtitle1" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500, fontSize: { xs: '0.85rem', sm: '1rem' } }}>
-            Fleet status and real-time operations overview
-          </Typography>
-        </Box>
-      </Box>
+      {/* Welcome Banner */}
+      <Paper elevation={0} sx={{ p: { xs: 2, sm: 3 }, mb: 3, border: '1px solid', borderColor: 'divider', borderRadius: 2, background: 'linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(168,85,247,0.08) 100%)' }}>
+        <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+          {user?.displayName ? `Welcome back, ${user.displayName}!` : 'Welcome to ETOP!'}
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
+          Fleet status and real-time operations overview
+        </Typography>
+      </Paper>
 
       {/* Top KPI Cards */}
       <Box sx={{ display: 'grid', gap: { xs: 1.5, sm: 3 }, gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: 4 }}>

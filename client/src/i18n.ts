@@ -131,6 +131,7 @@ const en = {
     notifications: "Notifications",
     users: "Users",
     roles: "Roles & Permissions",
+    settings: "Settings",
     signOut: "Sign Out"
   },
   roles: {
@@ -332,6 +333,7 @@ const es = {
     notifications: "Notificaciones",
     users: "Usuarios",
     roles: "Roles y Permisos",
+    settings: "Configuración",
     signOut: "Cerrar Sesión"
   },
   roles: {

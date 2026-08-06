@@ -141,7 +141,7 @@ export default function Dialpad({
     </Box>
   );
 
-  // Mobile: full width card
+  // Mobile: full width card, no bottom border
   if (isMobile) {
     return (
       <Paper
@@ -150,7 +150,8 @@ export default function Dialpad({
           width: '100%',
           border: '1px solid',
           borderColor: isInCall ? 'success.main' : 'divider',
-          borderRadius: 3,
+          borderBottom: 'none',
+          borderRadius: '12px 12px 0 0',
           background: isInCall
             ? 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)'
             : 'background.paper',

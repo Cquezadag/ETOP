@@ -37,11 +37,12 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
       sx={{
         display: "flex",
         alignItems: "center",
-        gap: 1.5,
-        px: 2,
-        py: 1,
-        borderRadius: 2,
+        gap: 1,
+        px: { xs: 1.5, sm: 2 },
+        py: { xs: 0.75, sm: 1 },
+        borderRadius: { xs: '0 0 12px 12px', sm: 2 },
         border: "1px solid",
+        borderBottom: { xs: 'none', sm: '1px solid' },
         borderColor: isStreaming
           ? alpha(theme.palette.success.main, 0.3)
           : alpha(theme.palette.divider, 0.5),

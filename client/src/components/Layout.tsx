@@ -128,6 +128,11 @@ export default function Layout() {
       <Divider sx={{ mx: 2, mt: 1 }} />
       <List sx={{ px: 1, pt: 1 }}>
         <ListItem disablePadding>
+          <ListItemButton onClick={() => { navigate('/settings'); setMobileOpen(false); }} sx={{ borderRadius: 2 }}>
+            <ListItemText primary={t('nav.settings', 'Settings')} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
+          </ListItemButton>
+        </ListItem>
+        <ListItem disablePadding>
           <ListItemButton onClick={toggleTheme} sx={{ borderRadius: 2 }}>
             <ListItemText primary={mode === 'light' ? t('theme.dark', 'Dark Mode') : t('theme.light', 'Light Mode')} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
           </ListItemButton>
