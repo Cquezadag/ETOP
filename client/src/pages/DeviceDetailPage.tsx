@@ -322,37 +322,6 @@ export default function DeviceDetailPage() {
             <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
 
-          {/* Device Info - compact list on desktop only (mobile has full version in Overview tab) */}
-          <Paper elevation={0} sx={{ display: { xs: 'none', md: 'block' }, p: { xs: 1, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
-            <Typography variant="subtitle2" sx={{ mb: 0.5, fontWeight: 600, fontSize: '0.75rem' }}>📋 {t('device.information')}</Typography>
-            <Box sx={{ display: { xs: 'block', md: 'grid' }, gridTemplateColumns: { md: '1fr 1fr 1fr' }, gap: { xs: 0.25, md: 1.5 } }}>
-              {[
-                { label: 'Type', value: device.deviceTypeId },
-                { label: 'Model', value: device.model },
-                { label: 'Manufacturer', value: device.manufacturer },
-                { label: 'Firmware', value: device.firmwareVersion },
-                { label: 'Location', value: device.deviceLocation },
-                { label: 'Adapter', value: device.adapterId },
-                { label: 'Serial', value: device.serialNumber },
-                { label: 'Description', value: device.description },
-              ].filter(item => item.value).map((item) => (
-                <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.25, borderBottom: '1px solid', borderColor: 'rgba(255,255,255,0.06)' }}>
-                  <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6rem' }}>{item.label}</Typography>
-                  <Typography variant="caption" sx={{ fontWeight: 500, fontSize: '0.65rem', textAlign: 'right', maxWidth: '60%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.value}</Typography>
-                </Box>
-              ))}
-            </Box>
-            <Box sx={{ mt: 0.5, pt: 0.5, borderTop: '1px solid', borderColor: 'divider', display: 'flex', gap: { xs: 1, md: 3 }, flexDirection: { xs: 'column', sm: 'row' } }}>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6rem' }}>Last Seen</Typography>
-                <Typography variant="caption" sx={{ fontWeight: 500, fontSize: '0.65rem' }}>{device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : '-'}</Typography>
-              </Box>
-              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.6rem' }}>Created</Typography>
-                <Typography variant="caption" sx={{ fontWeight: 500, fontSize: '0.65rem' }}>{new Date(device.createdAt).toLocaleString()}</Typography>
-              </Box>
-            </Box>
-          </Paper>
         </Box>
       </Box>
 
