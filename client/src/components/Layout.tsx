@@ -56,9 +56,26 @@ export default function Layout() {
     setAnchorElLang(null);
   };
 
-  const changeLanguage = (lng: string) => {
+  const changeLanguage = async (lng: string) => {
     i18n.changeLanguage(lng);
+    localStorage.setItem('etop-language', lng);
     handleCloseLangMenu();
+
+    if (user) {
+      try {
+        const token = localStorage.getItem('etop_token');
+        await fetch('/api/users/preferences', {
+          method: 'PUT',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ language: lng, theme: mode })
+        });
+      } catch (err) {
+        console.error('Failed to save language preference', err);
+      }
+    }
   };
 
   const navItems = [
@@ -72,6 +89,26 @@ export default function Layout() {
   ];
 
   const visibleNavItems = navItems.filter(item => !item.permission || hasPermission(item.permission));
+
+  const handleToggleTheme = async () => {
+    toggleTheme(); // updates context and localStorage
+    if (user) {
+      try {
+        const token = localStorage.getItem('etop_token');
+        const newMode = mode === 'light' ? 'dark' : 'light';
+        await fetch('/api/users/preferences', {
+          method: 'PUT',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ language: i18n.language, theme: newMode })
+        });
+      } catch (err) {
+        console.error('Failed to save theme preference', err);
+      }
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -139,7 +176,7 @@ export default function Layout() {
           </ListItemButton>
         </ListItem>
         <ListItem sx={{ display: 'flex', gap: 2, py: 1, justifyContent: 'center' }}>
-          <IconButton onClick={toggleTheme} color="inherit" sx={{ border: '1px solid', borderColor: 'divider' }}>
+          <IconButton onClick={handleToggleTheme} color="inherit" sx={{ border: '1px solid', borderColor: 'divider' }}>
             {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
           </IconButton>
           <IconButton onClick={(e) => { handleOpenLangMenu(e); }} color="inherit" sx={{ border: '1px solid', borderColor: 'divider' }}>
@@ -278,7 +315,7 @@ export default function Layout() {
               </Menu>
 
               <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>
-                <IconButton onClick={toggleTheme} color="inherit" size="small">
+                <IconButton onClick={handleToggleTheme} color="inherit" size="small">
                   {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
                 </IconButton>
               </Tooltip>

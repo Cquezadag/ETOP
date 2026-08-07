@@ -161,7 +161,7 @@ export default function DevicesPage() {
                     <TableCell>{t("devices.table.type")}</TableCell>
                     <TableCell sx={{ display: { lg: 'table-cell' } }}>{t("devices.table.manufacturer")}</TableCell>
                     <TableCell sx={{ display: { lg: 'table-cell' } }}>{t("devices.table.model")}</TableCell>
-                    <TableCell>Status</TableCell>
+                    <TableCell>{t("devices.status")}</TableCell>
                     <TableCell>{t("devices.table.location")}</TableCell>
                     <TableCell align="right">{t("devices.table.actions")}</TableCell>
                   </TableRow>
@@ -186,9 +186,9 @@ export default function DevicesPage() {
                       <TableCell color="text.secondary">{device.deviceLocation || '-'}</TableCell>
                       <TableCell align="right">
                         <Box sx={{ display: 'flex', gap: 0.5, justifyContent: 'flex-end' }}>
-                          <Button size="small" variant="outlined" color="success" onClick={() => navigate(`/devices/${device.id}`)} sx={{ textTransform: 'none' }}>View</Button>
-                          {canUpdate && <Button size="small" variant="outlined" color="primary" onClick={() => navigate(`/devices/${device.id}/edit`)} sx={{ textTransform: 'none' }}>Edit</Button>}
-                          {canDelete && <Button size="small" variant="outlined" color="error" onClick={() => handleDelete(device.id, device.deviceName)} sx={{ textTransform: 'none' }}>Delete</Button>}
+                          <Button size="small" variant="outlined" color="success" onClick={() => navigate(`/devices/${device.id}`)} sx={{ textTransform: 'none' }}>{t('devices.view')}</Button>
+                          {canUpdate && <Button size="small" variant="outlined" color="primary" onClick={() => navigate(`/devices/${device.id}/edit`)} sx={{ textTransform: 'none' }}>{t('devices.edit')}</Button>}
+                          {canDelete && <Button size="small" variant="outlined" color="error" onClick={() => handleDelete(device.id, device.deviceName)} sx={{ textTransform: 'none' }}>{t('devices.delete')}</Button>}
                         </Box>
                       </TableCell>
                     </TableRow>

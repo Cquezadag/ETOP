@@ -143,7 +143,7 @@ export default function UsersPage() {
       {/* Search */}
         <GlassCard sx={{ mb: 3, p: 2 }}>
           <TextField
-            label="Buscar usuario"
+            label={t("users.search")}
             variant="outlined"
             size="small"
             value={search}
@@ -182,8 +182,8 @@ export default function UsersPage() {
                   </Box>
                 </CardContent>
                 <CardActions sx={{ px: 2, pb: 2, pt: 0, gap: 1 }}>
-                  {canUpdateUsers && <Button size="small" variant="outlined" onClick={() => { setEditingUser(u); setCreateForm({ email: u.email, displayName: u.displayName || '', password: '', roleIds: u.roles?.map(r => r.id) || [] }); setShowCreateModal(true); }} sx={{ flex: 1, borderRadius: 2 }}>{t('users.edit')}</Button>}
-                  {canDeleteUsers && currentUser?.id !== u.id && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmState({ open: true, id: u.id })} sx={{ flex: 1, borderRadius: 2 }}>{t('users.delete')}</Button>}
+                  {canUpdateUsers && <Button size="small" variant="outlined" onClick={() => { setEditingUser(u); setCreateForm({ email: u.email, displayName: u.displayName || '', password: '', roleIds: u.roles?.map(r => r.id) || [] }); setShowCreateModal(true); }} sx={{ flex: 1, borderRadius: 2 }}>{t('devices.edit')}</Button>}
+                  {canDeleteUsers && currentUser?.id !== u.id && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmState({ open: true, id: u.id })} sx={{ flex: 1, borderRadius: 2 }}>{t('devices.delete')}</Button>}
                 </CardActions>
               </GlassCard>
             ))}
@@ -195,11 +195,11 @@ export default function UsersPage() {
               <Table sx={{ minWidth: { xs: 400, sm: 600 } }}>
                 <TableHead sx={{ '& th': { fontWeight: 700, borderBottom: '2px solid', borderColor: 'divider' } }}>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>User</TableCell>
-                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', md: 'table-cell' } }}>Roles</TableCell>
-                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t("users.table.status")}</TableCell>
+                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t('users.table.name')}</TableCell>
+                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', md: 'table-cell' } }}>{t('users.table.role')}</TableCell>
+                    <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t('users.table.status')}</TableCell>
                     <TableCell sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' }, display: { xs: 'none', lg: 'table-cell' } }}>Last Login</TableCell>
-                    {canManageUsers && <TableCell align="right" sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t("users.table.actions")}</TableCell>}
+                    {canManageUsers && <TableCell align="right" sx={{ fontWeight: 700, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{t('users.table.actions')}</TableCell>}
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -269,7 +269,7 @@ export default function UsersPage() {
                                   onClick={() => setEditingUser(u)}
                                   sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
                                 >
-                                  Edit
+                                  {t('devices.edit')}
                                 </Button>
                               )}
                               {canDeleteUsers && u.id !== currentUser?.id && (
@@ -280,7 +280,7 @@ export default function UsersPage() {
                                   onClick={() => handleToggleStatus(u.id, u.status)}
                                   sx={{ fontSize: { xs: '0.7rem', sm: '0.8rem' }, minWidth: 0, px: 1 }}
                                 >
-                                  {u.status === 'Active' ? 'Deactivate' : 'Activate'}
+                                  {u.status === 'Active' ? t('users.inactive') : t('users.active')}
                                 </Button>
                               )}
                             </Box>
@@ -378,7 +378,7 @@ export default function UsersPage() {
         </DialogContent>
         <DialogActions sx={{ p: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
           <Button onClick={() => { setShowCreateModal(false); setFormError(''); }} color="inherit" sx={{ width: { xs: '100%', sm: 'auto' } }}>
-            Cancel
+            {t('rules.cancel')}
           </Button>
           <Button
             onClick={handleCreate}
@@ -387,7 +387,7 @@ export default function UsersPage() {
             disabled={!createForm.email || !createForm.displayName || !createForm.password}
             sx={{ width: { xs: '100%', sm: 'auto' } }}
           >
-            Create User
+            {t('users.newUser')}
           </Button>
         </DialogActions>
       </Dialog>

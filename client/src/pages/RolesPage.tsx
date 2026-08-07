@@ -178,7 +178,7 @@ export default function RolesPage() {
                               </Typography>
                             }
                           />
-                          {selectedRole?.id === role.id && <Chip label="Activo" size="small" sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'inherit', fontWeight: 700, fontSize: '0.65rem' }} />}
+                          {selectedRole?.id === role.id && <Chip label={t('users.active')} size="small" sx={{ bgcolor: 'rgba(255,255,255,0.2)', color: 'inherit', fontWeight: 700, fontSize: '0.65rem' }} />}
                         </ListItemButton>
                       </ListItem>
                       <Divider component="li" />
@@ -196,7 +196,7 @@ export default function RolesPage() {
             {!selectedRole ? (
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: 'text.secondary', py: 8 }}>
                 <SecurityIcon sx={{ fontSize: 80, mb: 2, opacity: 0.15 }} />
-                <Typography variant="h6" sx={{ fontWeight: 600, opacity: 0.5 }}>Selecciona un rol para ver sus permisos</Typography>
+                <Typography variant="h6" sx={{ fontWeight: 600, opacity: 0.5 }}>{t('roles.selectRole') || 'Select a role to view permissions'}</Typography>
               </Box>
             ) : (
               <>
@@ -205,7 +205,7 @@ export default function RolesPage() {
                     <Box>
                       <Typography variant="h5" sx={{ fontWeight: 800 }}>{selectedRole.name}</Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                        {selectedRole.description || 'Sin descripción'}
+                        {selectedRole.description || (t('roles.noDescription') || 'No description')}
                       </Typography>
                     </Box>
                     <Box>
@@ -297,7 +297,7 @@ export default function RolesPage() {
                                         {perm.name}
                                       </Typography>
                                       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.25 }}>
-                                        {perm.description || 'Sin descripción'}
+                                        {perm.description || (t('roles.noDescription') || 'No description')}
                                       </Typography>
                                     </Box>
                                   }
