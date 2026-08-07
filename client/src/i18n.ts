@@ -1001,11 +1001,14 @@ const resources = {
   it: { translation: it }
 };
 
+const savedLanguage = localStorage.getItem('etop-language');
+
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources,
+    lng: savedLanguage || undefined, // use saved language if exists, else let detector do it
     fallbackLng: 'en',
     interpolation: {
       escapeValue: false 

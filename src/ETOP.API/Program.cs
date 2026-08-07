@@ -161,7 +161,11 @@ if (string.IsNullOrEmpty(slackWebhookUrl))
 }
 
 // Controllers
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    // Fix encoding issues (tildes) by not escaping non-ASCII characters
+    options.JsonSerializerOptions.Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+});
 
 // Swagger / OpenAPI
 builder.Services.AddEndpointsApiExplorer();

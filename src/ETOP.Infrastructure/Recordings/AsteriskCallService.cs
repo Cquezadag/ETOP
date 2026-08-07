@@ -1,6 +1,6 @@
 using ETOP.Application.Common.Interfaces;
 using ETOP.Domain.Devices.Entities;
-using ETOP.Domain.Devices.Enums;
+using ETOP.Domain.Enums;
 using ETOP.Domain.Recordings.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

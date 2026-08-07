@@ -162,7 +162,24 @@ public class AudioStreamMiddleware
             sshClient.Connect();
             _logger.LogInformation("AudioStream: SSH connected for {ConnectionId}", connectionId);
 
-            using var cmd = sshClient.CreateCommand($"tail -c +45 -f \"{remoteFilePath}\"");
+            long startByte = 45;
+            try
+            {
+                using var sizeCmd = sshClient.CreateCommand($"stat -c%s \"{remoteFilePath}\"");
+                var sizeStr = sizeCmd.Execute().Trim();
+                if (long.TryParse(sizeStr, out var size) && size > 45)
+                {
+                    // 8000Hz 16-bit mono = 16000 bytes/sec. We backtrack 1.5 seconds (24000 bytes) to ensure we don't start exactly at EOF.
+                    startByte = Math.Max(45, size - 24000); 
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Could not determine file size, defaulting to start of file.");
+            }
+
+            _logger.LogInformation("AudioStream: Starting tail at byte {StartByte} for {ConnectionId}", startByte, connectionId);
+            using var cmd = sshClient.CreateCommand($"tail -c +{startByte} -f \"{remoteFilePath}\"");
             cmd.CommandTimeout = Timeout.InfiniteTimeSpan;
 
             var output = cmd.BeginExecute();

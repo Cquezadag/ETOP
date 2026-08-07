@@ -14,6 +14,9 @@ public class User : AggregateRoot
     public bool MfaEnabled { get; private set; }
     public DateTime? LastLoginAt { get; private set; }
 
+    public string Theme { get; private set; } = "system";
+    public string Language { get; private set; } = "en";
+
     private readonly List<Role> _roles = new();
     public IReadOnlyCollection<Role> Roles => _roles.AsReadOnly();
 
@@ -86,5 +89,11 @@ public class User : AggregateRoot
     public void RecordLogin()
     {
         LastLoginAt = DateTime.UtcNow;
+    }
+
+    public void UpdatePreferences(string theme, string language)
+    {
+        Theme = theme ?? "system";
+        Language = language ?? "en";
     }
 }

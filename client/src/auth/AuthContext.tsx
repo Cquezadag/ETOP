@@ -72,12 +72,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error('No token received');
     }
 
+    if (data.user) {
+      if (data.user.language) {
+        localStorage.setItem('etop-language', data.user.language);
+      }
+      if (data.user.theme) {
+        localStorage.setItem('etop-theme', data.user.theme);
+      }
+      // Force reload to apply new language/theme immediately if they changed
+      // or we can just set them and let the app handle it.
+      // E.g., window.dispatchEvent(new Event('preferences_changed'));
+    }
+
     localStorage.setItem('etop_token', accessToken);
     setToken(accessToken);
   };
 
   const logout = () => {
     localStorage.removeItem('etop_token');
+    localStorage.removeItem('etop-language');
+    localStorage.removeItem('etop-theme');
     setToken(null);
     setUser(null);
   };

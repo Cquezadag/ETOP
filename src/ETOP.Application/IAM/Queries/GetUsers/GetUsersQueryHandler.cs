@@ -48,6 +48,8 @@ public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, PaginatedUser
                 MfaEnabled = u.MfaEnabled,
                 CreatedAt = u.CreatedAt,
                 LastLoginAt = u.LastLoginAt,
+                Theme = u.Theme,
+                Language = u.Language,
                 Roles = u.Roles.Select(r => new RoleDto
                 {
                     Id = r.Id,

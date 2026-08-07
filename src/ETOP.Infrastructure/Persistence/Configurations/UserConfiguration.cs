@@ -43,6 +43,16 @@ public class UserConfiguration : BaseEntityConfiguration<User>
         builder.Property(u => u.LastLoginAt)
             .IsRequired(false);
 
+        builder.Property(u => u.Theme)
+            .HasMaxLength(20)
+            .HasDefaultValue("system")
+            .IsRequired();
+
+        builder.Property(u => u.Language)
+            .HasMaxLength(10)
+            .HasDefaultValue("en")
+            .IsRequired();
+
         builder.HasIndex(u => u.Email)
             .IsUnique();
 

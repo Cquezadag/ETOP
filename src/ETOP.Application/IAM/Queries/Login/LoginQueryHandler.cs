@@ -77,6 +77,8 @@ public class LoginQueryHandler : IRequestHandler<LoginQuery, AuthResponseDto>
             MfaEnabled = user.MfaEnabled,
             CreatedAt = user.CreatedAt,
             LastLoginAt = user.LastLoginAt,
+            Theme = user.Theme,
+            Language = user.Language,
             Roles = user.Roles.Select(r => new RoleDto
             {
                 Id = r.Id,

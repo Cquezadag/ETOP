@@ -9,6 +9,7 @@ using ETOP.Application.IAM.Queries.GetUsers;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace ETOP.API.Controllers;
 
@@ -92,5 +93,17 @@ public class UsersController : ControllerBase
     {
         var result = await _sender.Send(new GetAllRolesQuery());
         return Ok(result);
+    }
+
+    [HttpPut("preferences")]
+    public async Task<IActionResult> UpdatePreferences([FromBody] ETOP.Application.IAM.Commands.UpdateUserPreferences.UpdateUserPreferencesCommand command)
+    {
+        var userIdString = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out var userId))
+            return Unauthorized();
+
+        command.UserId = userId;
+        await _sender.Send(command);
+        return NoContent();
     }
 }
