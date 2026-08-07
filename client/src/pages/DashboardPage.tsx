@@ -159,15 +159,17 @@ export default function DashboardPage() {
     { name: t("dashboard.maintenance"), value: summary?.maintenanceDevices ?? 0, color: theme.palette.info.main },
   ];
 
-  const devicesWithLoc = Array.isArray(devicesRes) ? devicesRes.filter((d: any) => d.deviceLocation && d.deviceLocation.includes(',')).map((d: any) => {
+  const devicesWithLoc = Array.isArray(devicesRes) ? devicesRes.map((d: any) => {
     try {
-      const parts = d.deviceLocation.replace(/[Lat:Lng ]/g, '').split(',');
-      const lat = parseFloat(parts[0]);
-      const lng = parseFloat(parts[1]);
-      if (!isNaN(lat) && !isNaN(lng)) return { ...d, lat, lng };
-    } catch(e) {}
-    return null;
-  }).filter((d: any) => d !== null) : [];
+      if (d.deviceLocation && d.deviceLocation.includes(',')) {
+        const parts = d.deviceLocation.replace(/[Lat:Lng ]/g, '').split(',');
+        const lat = parseFloat(parts[0]);
+        const lng = parseFloat(parts[1]);
+        if (!isNaN(lat) && !isNaN(lng)) return { ...d, lat, lng };
+      }
+    } catch {}
+    return { ...d, lat: 0, lng: 0 };
+  }) : [];
 
   return (
     <Box sx={{ pb: 4 }} component={motion.div} variants={containerVariants} initial="hidden" animate="show">
