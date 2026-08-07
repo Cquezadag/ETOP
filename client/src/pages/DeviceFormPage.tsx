@@ -13,8 +13,13 @@ import {
   MenuItem,
   Alert,
   CardContent,
+  InputAdornment,
+  IconButton,
+  Tooltip,
+  CircularProgress
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import GlassCard from '../components/GlassCard';
 
 export default function DeviceFormPage() {
@@ -47,6 +52,27 @@ export default function DeviceFormPage() {
     tenantId: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isLocating, setIsLocating] = useState(false);
+
+  const handleGetLocation = () => {
+    if (!navigator.geolocation) {
+      setErrors(prev => ({ ...prev, location: 'Geolocalización no soportada por su navegador.' }));
+      return;
+    }
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        update('location', `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
+        setIsLocating(false);
+      },
+      (error) => {
+        setIsLocating(false);
+        setErrors(prev => ({ ...prev, location: 'No se pudo acceder al GPS. Verifique los permisos del navegador.' }));
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  };
 
   useEffect(() => {
     if (isEdit && existingDevice && existingDevice.device) {
@@ -194,13 +220,26 @@ export default function DeviceFormPage() {
             </Box>
 
             <TextField
-              label="Ubicación"
+              label="Coordenadas GPS (Latitud, Longitud)"
               fullWidth
               size="small"
               value={form.location}
               onChange={e => update('location', e.target.value)}
-              placeholder="e.g. Edificio A, Piso 3"
+              placeholder="e.g. -12.043123, -77.028212"
+              error={!!errors.location}
+              helperText={errors.location}
               sx={{ mb: 2 }}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <Tooltip title="Obtener mi ubicación actual">
+                      <IconButton onClick={handleGetLocation} edge="end" disabled={isLocating} color="primary">
+                        {isLocating ? <CircularProgress size={20} /> : <GpsFixedIcon />}
+                      </IconButton>
+                    </Tooltip>
+                  </InputAdornment>
+                )
+              }}
             />
 
             <TextField
