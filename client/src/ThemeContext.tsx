@@ -67,6 +67,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             secondary: mode === 'dark' ? '#9CA3AF' : '#6B7280',
           },
           divider: mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.12)',
+          action: {
+            active: mode === 'dark' ? '#fff' : 'rgba(0, 0, 0, 0.54)',
+            hover: mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.04)',
+            hoverOpacity: 0.08,
+            selected: mode === 'dark' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(0, 0, 0, 0.08)',
+            selectedOpacity: 0.16,
+            disabled: mode === 'dark' ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0.26)',
+            disabledBackground: mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.12)',
+            disabledOpacity: 0.38,
+            focus: mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.12)',
+            focusOpacity: 0.12,
+            activatedOpacity: 0.24,
+          },
         },
         typography: {
           fontFamily: [
