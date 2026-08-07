@@ -239,7 +239,7 @@ export default function DeviceFormPage() {
                     </Tooltip>
                   </InputAdornment>
                 )
-              }}
+              } as any}
             />
 
             <TextField
