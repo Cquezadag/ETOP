@@ -141,7 +141,7 @@ export default function Dialpad({
     </Box>
   );
 
-  // Mobile: full width card, no bottom border
+  // Mobile: Collapsible card
   if (isMobile) {
     return (
       <Paper
@@ -150,17 +150,41 @@ export default function Dialpad({
           width: '100%',
           border: '1px solid',
           borderColor: isInCall ? 'success.main' : 'divider',
-          borderBottom: 'none',
-          borderRadius: '12px 12px 0 0',
+          borderRadius: 3,
           background: isInCall
             ? 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)'
             : 'background.paper',
           transition: 'all 0.3s ease',
+          mb: 2,
         }}
       >
-        <Box sx={{ p: 1.5 }}>
-          {dialpadContent}
+        <Box 
+          onClick={() => setExpanded(!expanded)}
+          sx={{ 
+            p: 1.5, 
+            display: 'flex', 
+            justifyContent: 'space-between', 
+            alignItems: 'center', 
+            cursor: 'pointer',
+            borderBottom: expanded ? '1px solid' : 'none',
+            borderColor: 'divider'
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <PhoneIcon color={isInCall ? "success" : "primary"} fontSize="small" />
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {isInCall ? t('dialer.inCall') : "Dialpad"}
+            </Typography>
+          </Box>
+          <IconButton size="small" disableRipple sx={{ p: 0 }}>
+            {expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+          </IconButton>
         </Box>
+        <Collapse in={expanded} timeout="auto" unmountOnExit>
+          <Box sx={{ p: 1.5 }}>
+            {dialpadContent}
+          </Box>
+        </Collapse>
       </Paper>
     );
   }

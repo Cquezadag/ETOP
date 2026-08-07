@@ -187,6 +187,29 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
                 backgroundImage: 'none',
               }
             }
+          },
+          MuiTableCell: {
+            styleOverrides: {
+              root: {
+                padding: '10px 16px',
+                fontSize: '0.875rem',
+              },
+              head: {
+                fontWeight: 700,
+                color: mode === 'dark' ? '#9CA3AF' : '#6B7280',
+                backgroundColor: mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)',
+              }
+            }
+          },
+          MuiCardContent: {
+            styleOverrides: {
+              root: {
+                padding: '20px',
+                '&:last-child': {
+                  paddingBottom: '20px',
+                }
+              }
+            }
           }
         },
       }),

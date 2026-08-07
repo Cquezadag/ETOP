@@ -320,7 +320,7 @@ export default function DeviceDetailPage() {
         </Box>
 
         {/* Right: KPIs - fills remaining space */}
-        <Box sx={{ order: { xs: 1, lg: 2 }, flex: 1, display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: { xs: 0.5, sm: 1 } }}>
+        <Box sx={{ order: { xs: 1, lg: 2 }, flex: 1, display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 1, sm: 1.5 } }}>
           <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
           <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
           <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
