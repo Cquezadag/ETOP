@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
@@ -172,7 +172,7 @@ export default function DashboardPage() {
     { name: t("dashboard.maintenance"), value: summary?.maintenanceDevices ?? 0, color: theme.palette.info.main },
   ];
 
-  const devicesWithLoc = devicesRes?.devices?.filter((d: any) => d.deviceLocation && d.deviceLocation.includes(',')).map((d: any) => {
+  const devicesWithLoc = Array.isArray(devicesRes) ? devicesRes.filter((d: any) => d.deviceLocation && d.deviceLocation.includes(',')).map((d: any) => {
     try {
       const parts = d.deviceLocation.replace(/[Lat:Lng ]/g, '').split(',');
       const lat = parseFloat(parts[0]);
