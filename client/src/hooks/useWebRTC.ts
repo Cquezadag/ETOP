@@ -18,6 +18,7 @@ export function useWebRTC(options: WebRTCOptions) {
   const [sessionState, setSessionState] = useState<SessionState>(SessionState.Initial);
   const [isRegistered, setIsRegistered] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   const remoteAudioRef = useRef<HTMLAudioElement>(null);
 
@@ -76,6 +77,7 @@ export function useWebRTC(options: WebRTCOptions) {
 
   const call = async (targetUri: string) => {
     if (!userAgent) return;
+    setError(null);
     
     const target = UserAgent.makeURI(targetUri);
     if (!target) return;
@@ -119,8 +121,16 @@ export function useWebRTC(options: WebRTCOptions) {
     try {
       await inviter.invite();
       setSession(inviter);
-    } catch (e) {
+    } catch (e: any) {
       console.error("Failed to invite:", e);
+      let errorMsg = "Error al iniciar la llamada.";
+      if (e.message && e.message.includes('getUserMedia')) {
+        errorMsg = "Permiso de micrófono denegado o no disponible. Para usar WebRTC, debes acceder por HTTPS o darle permisos al navegador.";
+      } else if (e.message) {
+        errorMsg = `Error: ${e.message}`;
+      }
+      setError(errorMsg);
+      setSessionState(SessionState.Terminated);
     }
   };
 
@@ -159,6 +169,8 @@ export function useWebRTC(options: WebRTCOptions) {
     session,
     remoteAudioRef,
     isMuted,
+    error,
+    clearError: () => setError(null),
     call,
     hangup,
     toggleMute

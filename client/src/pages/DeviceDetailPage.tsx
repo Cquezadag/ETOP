@@ -323,6 +323,12 @@ export default function DeviceDetailPage() {
         </Box>
       </Box>
 
+      <Snackbar open={!!webrtc.error} autoHideDuration={6000} onClose={webrtc.clearError} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+        <Alert onClose={webrtc.clearError} severity="error" sx={{ width: '100%', borderRadius: 2 }}>
+          {webrtc.error}
+        </Alert>
+      </Snackbar>
+
       {/* Main Content: Dialpad + KPIs in a row on desktop, stacked on mobile */}
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: { xs: 1.5, lg: 2 }, mb: 1.5, alignItems: { lg: 'start' } }}>
 
