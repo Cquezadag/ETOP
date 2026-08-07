@@ -10,6 +10,7 @@ import { api } from '../api/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { useWebRTC } from '../hooks/useWebRTC';
 import {
   Box,
   Typography,
@@ -192,6 +193,15 @@ export default function DeviceDetailPage() {
 
   const { data: activeCall } = useQuery({ queryKey: ['activeCall', id], queryFn: () => api.getActiveCall(id || ''), refetchInterval: 1000, enabled: !!id });
 
+  const { user } = useAuth();
+  const webrtc = useWebRTC({
+    wssServer: `wss://${window.location.host}/ws/sip`,
+    uri: 'sip:555@192.168.10.15',
+    authorizationUsername: '555',
+    authorizationPassword: 'webrtc_secure_555',
+    displayName: user?.displayName || user?.email,
+  });
+
   const { data: gpsData } = useQuery({
     queryKey: ['gps', id],
     queryFn: () => fetch(`/api/devices/${id}/gps`, { headers: { Authorization: `Bearer ${localStorage.getItem('etop_token')}` } }).then(r => r.json()),
@@ -201,7 +211,9 @@ export default function DeviceDetailPage() {
 
   const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
   const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
-  const isInCall = (amiCallActive || (callActive && callActive.value === 1)) && !recentHangup;
+  
+  // Use WebRTC session state for UI logic as primary if WebRTC is registered
+  const isInCall = webrtc.sessionState === 'Established' || amiCallActive || (callActive && callActive.value === 1);
 
   const devicesWithLoc = device ? [device].map((d: any) => {
     if (gpsData?.available && gpsData.latitude && gpsData.longitude) {
@@ -322,14 +334,34 @@ export default function DeviceDetailPage() {
             isInCall={isInCall}
             callDuration={callDuration}
             currentPhoneNumber={currentPhoneNumber}
-            onDial={() => { setAmiCallActive(true); sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); }}
-            onHangup={() => { setRecentHangup(true); sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); }}
-            isPending={sendCommandMutation.isPending}
+            onDial={() => { 
+              if (webrtc.isRegistered) {
+                webrtc.call(`sip:9${phoneNumber}@192.168.10.15`);
+              } else {
+                setAmiCallActive(true); 
+                sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); 
+              }
+            }}
+            onHangup={() => { 
+              if (webrtc.sessionState === 'Established') {
+                webrtc.hangup();
+              } else {
+                setRecentHangup(true); 
+                sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); 
+              }
+            }}
+            isPending={sendCommandMutation.isPending || webrtc.sessionState === 'Establishing'}
             pendingCommand={sendCommandMutation.variables?.commandType}
             formatDuration={formatDuration}
           />
           <Box sx={{ mt: 0.5 }}>
-            <Softphone isInCall={isInCall} activeChannel={activeCall?.channel} />
+            <Softphone 
+              isRegistered={webrtc.isRegistered}
+              isInCall={isInCall} 
+              isMuted={webrtc.isMuted}
+              toggleMute={webrtc.toggleMute}
+              remoteAudioRef={webrtc.remoteAudioRef}
+            />
           </Box>
         </Box>
 

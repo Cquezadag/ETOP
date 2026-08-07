@@ -1,36 +1,28 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Typography, IconButton, CircularProgress, alpha, useTheme } from "@mui/material";
 import SettingsInputAntennaIcon from "@mui/icons-material/SettingsInputAntenna";
-import VolumeUpIcon from "@mui/icons-material/VolumeUp";
-import VolumeOffIcon from "@mui/icons-material/VolumeOff";
-import { useAudioStream } from "../hooks/useAudioStream";
+import MicIcon from "@mui/icons-material/Mic";
+import MicOffIcon from "@mui/icons-material/MicOff";
 
 interface SoftphoneProps {
+  isRegistered: boolean;
   isInCall: boolean;
-  activeChannel?: string | null;
+  isMuted: boolean;
+  toggleMute: () => void;
+  remoteAudioRef: React.RefObject<HTMLAudioElement>;
 }
 
-export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
+export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute, remoteAudioRef }: SoftphoneProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { status, error, muted, isSuspended, connect, disconnect, toggleMute, resumeAudio } = useAudioStream({});
 
-  useEffect(() => {
-    if (isInCall && activeChannel && status === "disconnected") {
-      connect(activeChannel);
-    } else if (!isInCall && status !== "disconnected") {
-      disconnect();
-    }
-  }, [isInCall, activeChannel, status, connect, disconnect]);
-
-  const isStreaming = status === "streaming";
-  const isConnecting = status === "connecting";
-  const actuallyStreaming = isStreaming && !isSuspended;
+  const isConnecting = !isRegistered;
+  const actuallyStreaming = isRegistered && isInCall;
 
   const statusColor = actuallyStreaming
     ? theme.palette.success.main
-    : isConnecting || isStreaming
+    : isConnecting
     ? theme.palette.info.main
     : theme.palette.text.disabled;
 
@@ -78,12 +70,10 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
         }}
       >
         {actuallyStreaming
-          ? t("softphone.monitoringAudio") || "Audio activo"
-          : isStreaming && isSuspended
-          ? "Audio en pausa (Toque para escuchar)"
+          ? "Llamada SIP Activa"
           : isConnecting
-          ? t("softphone.connecting") || "Conectando..."
-          : t("softphone.disconnected") || "Softphone desconectado"}
+          ? "Registrando SIP..."
+          : "Softphone Registrado"}
       </Typography>
 
       {actuallyStreaming && (
@@ -94,56 +84,22 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
             width: 28,
             height: 28,
             flexShrink: 0,
-            color: muted ? "error.main" : "success.main",
+            color: isMuted ? "error.main" : "success.main",
             border: "1px solid",
-            borderColor: muted ? "error.main" : "success.main",
+            borderColor: isMuted ? "error.main" : "success.main",
             borderRadius: 1.5,
             "&:hover": {
-              background: muted
+              background: isMuted
                 ? alpha(theme.palette.error.main, 0.1)
                 : alpha(theme.palette.success.main, 0.1),
             },
           }}
         >
-          {muted ? <VolumeOffIcon sx={{ fontSize: 14 }} /> : <VolumeUpIcon sx={{ fontSize: 14 }} />}
+          {isMuted ? <MicOffIcon sx={{ fontSize: 14 }} /> : <MicIcon sx={{ fontSize: 14 }} />}
         </IconButton>
       )}
 
-      {isInCall && activeChannel && (status === "error" || status === "disconnected" || (isStreaming && isSuspended)) && !isConnecting && (
-        <IconButton
-          onClick={() => {
-            if (isStreaming && isSuspended) {
-              resumeAudio();
-            } else {
-              connect(activeChannel);
-            }
-          }}
-          size="small"
-          sx={{
-            width: 28,
-            height: 28,
-            flexShrink: 0,
-            color: "warning.main",
-            border: "1px solid",
-            borderColor: "warning.main",
-            borderRadius: 1.5,
-            "&:hover": {
-              background: alpha(theme.palette.warning.main, 0.1),
-            },
-          }}
-          title={isStreaming && isSuspended ? "Reanudar Audio" : (t("softphone.reconnect") || "Reconectar Audio")}
-        >
-          <VolumeUpIcon sx={{ fontSize: 14 }} />
-        </IconButton>
-      )}
-
-      {error && (
-        <Typography variant="caption" color="error" sx={{ fontSize: "0.65rem", flexShrink: 0, maxWidth: 100, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={error}>
-          {error.includes("NotAllowedError") || error.includes("user-gesture") ? "Clic para escuchar" : error}
-        </Typography>
-      )}
-
-      <audio autoPlay playsInline style={{ display: "none" }} />
+      <audio ref={remoteAudioRef} autoPlay playsInline style={{ display: "none" }} />
     </Box>
   );
 }
