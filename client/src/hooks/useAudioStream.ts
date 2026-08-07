@@ -16,6 +16,7 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
   const [status, setStatus] = useState<AudioStreamState>('disconnected');
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  const [isSuspended, setIsSuspended] = useState(false);
   const gainNodeRef = useRef<GainNode | null>(null);
 
   const updateStatus = useCallback((newStatus: AudioStreamState) => {
@@ -43,8 +44,16 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
       wsRef.current = ws;
 
       const audioContext = new AudioContext({ sampleRate: 8000 });
-      await audioContext.resume();
       audioContextRef.current = audioContext;
+      
+      const checkState = () => setIsSuspended(audioContext.state === 'suspended');
+      audioContext.addEventListener('statechange', checkState);
+      checkState();
+
+      audioContext.resume().then(() => checkState()).catch((err) => {
+        setIsSuspended(true);
+        console.warn('AudioContext resume blocked:', err);
+      });
 
       const gainNode = audioContext.createGain();
       gainNode.connect(audioContext.destination);
@@ -147,5 +156,11 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
     };
   }, []);
 
-  return { status, error, muted, connect, disconnect, toggleMute };
+  const resumeAudio = useCallback(() => {
+    if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
+      audioContextRef.current.resume();
+    }
+  }, []);
+
+  return { status, error, muted, isSuspended, connect, disconnect, toggleMute, resumeAudio };
 }

@@ -14,7 +14,7 @@ interface SoftphoneProps {
 export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { status, error, muted, connect, disconnect, toggleMute } = useAudioStream({});
+  const { status, error, muted, isSuspended, connect, disconnect, toggleMute, resumeAudio } = useAudioStream({});
 
   useEffect(() => {
     if (isInCall && activeChannel && status === "disconnected") {
@@ -26,9 +26,11 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
 
   const isStreaming = status === "streaming";
   const isConnecting = status === "connecting";
-  const statusColor = isStreaming
+  const actuallyStreaming = isStreaming && !isSuspended;
+
+  const statusColor = actuallyStreaming
     ? theme.palette.success.main
-    : isConnecting
+    : isConnecting || isStreaming
     ? theme.palette.info.main
     : theme.palette.text.disabled;
 
@@ -43,10 +45,10 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
         borderRadius: { xs: '0 0 12px 12px', sm: 2 },
         border: "1px solid",
         borderBottom: { xs: 'none', sm: '1px solid' },
-        borderColor: isStreaming
+        borderColor: actuallyStreaming
           ? alpha(theme.palette.success.main, 0.3)
           : alpha(theme.palette.divider, 0.5),
-        background: isStreaming
+        background: actuallyStreaming
           ? alpha(theme.palette.success.main, 0.06)
           : alpha(theme.palette.background.paper, 0.5),
         backdropFilter: "blur(8px)",
@@ -75,14 +77,16 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
           textOverflow: "ellipsis",
         }}
       >
-        {isStreaming
+        {actuallyStreaming
           ? t("softphone.monitoringAudio") || "Audio activo"
+          : isStreaming && isSuspended
+          ? "Audio en pausa (Toque para escuchar)"
           : isConnecting
           ? t("softphone.connecting") || "Conectando..."
           : t("softphone.disconnected") || "Softphone desconectado"}
       </Typography>
 
-      {isStreaming && (
+      {actuallyStreaming && (
         <IconButton
           onClick={toggleMute}
           size="small"
@@ -105,9 +109,15 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
         </IconButton>
       )}
 
-      {isInCall && activeChannel && (status === "error" || status === "disconnected") && !isConnecting && (
+      {isInCall && activeChannel && (status === "error" || status === "disconnected" || (isStreaming && isSuspended)) && !isConnecting && (
         <IconButton
-          onClick={() => connect(activeChannel)}
+          onClick={() => {
+            if (isStreaming && isSuspended) {
+              resumeAudio();
+            } else {
+              connect(activeChannel);
+            }
+          }}
           size="small"
           sx={{
             width: 28,
@@ -121,9 +131,9 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
               background: alpha(theme.palette.warning.main, 0.1),
             },
           }}
-          title={t("softphone.reconnect") || "Reconectar Audio"}
+          title={isStreaming && isSuspended ? "Reanudar Audio" : (t("softphone.reconnect") || "Reconectar Audio")}
         >
-          <SettingsInputAntennaIcon sx={{ fontSize: 14 }} />
+          <VolumeUpIcon sx={{ fontSize: 14 }} />
         </IconButton>
       )}
 
