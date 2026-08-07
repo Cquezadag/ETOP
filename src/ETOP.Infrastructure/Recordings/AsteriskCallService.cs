@@ -188,9 +188,14 @@ public class AsteriskCallService : IAsteriskCallService
                 {
                     _logger.LogInformation("Detected external call on {Channel} (not originated by ETOP)", externalChannel);
                     ActiveChannel = externalChannel;
-                    ActivePhoneNumber = "(external call)";
+                    ActivePhoneNumber = "(WebRTC Call)";
                     CallStartedAt = DateTime.UtcNow;
                     IsCallActive = true;
+                    
+                    // Start MixMonitor for external call
+                    ActiveMixMonitorFile = $"call_webrtc_{DateTime.UtcNow:yyyyMMdd_HHmmss}.wav";
+                    // We run this without waiting to not block the poller loop
+                    _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} {ActiveMixMonitorFile}", CancellationToken.None);
                 }
             }
         }

@@ -163,7 +163,7 @@ public class DevicesController : ControllerBase
         return Ok(new
         {
             deviceId = _callService.ActiveDeviceId,
-            isActive = _callService.IsCallActive && _callService.ActiveDeviceId == id,
+            isActive = _callService.IsCallActive && (_callService.ActiveDeviceId == id || _callService.ActiveDeviceId == null),
             channel = _callService.ActiveChannel,
             phoneNumber = _callService.ActivePhoneNumber,
             mixMonitorFile = _callService.ActiveMixMonitorFile,
