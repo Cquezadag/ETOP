@@ -161,6 +161,9 @@ export default function DashboardPage() {
 
   const devicesWithLoc = Array.isArray(devicesRes) ? devicesRes.map((d: any) => {
     try {
+      if (d.location?.latitude !== undefined && d.location?.longitude !== undefined) {
+        return { ...d, lat: d.location.latitude, lng: d.location.longitude };
+      }
       if (d.deviceLocation && d.deviceLocation.includes(',')) {
         const parts = d.deviceLocation.replace(/[Lat:Lng ]/g, '').split(',');
         const lat = parseFloat(parts[0]);

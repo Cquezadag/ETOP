@@ -23,7 +23,14 @@ public static class DeviceMappingExtensions
             DeviceLocation = device.LocationName,
             AdapterId = device.AdapterId,
             LastSeenAt = device.LastSeenAt,
-            CreatedAt = device.CreatedAt
+            CreatedAt = device.CreatedAt,
+            Location = device.Location != null ? new GeoLocationDto
+            {
+                Latitude = device.Location.Latitude,
+                Longitude = device.Location.Longitude,
+                Altitude = device.Location.Altitude,
+                Accuracy = device.Location.Accuracy
+            } : null
         };
     }
 

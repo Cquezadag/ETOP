@@ -13,6 +13,7 @@ public class DeviceDto
     public string DeviceTypeId { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string DeviceLocation { get; set; } = string.Empty;
+    public GeoLocationDto? Location { get; set; }
     public string? AdapterId { get; set; }
     public DateTime? LastSeenAt { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -21,7 +22,6 @@ public class DeviceDto
 public class DeviceDetailDto : DeviceDto
 {
     public DeviceCapabilitiesDto? Capabilities { get; set; }
-    public GeoLocationDto? Location { get; set; }
     public DeviceConfigurationDto? Configuration { get; set; }
     public List<string> ConnectedAdapters { get; set; } = new();
 }
