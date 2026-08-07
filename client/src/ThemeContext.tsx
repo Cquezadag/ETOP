@@ -59,14 +59,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             contrastText: '#ffffff',
           },
           background: {
-            default: mode === 'dark' ? '#0B0F19' : '#F9FAFB',
+            default: mode === 'dark' ? '#0B0F19' : '#F3F4F6',
             paper: mode === 'dark' ? '#111827' : '#FFFFFF',
           },
           text: {
             primary: mode === 'dark' ? '#F9FAFB' : '#111827',
             secondary: mode === 'dark' ? '#9CA3AF' : '#6B7280',
           },
-          divider: mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
+          divider: mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.12)',
         },
         typography: {
           fontFamily: [
@@ -130,11 +130,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
               root: {
                 backgroundImage: 'none',
                 borderRadius: 16,
-                border: mode === 'dark' ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.08)',
+                border: mode === 'dark' ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.12)',
                 backgroundColor: mode === 'dark' ? '#111827' : '#FFFFFF',
                 boxShadow: mode === 'dark'
                   ? '0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3)'
-                  : '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                  : '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
                 transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
               }
             }

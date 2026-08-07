@@ -65,7 +65,7 @@ const GlassCard = ({ children, sx = {}, onClick }: any) => {
 function DeviceStatusCard({ label, value, color, gradient, icon, onClick }: { label: string; value: number; color: string; gradient: string; icon: React.ReactNode; onClick?: () => void }) {
   return (
     <GlassCard onClick={onClick}>
-      <CardContent sx={{ position: 'relative', overflow: 'hidden', p: { xs: 1.5, sm: 2 }, '&:last-child': { pb: { xs: 1.5, sm: 2 } } }}>
+      <CardContent sx={{ position: 'relative', overflow: 'hidden', p: { xs: 1, sm: 2 }, '&:last-child': { pb: { xs: 1, sm: 2 } } }}>
         <Box sx={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
             <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.7rem' }}>
@@ -75,11 +75,11 @@ function DeviceStatusCard({ label, value, color, gradient, icon, onClick }: { la
               {icon}
             </Box>
           </Box>
-          <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1 }}>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1, fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>
             {value}
           </Typography>
         </Box>
-        <Box sx={{ position: 'absolute', right: -20, bottom: -20, width: 80, height: 80, borderRadius: '50%', background: gradient, opacity: 0.1, filter: 'blur(15px)', zIndex: 0 }} />
+        <Box sx={{ position: 'absolute', right: { xs: -30, sm: -20 }, bottom: { xs: -30, sm: -20 }, width: 80, height: 80, borderRadius: '50%', background: gradient, opacity: 0.1, filter: 'blur(15px)', zIndex: 0 }} />
       </CardContent>
     </GlassCard>
   );
