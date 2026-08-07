@@ -66,7 +66,7 @@ export default function GpsMap({ latitude, longitude, altitude, timestamp, devic
     setLat(latitude?.toString() || '');
     setLon(longitude?.toString() || '');
     setAlt(altitude?.toString() || '');
-  }, [latitude, longitude, altitude]);
+  }, [latitude, longitude, altitude, editing]);
 
   const handleSave = async () => {
     const latNum = parseFloat(lat);
