@@ -111,26 +111,17 @@ export function useWebRTC(options: WebRTCOptions) {
       }
     });
 
-    // Handle remote track for audio
-    const setupRemoteMedia = () => {
-      const remoteStream = new MediaStream();
-      const pc = (inviter.sessionDescriptionHandler as any)?.peerConnection;
-      if (pc) {
-        pc.getReceivers().forEach((receiver: any) => {
-          if (receiver.track) {
-            remoteStream.addTrack(receiver.track);
-          }
-        });
-        if (remoteAudioRef.current) {
-          remoteAudioRef.current.srcObject = remoteStream;
-          remoteAudioRef.current.play().catch(e => console.error("Error playing audio", e));
-        }
-      }
-    };
-
     inviter.delegate = {
       onSessionDescriptionHandler: (sdh: any) => {
-        sdh.on('trackAdded', setupRemoteMedia);
+        const pc = sdh.peerConnection;
+        if (pc) {
+          pc.addEventListener('track', (e: any) => {
+            if (remoteAudioRef.current && e.streams && e.streams[0]) {
+              remoteAudioRef.current.srcObject = e.streams[0];
+              remoteAudioRef.current.play().catch((err: any) => console.error("Error playing audio", err));
+            }
+          });
+        }
       }
     };
 
