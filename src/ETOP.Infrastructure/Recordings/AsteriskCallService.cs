@@ -1,4 +1,6 @@
 using ETOP.Application.Common.Interfaces;
+using ETOP.Domain.Devices.Entities;
+using ETOP.Domain.Devices.Enums;
 using ETOP.Domain.Recordings.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -192,10 +194,27 @@ public class AsteriskCallService : IAsteriskCallService
                     CallStartedAt = DateTime.UtcNow;
                     IsCallActive = true;
                     
-                    // Start MixMonitor for external call
-                    ActiveMixMonitorFile = $"call_webrtc_{DateTime.UtcNow:yyyyMMdd_HHmmss}.wav";
-                    // We run this without waiting to not block the poller loop
-                    _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} {ActiveMixMonitorFile}", CancellationToken.None);
+                    // Start MixMonitor and save recording for external call
+                    using var scope = _scopeFactory.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+                    var device = db.Set<Device>().FirstOrDefault(d => d.Status != DeviceStatus.Decommissioned && !string.IsNullOrEmpty(d.AdapterId));
+                    if (device != null)
+                    {
+                        ActiveDeviceId = device.Id;
+                        var safeFilename = externalChannel.Replace("/", "_").Replace("-", "_");
+                        var filename = $"etop_{safeFilename}_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
+                        ActiveMixMonitorFile = $"/var/spool/asterisk/monitor/{filename}.wav";
+                        
+                        _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} {filename}", CancellationToken.None);
+                        
+                        var recordingService = scope.ServiceProvider.GetRequiredService<ICallRecordingService>();
+                        _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber, externalChannel, filename, CancellationToken.None);
+                    }
+                    else
+                    {
+                        ActiveMixMonitorFile = $"call_webrtc_{DateTime.UtcNow:yyyyMMdd_HHmmss}.wav";
+                        _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} {ActiveMixMonitorFile}", CancellationToken.None);
+                    }
                 }
             }
         }
