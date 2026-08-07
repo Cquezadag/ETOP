@@ -179,13 +179,14 @@ export default function Layout() {
   );
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
       <AppBar position="sticky" elevation={0} sx={{ 
         background: mode === 'dark' ? 'rgba(11, 15, 25, 0.7)' : 'rgba(249, 250, 251, 0.8)', 
         backdropFilter: 'blur(20px) saturate(180%)', 
         borderBottom: '1px solid', 
         borderColor: 'divider', 
         boxShadow: 'none',
+        color: 'text.primary',
         zIndex: (theme) => theme.zIndex.drawer + 1
       }}>
         <Container maxWidth="xl" disableGutters>
@@ -321,7 +322,7 @@ export default function Layout() {
         ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: 'block', md: 'none' },
-          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH },
+          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: DRAWER_WIDTH, backgroundColor: 'background.paper', backgroundImage: 'none' },
         }}
       >
         {drawerContent}

@@ -20,7 +20,9 @@ import {
   Divider,
   Paper,
   alpha,
-  useTheme
+  useTheme,
+  Snackbar,
+  Alert
 } from '@mui/material';
 
 import RouterIcon from '@mui/icons-material/Router';
@@ -67,19 +69,19 @@ function DeviceStatusCard({ label, value, color, gradient, icon, onClick }: { la
     <GlassCard onClick={onClick}>
       <CardContent sx={{ position: 'relative', overflow: 'hidden', p: { xs: 1, sm: 2 }, '&:last-child': { pb: { xs: 1, sm: 2 } } }}>
         <Box sx={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.7rem' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 0.5 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: { xs: '0.6rem', sm: '0.7rem' } }}>
               {label}
             </Typography>
             <Box sx={{ color: color, display: 'flex', opacity: 0.8, transform: 'scale(0.85)', transformOrigin: 'top right' }}>
               {icon}
             </Box>
           </Box>
-          <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1, fontSize: { xs: '1.5rem', sm: '2.125rem' } }}>
+          <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1, fontSize: { xs: '1.25rem', sm: '2.125rem' } }}>
             {value}
           </Typography>
         </Box>
-        <Box sx={{ position: 'absolute', right: { xs: -30, sm: -20 }, bottom: { xs: -30, sm: -20 }, width: 80, height: 80, borderRadius: '50%', background: gradient, opacity: 0.1, filter: 'blur(15px)', zIndex: 0 }} />
+        <Box sx={{ position: 'absolute', right: { xs: -40, sm: -20 }, bottom: { xs: -40, sm: -20 }, width: { xs: 60, sm: 80 }, height: { xs: 60, sm: 80 }, borderRadius: '50%', background: gradient, opacity: 0.15, filter: 'blur(15px)', zIndex: 0 }} />
       </CardContent>
     </GlassCard>
   );
@@ -137,6 +139,15 @@ export default function DashboardPage() {
   const acknowledgeAlert = useAcknowledgeAlert();
   const resolveAlert = useResolveAlert();
 
+  const [welcomeOpen, setWelcomeOpen] = React.useState(() => !sessionStorage.getItem('welcomed'));
+  React.useEffect(() => {
+    if (welcomeOpen) {
+      sessionStorage.setItem('welcomed', 'true');
+      const timer = setTimeout(() => setWelcomeOpen(false), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [welcomeOpen]);
+
   if (summaryLoading) return (
     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
       <CircularProgress size={60} thickness={4} />
@@ -152,18 +163,19 @@ export default function DashboardPage() {
 
   return (
     <Box sx={{ pb: 4 }}>
-      {/* Welcome Banner */}
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.25rem', sm: '1.75rem' }, mb: 0.25 }}>
-          {user?.displayName ? `Welcome back, ${user.displayName}` : 'Welcome to ETOP'}
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
-          Fleet status and real-time operations overview
-        </Typography>
-      </Box>
+      {/* Dynamic Welcome Toast */}
+      <Snackbar 
+        open={welcomeOpen} 
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        sx={{ mt: { xs: 6, sm: 8 } }}
+      >
+        <Alert severity="success" variant="filled" sx={{ borderRadius: 3, fontWeight: 600, boxShadow: '0 8px 32px rgba(0,0,0,0.2)' }}>
+          {t('dashboard.welcomeMsg', `Ingreso validado. ¡Bienvenido, ${user?.displayName || 'Admin'}!`)}
+        </Alert>
+      </Snackbar>
 
       {/* Top KPI Cards */}
-      <Box sx={{ display: 'grid', gap: { xs: 1.5, sm: 3 }, gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: 5 }}>
+      <Box sx={{ display: 'grid', gap: { xs: 1, sm: 3 }, gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: { xs: 2, sm: 5 }, mt: { xs: 1, sm: 0 } }}>
         <Box>
           <DeviceStatusCard label={t("dashboard.totalDevices")} value={summary?.totalDevices ?? 0} color={theme.palette.primary.main} gradient="linear-gradient(135deg, #60a5fa, #a78bfa)" icon={<RouterIcon />} onClick={() => navigate('/devices')} />
         </Box>
