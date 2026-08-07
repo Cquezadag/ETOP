@@ -1,4 +1,5 @@
 using ETOP.Application.Common.Interfaces;
+using ETOP.Domain.IAM.Entities;
 using MediatR;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,7 +17,7 @@ public class UpdateUserPreferencesCommandHandler : IRequestHandler<UpdateUserPre
 
     public async Task Handle(UpdateUserPreferencesCommand request, CancellationToken cancellationToken)
     {
-        var user = await _context.Users.FindAsync(new object[] { request.UserId }, cancellationToken);
+        var user = await _context.Set<User>().FindAsync(new object[] { request.UserId }, cancellationToken);
         if (user == null)
             throw new Exception("User not found");
 
