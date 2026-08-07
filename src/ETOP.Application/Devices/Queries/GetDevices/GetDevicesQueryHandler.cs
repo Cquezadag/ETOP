@@ -52,14 +52,11 @@ public class GetDevicesQueryHandler : IRequestHandler<GetDevicesQuery, IReadOnly
             .Select(d => d.ToDto())
             .ToListAsync(cancellationToken);
 
-        var deviceIds = dtos.Select(d => d.Id).ToList();
-        var telemetry = await _telemetryRepository.GetLatestBatchForDevicesAsync(deviceIds, cancellationToken);
-        
         foreach (var dto in dtos)
         {
-            var deviceTelemetry = telemetry.Where(t => t.DeviceId == dto.Id && t.StreamName == "gps").ToList();
-            var lat = deviceTelemetry.FirstOrDefault(t => t.MetricName == "latitude");
-            var lon = deviceTelemetry.FirstOrDefault(t => t.MetricName == "longitude");
+            var lat = await _telemetryRepository.GetLatestAsync(dto.Id, "gps", "latitude", cancellationToken);
+            var lon = await _telemetryRepository.GetLatestAsync(dto.Id, "gps", "longitude", cancellationToken);
+            
             if (lat != null && lon != null)
             {
                 dto.Location = new GeoLocationDto
