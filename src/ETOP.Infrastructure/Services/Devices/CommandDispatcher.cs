@@ -147,6 +147,18 @@ public class CommandDispatcher : ICommandDispatcher
                     _ => commandPayload
                 };
                 var finalPayload = atMapping;
+
+                // For GET_GPS, enable GPS first if needed
+                if (command.CommandType.Equals("GET_GPS", StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogInformation("Enabling GPS before position request for {DeviceId}", command.DeviceId);
+                    var enableBytes = System.Text.Encoding.UTF8.GetBytes("AT+GPS=1");
+                    try
+                    {
+                        await connection.SendAndReceiveAsync(enableBytes, null, cts.Token);
+                    }
+                    catch { /* Best effort - GPS may already be enabled */ }
+                }
                 var commandBytes = System.Text.Encoding.UTF8.GetBytes(finalPayload);
                 var timeout = isVoiceCall ? TimeSpan.FromSeconds(30) : (TimeSpan?)null;
                 var responseBytes = await connection.SendAndReceiveAsync(commandBytes, timeout, cts.Token);
