@@ -84,9 +84,9 @@ export default function NotificationPreferencesPage() {
       <Box sx={{ mb: { xs: 3, sm: 4 }, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{t('nav.notifications')}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>Preferencias de notificaciones y alertas</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>{t('notifications.subtitle')}</Typography>
         </Box>
-        {canCreate && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setShowCreate(true)} sx={{ borderRadius: 2, fontWeight: 700, px: 3, width: { xs: '100%', sm: 'auto' } }}>Nueva Notificación</Button>}
+        {canCreate && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setShowCreate(true)} sx={{ borderRadius: 2, fontWeight: 700, px: 3, width: { xs: '100%', sm: 'auto' } }}>{t('notifications.newPreference')}</Button>}
       </Box>
 
       {(showCreate || editingPref) && (
@@ -153,14 +153,14 @@ export default function NotificationPreferencesPage() {
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
                 <Chip label={pref.channel} color="primary" size="small" sx={{ fontWeight: 700 }} />
-                <Chip label={pref.isEnabled ? 'Activo' : 'Inactivo'} size="small" color={pref.isEnabled ? 'success' : 'default'} sx={{ fontWeight: 700 }} />
+                <Chip label={pref.isEnabled ? t('notifications.enabled') : t('notifications.disabled')} size="small" color={pref.isEnabled ? 'success' : 'default'} sx={{ fontWeight: 700 }} />
               </Box>
               <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>{pref.recipient}</Typography>
-              {pref.severityFilter && <Typography variant="caption" color="text.secondary">Severidad: {pref.severityFilter}</Typography>}
+              {pref.severityFilter && <Typography variant="caption" color="text.secondary">{t('rules.severity')}: {pref.severityFilter}</Typography>}
             </CardContent>
             <CardActions sx={{ px: 2, pb: 2, pt: 0, gap: 1 }}>
-              {canUpdate && <Button size="small" variant="outlined" onClick={() => { setEditingPref(pref); setForm({ channel: pref.channel, recipient: pref.recipient, ruleId: pref.ruleId || '', severityFilter: pref.severityFilter || '' }); setShowCreate(true); }} sx={{ flex: 1, borderRadius: 2 }}>Editar</Button>}
-              {canDelete && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmState({ open: true, id: pref.id, name: pref.recipient })} sx={{ flex: 1, borderRadius: 2 }}>Eliminar</Button>}
+              {canUpdate && <Button size="small" variant="outlined" onClick={() => { setEditingPref(pref); setForm({ channel: pref.channel, recipient: pref.recipient, ruleId: pref.ruleId || '', severityFilter: pref.severityFilter || '' }); setShowCreate(true); }} sx={{ flex: 1, borderRadius: 2 }}>{t('common.edit')}</Button>}
+              {canDelete && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmState({ open: true, id: pref.id, name: pref.recipient })} sx={{ flex: 1, borderRadius: 2 }}>{t('common.delete')}</Button>}
             </CardActions>
           </GlassCard>
         ))}

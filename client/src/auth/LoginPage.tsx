@@ -44,29 +44,29 @@ export function LoginPage() {
         backgroundImage: 'radial-gradient(circle at center, rgba(25, 118, 210, 0.05) 0%, transparent 100%)',
       }}
     >
-      <Container maxWidth="xs" sx={{ px: { xs: 2, sm: 3 } }}>
+      <Container maxWidth={false} sx={{ maxWidth: 380, px: { xs: 2, sm: 3 } }}>
         <Card elevation={4} sx={{ borderRadius: 4 }}>
           <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
-            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 4 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', mb: 3 }}>
               <Avatar
                 variant="rounded"
                 sx={{
                   bgcolor: 'primary.main',
-                  width: 56,
-                  height: 56,
-                  mb: 2,
+                  width: 48,
+                  height: 48,
+                  mb: 1.5,
                   fontWeight: 700,
-                  fontSize: 24,
+                  fontSize: 22,
                   background: 'linear-gradient(135deg, #1976d2, #9c27b0)',
                   boxShadow: 2,
                 }}
               >
                 E
               </Avatar>
-              <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 1 }}>
+              <Typography variant="h5" component="h1" sx={{ fontWeight: 700, mb: 0.5, fontSize: '1.25rem' }}>
                 ETOP Platform
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
                 Enterprise Telecom Observability
               </Typography>
             </Box>
@@ -78,10 +78,12 @@ export function LoginPage() {
                 fullWidth
                 margin="normal"
                 type="email"
+                size="small"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoFocus
+                sx={{ mb: 1.5 }}
               />
               <TextField
                 label="Password"
@@ -89,13 +91,15 @@ export function LoginPage() {
                 fullWidth
                 margin="normal"
                 type="password"
+                size="small"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                sx={{ mb: 2 }}
               />
 
               {error && (
-                <Alert severity="error" sx={{ mt: 2, mb: 2 }}>
+                <Alert severity="error" sx={{ mb: 2 }}>
                   {error}
                 </Alert>
               )}
@@ -107,17 +111,31 @@ export function LoginPage() {
                 fullWidth
                 size="large"
                 disabled={loading}
-                sx={{ mt: 3, mb: 2, py: 1.5 }}
+                sx={{
+                  mt: 1,
+                  mb: 2,
+                  py: 1,
+                  borderRadius: 2,
+                  textTransform: 'none',
+                  fontSize: '1rem',
+                  fontWeight: 700,
+                  background: 'linear-gradient(135deg, #1976d2, #9c27b0)',
+                  '&:hover': {
+                    background: 'linear-gradient(135deg, #1565c0, #7b1fa2)',
+                  }
+                }}
               >
                 {loading ? 'Signing in...' : 'Sign In'}
               </Button>
             </form>
-
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', textAlign: 'center', mt: 3 }}>
-              Sprint 7 — Internal Beta
-            </Typography>
           </CardContent>
         </Card>
+        
+        <Box sx={{ mt: 3, textAlign: 'center' }}>
+          <Typography variant="caption" color="text.secondary" sx={{ opacity: 0.8 }}>
+            By Cia Telredsat Sac. <a href="https://www.telredsat.com" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>www.telredsat.com</a>
+          </Typography>
+        </Box>
       </Container>
     </Box>
   );

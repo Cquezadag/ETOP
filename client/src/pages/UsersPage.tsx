@@ -135,9 +135,9 @@ export default function UsersPage() {
       <Box sx={{ mb: { xs: 3, sm: 4 }, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', sm: '2rem' } }}>{t('nav.users')}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>Gestión de usuarios y accesos</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>{t('users.subtitle')}</Typography>
         </Box>
-        {canCreateUsers && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setShowCreateModal(true)} sx={{ borderRadius: 2, fontWeight: 700, px: 3, width: { xs: '100%', sm: 'auto' } }}>Nuevo Usuario</Button>}
+        {canCreateUsers && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setShowCreateModal(true)} sx={{ borderRadius: 2, fontWeight: 700, px: 3, width: { xs: '100%', sm: 'auto' } }}>{t('users.newUser')}</Button>}
       </Box>
 
       {/* Search */}
@@ -182,8 +182,8 @@ export default function UsersPage() {
                   </Box>
                 </CardContent>
                 <CardActions sx={{ px: 2, pb: 2, pt: 0, gap: 1 }}>
-                  {canUpdateUsers && <Button size="small" variant="outlined" onClick={() => { setEditingUser(u); setCreateForm({ email: u.email, displayName: u.displayName || '', password: '', roleIds: u.roles?.map(r => r.id) || [] }); setShowCreateModal(true); }} sx={{ flex: 1, borderRadius: 2 }}>Editar</Button>}
-                  {canDeleteUsers && currentUser?.id !== u.id && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmState({ open: true, id: u.id })} sx={{ flex: 1, borderRadius: 2 }}>Eliminar</Button>}
+                  {canUpdateUsers && <Button size="small" variant="outlined" onClick={() => { setEditingUser(u); setCreateForm({ email: u.email, displayName: u.displayName || '', password: '', roleIds: u.roles?.map(r => r.id) || [] }); setShowCreateModal(true); }} sx={{ flex: 1, borderRadius: 2 }}>{t('users.edit')}</Button>}
+                  {canDeleteUsers && currentUser?.id !== u.id && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmState({ open: true, id: u.id })} sx={{ flex: 1, borderRadius: 2 }}>{t('users.delete')}</Button>}
                 </CardActions>
               </GlassCard>
             ))}

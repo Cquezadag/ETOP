@@ -329,6 +329,12 @@ export default function Layout() {
         <Container maxWidth="xl" disableGutters>
           <Outlet />
         </Container>
+        
+        <Box component="footer" sx={{ mt: 4, py: 2, textAlign: 'center', borderTop: '1px solid', borderColor: 'divider' }}>
+          <Typography variant="caption" color="text.secondary" sx={{ opacity: 0.8 }}>
+            By Cia Telredsat Sac. <a href="https://www.telredsat.com" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>www.telredsat.com</a>
+          </Typography>
+        </Box>
       </Box>
     </Box>
   );

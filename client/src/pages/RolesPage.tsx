@@ -112,9 +112,9 @@ export default function RolesPage() {
       <Box sx={{ mb: { xs: 3, sm: 4 }, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexDirection: { xs: 'column', sm: 'row' }, gap: 2 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', sm: '2rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
-            <SecurityIcon color="primary" /> {t('roles.title')}
+            <SecurityIcon color="primary" /> {t('nav.roles')}
           </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>Gestión de roles y permisos de acceso</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500 }}>{t('roles.subtitle')}</Typography>
         </Box>
         <Button
           variant="contained"
