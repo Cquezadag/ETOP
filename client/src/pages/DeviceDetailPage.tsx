@@ -8,7 +8,6 @@ import { useDeviceDetails } from '../hooks/useDashboard';
 import { useDeleteDevice } from '../hooks/useDevices';
 import { api } from '../api/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import CommandsTab from '../components/CommandsTab';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmModal } from '../components/ConfirmModal';
 import {
@@ -474,7 +473,7 @@ export default function DeviceDetailPage() {
         </>
       )}
 
-      {activeTab === 1 && <CommandsTab deviceId={id || ''} canExecute={canCommand} />}
+      {activeTab === 1 && <TerminalCommandsTab deviceId={id || ''} canExecute={canCommand} />}
 
       {activeTab === 2 && (
         <Box sx={{ maxWidth: 800 }}>
@@ -611,6 +610,188 @@ export default function DeviceDetailPage() {
       <ConfirmModal open={confirmOpen} title={t("devices.delete")} content={`Are you sure you want to delete device "${device.deviceName}"? This action cannot be undone.`} confirmText={t("devices.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={confirmDelete} onCancel={() => setConfirmOpen(false)} />
       <ConfirmModal open={!!confirmScheduleDelete} title={t("scheduling.delete")} content={t("scheduling.deleteConfirm")} confirmText={t("scheduling.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmScheduleDelete) { deleteScheduleMutation.mutate(confirmScheduleDelete); setConfirmScheduleDelete(null); } }} onCancel={() => setConfirmScheduleDelete(null)} />
       <ConfirmModal open={!!confirmRecordingDelete} title={t("devices.recordings")} content={t("recordings.deleteConfirm")} confirmText={t("devices.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmRecordingDelete) { deleteRecordingMutation.mutate(confirmRecordingDelete); setConfirmRecordingDelete(null); } }} onCancel={() => setConfirmRecordingDelete(null)} />
+    </Box>
+  );
+}
+
+const PRESET_COMMANDS = [
+  { type: 'GET_STATUS', label: 'STATUS' },
+  { type: 'GET_TELEMETRY', label: 'TELEMETRY' },
+  { type: 'GET_RSSI', label: 'RSSI' },
+  { type: 'GET_BATTERY', label: 'BATTERY' },
+  { type: 'GET_GPS', label: 'GPS' },
+  { type: 'GET_ALARMS', label: 'ALARMS' },
+  { type: 'RESTART', label: 'RESTART' },
+];
+
+function TerminalCommandsTab({ deviceId, canExecute = true }: { deviceId: string; canExecute?: boolean }) {
+  const queryClient = useQueryClient();
+  const [inputText, setInputText] = useState('');
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  const { data: commands = [], isLoading } = useQuery({
+    queryKey: ['commands', deviceId],
+    queryFn: () => api.getDeviceCommands(deviceId, 50),
+    refetchInterval: 5000,
+  });
+
+  const sendCommandMutation = useMutation({
+    mutationFn: ({ commandType, parameters }: { commandType: string; parameters?: Record<string, any> }) =>
+      api.sendCommand(deviceId, commandType, parameters),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['commands', deviceId] });
+      setInputText('');
+    },
+  });
+
+  useEffect(() => {
+    if (bottomRef.current) {
+      bottomRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [commands]);
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputText.trim()) return;
+    const parts = inputText.trim().split(' ');
+    const commandType = parts[0];
+    let parameters: Record<string, any> | undefined;
+    
+    if (parts.length > 1) {
+      try {
+        const jsonStr = parts.slice(1).join(' ');
+        parameters = JSON.parse(jsonStr);
+      } catch (err) {
+        parameters = { payload: parts.slice(1).join(' ') };
+      }
+    }
+
+    sendCommandMutation.mutate({ commandType, parameters });
+  };
+
+  return (
+    <Box sx={{
+      backgroundColor: '#0a0a0f',
+      color: '#00ff00',
+      fontFamily: '"Fira Code", "Courier New", monospace',
+      borderRadius: 3,
+      p: 2,
+      border: '1px solid #1f2937',
+      boxShadow: 'inset 0 0 20px rgba(0,0,0,0.5), 0 0 15px rgba(0, 255, 0, 0.05)',
+      display: 'flex',
+      flexDirection: 'column',
+      height: 600,
+      position: 'relative',
+      overflow: 'hidden'
+    }}>
+      {/* Scanline overlay */}
+      <Box sx={{
+        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+        background: 'linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06))',
+        backgroundSize: '100% 4px, 3px 100%',
+        pointerEvents: 'none',
+        zIndex: 10,
+        opacity: 0.6
+      }} />
+
+      {/* Header */}
+      <Box sx={{ zIndex: 1, borderBottom: '1px solid #1f2937', pb: 1, mb: 2 }}>
+        <Typography sx={{ color: '#00ff00', fontFamily: 'inherit', fontSize: '0.85rem', fontWeight: 700, textShadow: '0 0 5px #00ff00' }}>
+          SATCOM TERMINAL v2.4.1 // SECURE UPLINK ESTABLISHED
+        </Typography>
+        <Typography sx={{ color: '#4b5563', fontFamily: 'inherit', fontSize: '0.75rem' }}>
+          {'>'} AWAITING DIRECTIVES...
+        </Typography>
+      </Box>
+      
+      {/* Terminal output */}
+      <Box sx={{ flex: 1, overflowY: 'auto', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 1.5, pb: 2, 
+        '&::-webkit-scrollbar': { width: '8px' },
+        '&::-webkit-scrollbar-track': { background: '#0a0a0f' },
+        '&::-webkit-scrollbar-thumb': { background: '#1f2937', borderRadius: '4px' }
+      }}>
+        {isLoading ? (
+          <Typography sx={{ color: '#00ff00', fontFamily: 'inherit', fontSize: '0.85rem' }}>{'>'} LOADING DATABANKS...</Typography>
+        ) : (
+          [...(commands || [])].reverse().map((cmd: any) => (
+            <Box key={cmd.id}>
+              <Typography sx={{ color: '#60a5fa', fontFamily: 'inherit', fontSize: '0.85rem' }}>
+                [{new Date(cmd.sentAt).toLocaleTimeString()}] root@sat-link:~# {cmd.commandType}
+              </Typography>
+              <Typography sx={{ 
+                color: cmd.status === 'Completed' ? '#4ade80' : cmd.status === 'Failed' ? '#f87171' : '#c084fc', 
+                fontFamily: 'inherit', fontSize: '0.85rem', ml: 2,
+                textShadow: cmd.status === 'Completed' ? '0 0 5px rgba(74, 222, 128, 0.5)' : cmd.status === 'Failed' ? '0 0 5px rgba(248, 113, 113, 0.5)' : 'none'
+              }}>
+                {'>'} STATUS: {cmd.status.toUpperCase()} 
+                {cmd.executionTime?.totalSeconds != null ? ` [${cmd.executionTime.totalSeconds.toFixed(2)}s]` : ''}
+              </Typography>
+              {(cmd.resultOutput || cmd.errorMessage) && (
+                <Typography sx={{ color: '#9ca3af', fontFamily: 'inherit', fontSize: '0.8rem', ml: 2, whiteSpace: 'pre-wrap' }}>
+                  {cmd.resultOutput || cmd.errorMessage}
+                </Typography>
+              )}
+            </Box>
+          ))
+        )}
+        <div ref={bottomRef} />
+      </Box>
+
+      {/* Preset Buttons */}
+      {canExecute && (
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 1, mb: 2, zIndex: 1 }}>
+          {PRESET_COMMANDS.map(cmd => (
+            <Button
+              key={cmd.type}
+              size="small"
+              onClick={() => setInputText(cmd.type)}
+              sx={{
+                color: '#4ade80',
+                borderColor: '#4ade80',
+                fontFamily: '"Fira Code", "Courier New", monospace',
+                fontSize: '0.7rem',
+                border: '1px solid',
+                backgroundColor: 'rgba(74, 222, 128, 0.05)',
+                '&:hover': {
+                  backgroundColor: 'rgba(74, 222, 128, 0.2)',
+                  boxShadow: '0 0 10px rgba(74, 222, 128, 0.4)',
+                }
+              }}
+            >
+              {cmd.label}
+            </Button>
+          ))}
+        </Box>
+      )}
+
+      {/* Input area */}
+      <Box component="form" onSubmit={handleSend} sx={{ display: 'flex', alignItems: 'center', zIndex: 1, borderTop: '1px solid #1f2937', pt: 2 }}>
+        <Typography sx={{ color: '#60a5fa', fontFamily: 'inherit', mr: 1, fontSize: '0.9rem' }}>root@sat-link:~#</Typography>
+        <input 
+          autoFocus
+          disabled={!canExecute || sendCommandMutation.isPending}
+          value={inputText}
+          onChange={e => setInputText(e.target.value)}
+          style={{
+            flex: 1,
+            background: 'transparent',
+            border: 'none',
+            outline: 'none',
+            color: '#f3f4f6',
+            fontFamily: '"Fira Code", "Courier New", monospace',
+            fontSize: '0.9rem',
+            textShadow: '0 0 5px rgba(243, 244, 246, 0.3)'
+          }}
+          placeholder={sendCommandMutation.isPending ? 'TRANSMITTING...' : 'Enter command... (e.g. GET_STATUS)'}
+        />
+        {/* Blinking cursor effect on empty input */}
+        <Box sx={{
+          width: 8, height: 16, backgroundColor: '#00ff00', ml: 1,
+          animation: 'blink 1s step-end infinite',
+          '@keyframes blink': { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0 } },
+          display: inputText ? 'none' : 'block'
+        }} />
+      </Box>
     </Box>
   );
 }

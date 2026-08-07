@@ -229,6 +229,7 @@ export default function DeviceFormPage() {
               error={!!errors.location}
               helperText={errors.location}
               sx={{ mb: 2 }}
+              // @ts-ignore
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
