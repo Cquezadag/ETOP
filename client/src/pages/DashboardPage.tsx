@@ -180,7 +180,7 @@ export default function DashboardPage() {
       if (!isNaN(lat) && !isNaN(lng)) return { ...d, lat, lng };
     } catch(e) {}
     return null;
-  }).filter((d: any) => d !== null) || [];
+  }).filter((d: any) => d !== null) : [];
 
   return (
     <Box sx={{ pb: 4 }} component={motion.div} variants={containerVariants} initial="hidden" animate="show">
