@@ -184,6 +184,18 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         var callService = callScope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
         if (callService != null)
         {
+            // Network Error / Call Drop Detection
+            // If Asterisk thinks we are in a call, but the phone says it's Ready (0),
+            // and the call started more than 15 seconds ago (to allow for dialing time),
+            // it means the network call dropped or failed to connect!
+            if (callService.IsCallActive && cpasValue == 0 && 
+                callService.CallStartedAt.HasValue && 
+                (DateTime.UtcNow - callService.CallStartedAt.Value).TotalSeconds > 15)
+            {
+                _logger.LogWarning("Call network error or drop detected! CPAS is 0 but Asterisk is active. Forcing hangup.");
+                await callService.ForceHangupActiveCallAsync(cancellationToken);
+            }
+
             state.IsInCall = callService.IsCallActive;
             telemetryBatch.Add(new TelemetryStream(
                 device.Id, "call-status", "call-active", state.IsInCall ? 1.0 : 0.0, "bool", timestamp, 0, 1));

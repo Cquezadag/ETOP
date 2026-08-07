@@ -76,6 +76,9 @@ public class AsteriskCallService : IAsteriskCallService
     {
         try
         {
+            // Detect external calls (like WebRTC direct dials) before checking IsCallActive
+            await DetectExternalCallsAsync();
+
             if (!IsCallActive) return;
 
             // Grace period: allow 30 seconds for the channel to fully establish before we consider it dead
@@ -102,12 +105,6 @@ public class AsteriskCallService : IAsteriskCallService
                     ActiveMixMonitorFile = null;
                 }
             }
-
-            // NOTE: External call detection is disabled. The ADDPAC only has
-            // 1 FXO port, so it can only handle 1 call at a time. If a call
-            // is active (from Anexo 1003 or Zoiper), the ADDPAC will be BUSY.
-            // The user should wait for calls to end before initiating new ones.
-            // await DetectExternalCallsAsync();
         }
         catch (Exception ex)
         {
