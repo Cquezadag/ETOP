@@ -36,7 +36,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import PublicIcon from '@mui/icons-material/Public';
 import { useTranslation } from 'react-i18next';
 
-const DRAWER_WIDTH = 280;
+const DRAWER_WIDTH = 240;
 
 export default function Layout() {
   const { user, logout, hasPermission } = useAuth();
@@ -137,15 +137,13 @@ export default function Layout() {
             <ListItemText primary={t('nav.settings', 'Settings')} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
           </ListItemButton>
         </ListItem>
-        <ListItem disablePadding>
-          <ListItemButton onClick={toggleTheme} sx={{ borderRadius: 2 }}>
-            <ListItemText primary={mode === 'light' ? t('theme.dark', 'Dark Mode') : t('theme.light', 'Light Mode')} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
-          </ListItemButton>
-        </ListItem>
-        <ListItem disablePadding>
-          <ListItemButton onClick={(e) => { handleOpenLangMenu(e); setMobileOpen(false); }} sx={{ borderRadius: 2 }}>
-            <ListItemText primary={`${t('nav.language', 'Language')}: ${i18n.language.toUpperCase()}`} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem' } }} />
-          </ListItemButton>
+        <ListItem sx={{ display: 'flex', gap: 2, py: 1, justifyContent: 'center' }}>
+          <IconButton onClick={toggleTheme} color="inherit" sx={{ border: '1px solid', borderColor: 'divider' }}>
+            {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
+          </IconButton>
+          <IconButton onClick={(e) => { handleOpenLangMenu(e); }} color="inherit" sx={{ border: '1px solid', borderColor: 'divider' }}>
+            <PublicIcon />
+          </IconButton>
         </ListItem>
         <ListItem disablePadding>
           <ListItemButton onClick={() => { handleLogout(); setMobileOpen(false); }} sx={{ borderRadius: 2, color: 'error.main' }}>
@@ -186,8 +184,7 @@ export default function Layout() {
         borderBottom: '1px solid', 
         borderColor: 'divider', 
         boxShadow: 'none',
-        color: 'text.primary',
-        zIndex: (theme) => theme.zIndex.drawer + 1
+        color: 'text.primary'
       }}>
         <Container maxWidth="xl" disableGutters>
           <Toolbar disableGutters sx={{ justifyContent: 'space-between', px: { xs: 1.5, sm: 3 } }}>
