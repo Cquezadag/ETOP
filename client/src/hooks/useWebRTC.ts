@@ -89,7 +89,23 @@ export function useWebRTC(options: WebRTCOptions) {
     });
 
     inviter.stateChange.addListener((state) => {
+      console.log(`[WebRTC] Session state changed to: ${state}`);
       setSessionState(state);
+      
+      if (state === SessionState.Terminated) {
+        // If it terminated quickly, check if there was a response code
+        const response = (inviter as any)._response;
+        if (response && response.message && response.message.statusCode) {
+          const code = response.message.statusCode;
+          const reason = response.message.reasonPhrase;
+          if (code >= 400) {
+            setError(`Error de llamada en PBX: ${code} ${reason}`);
+          }
+        } else {
+           // Maybe no response, just terminated
+        }
+      }
+
       if (options.onCallStateChange) {
         options.onCallStateChange(state);
       }

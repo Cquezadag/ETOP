@@ -343,7 +343,9 @@ export default function DeviceDetailPage() {
             currentPhoneNumber={currentPhoneNumber}
             onDial={() => { 
               if (webrtc.isRegistered) {
-                webrtc.call(`sip:9${phoneNumber}@192.168.10.15`);
+                // Convert + to 00 for DTMF dialing through ADDPAC -> IsatDock
+                const sipNumber = phoneNumber.startsWith('+') ? '00' + phoneNumber.substring(1) : phoneNumber;
+                webrtc.call(`sip:9${sipNumber}@192.168.10.15`);
               } else {
                 setAmiCallActive(true); 
                 sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); 
