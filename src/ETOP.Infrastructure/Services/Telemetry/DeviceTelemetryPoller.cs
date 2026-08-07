@@ -250,6 +250,17 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         // GPS - Position (every 5 min, only in idle mode)
         if (!state.IsInCall && timestamp >= state.LastGpsAt + GpsInterval)
         {
+            // Enable GPS first if not yet enabled
+            if (!state.GpsEnabled)
+            {
+                var gpsEnableResp = await SendCommand(connection, "GPS=1", cancellationToken);
+                if (gpsEnableResp != null && gpsEnableResp.Contains("OK"))
+                {
+                    state.GpsEnabled = true;
+                    _logger.LogInformation("GPS enabled on {DeviceName}", device.DeviceName);
+                }
+            }
+
             var gpsResponse = await SendCommand(connection, "GPSR", cancellationToken);
             if (gpsResponse != null && gpsResponse.Contains("OK"))
             {
@@ -345,5 +356,6 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         public DateTime LastCregAt { get; set; }
         public DateTime LastCpinAt { get; set; }
         public DateTime LastGpsAt { get; set; }
+        public bool GpsEnabled { get; set; }
     }
 }
