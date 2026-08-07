@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
@@ -55,12 +55,12 @@ const getCustomIcon = (status: string) => {
   });
 };
 
-const containerVariants = {
+const containerVariants: any = {
   hidden: { opacity: 0 },
   show: { opacity: 1, transition: { staggerChildren: 0.1 } }
 };
 
-const itemVariants = {
+const itemVariants: any = {
   hidden: { opacity: 0, y: 20 },
   show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
 };
@@ -186,7 +186,7 @@ export default function DashboardPage() {
     <Box sx={{ pb: 4 }} component={motion.div} variants={containerVariants} initial="hidden" animate="show">
       <Snackbar open={welcomeOpen} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} sx={{ mt: { xs: 6, sm: 8 } }}>
         <Alert severity="success" variant="filled" sx={{ borderRadius: 3, fontWeight: 600, boxShadow: '0 8px 32px rgba(0,0,0,0.2)' }}>
-          {t('dashboard.welcomeMsg', `Ingreso validado. �Bienvenido, ${user?.displayName || 'Admin'}!`)}
+          {t('dashboard.welcomeMsg', `Ingreso validado. ¡Bienvenido, ${user?.displayName || 'Admin'}!`)}
         </Alert>
       </Snackbar>
 
