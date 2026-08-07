@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Box, Typography, IconButton, CircularProgress, alpha, useTheme } from "@mui/material";
 import SettingsInputAntennaIcon from "@mui/icons-material/SettingsInputAntenna";
@@ -105,9 +105,31 @@ export default function Softphone({ isInCall, activeChannel }: SoftphoneProps) {
         </IconButton>
       )}
 
+      {isInCall && activeChannel && (status === "error" || status === "disconnected") && !isConnecting && (
+        <IconButton
+          onClick={() => connect(activeChannel)}
+          size="small"
+          sx={{
+            width: 28,
+            height: 28,
+            flexShrink: 0,
+            color: "warning.main",
+            border: "1px solid",
+            borderColor: "warning.main",
+            borderRadius: 1.5,
+            "&:hover": {
+              background: alpha(theme.palette.warning.main, 0.1),
+            },
+          }}
+          title={t("softphone.reconnect") || "Reconectar Audio"}
+        >
+          <SettingsInputAntennaIcon sx={{ fontSize: 14 }} />
+        </IconButton>
+      )}
+
       {error && (
-        <Typography variant="caption" color="error" sx={{ fontSize: "0.65rem", flexShrink: 0 }}>
-          {error}
+        <Typography variant="caption" color="error" sx={{ fontSize: "0.65rem", flexShrink: 0, maxWidth: 100, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={error}>
+          {error.includes("NotAllowedError") || error.includes("user-gesture") ? "Clic para escuchar" : error}
         </Typography>
       )}
 
