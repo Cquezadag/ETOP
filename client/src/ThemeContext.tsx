@@ -33,40 +33,40 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         palette: {
           mode,
           primary: {
-            main: mode === 'dark' ? '#3b82f6' : '#2563eb',
-            light: mode === 'dark' ? '#60a5fa' : '#60a5fa',
-            dark: mode === 'dark' ? '#2563eb' : '#1d4ed8',
+            main: mode === 'dark' ? '#6366F1' : '#4F46E5', // Indigo
+            light: mode === 'dark' ? '#818CF8' : '#6366F1',
+            dark: mode === 'dark' ? '#4F46E5' : '#4338CA',
           },
           secondary: {
-            main: mode === 'dark' ? '#a78bfa' : '#7c3aed',
-            light: mode === 'dark' ? '#c4b5fd' : '#8b5cf6',
-            dark: mode === 'dark' ? '#8b5cf6' : '#5b21b6',
+            main: mode === 'dark' ? '#10B981' : '#059669', // Emerald
+            light: mode === 'dark' ? '#34D399' : '#10B981',
+            dark: mode === 'dark' ? '#059669' : '#047857',
           },
           success: {
-            main: mode === 'dark' ? '#22c55e' : '#16a34a',
+            main: mode === 'dark' ? '#22C55E' : '#16A34A',
             contrastText: '#ffffff',
           },
           error: {
-            main: mode === 'dark' ? '#ef4444' : '#dc2626',
+            main: mode === 'dark' ? '#EF4444' : '#DC2626',
             contrastText: '#ffffff',
           },
           warning: {
-            main: mode === 'dark' ? '#eab308' : '#d97706',
+            main: mode === 'dark' ? '#F59E0B' : '#D97706',
             contrastText: '#ffffff',
           },
           info: {
-            main: mode === 'dark' ? '#0ea5e9' : '#0284c7',
+            main: mode === 'dark' ? '#3B82F6' : '#2563EB',
             contrastText: '#ffffff',
           },
           background: {
-            default: mode === 'dark' ? '#0f172a' : '#f8fafc',
-            paper: mode === 'dark' ? '#1e293b' : '#ffffff',
+            default: mode === 'dark' ? '#0B0F19' : '#F9FAFB',
+            paper: mode === 'dark' ? '#111827' : '#FFFFFF',
           },
           text: {
-            primary: mode === 'dark' ? '#f8fafc' : '#0f172a',
-            secondary: mode === 'dark' ? '#94a3b8' : '#475569',
+            primary: mode === 'dark' ? '#F9FAFB' : '#111827',
+            secondary: mode === 'dark' ? '#9CA3AF' : '#6B7280',
           },
-          divider: mode === 'dark' ? 'rgba(255,255,255,0.08)' : '#e2e8f0',
+          divider: mode === 'dark' ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)',
         },
         typography: {
           fontFamily: [
@@ -79,6 +79,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             'Arial',
             'sans-serif',
           ].join(','),
+          h1: { fontWeight: 800, letterSpacing: '-0.025em' },
+          h2: { fontWeight: 800, letterSpacing: '-0.025em' },
+          h3: { fontWeight: 700, letterSpacing: '-0.025em' },
+          h4: { fontWeight: 700, letterSpacing: '-0.025em' },
+          h5: { fontWeight: 600, letterSpacing: '-0.025em' },
+          h6: { fontWeight: 600, letterSpacing: '-0.025em' },
+          subtitle1: { fontWeight: 600, letterSpacing: '-0.015em' },
+          subtitle2: { fontWeight: 600, letterSpacing: '-0.015em' },
+          button: { textTransform: 'none', fontWeight: 600 },
         },
         shape: {
           borderRadius: 12,
@@ -90,14 +99,30 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
                 textTransform: 'none',
                 fontWeight: 600,
                 borderRadius: 10,
-                transition: 'all 0.2s ease-in-out',
-                '&:hover': {
-                  transform: 'translateY(-1px)',
-                },
+                padding: '8px 16px',
+                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                 '&:active': {
-                  transform: 'scale(0.98)',
+                  transform: 'scale(0.97)',
                 },
               },
+              contained: {
+                boxShadow: mode === 'dark' 
+                  ? 'inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0,0,0,0.2)' 
+                  : '0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06)',
+                '&:hover': {
+                  boxShadow: mode === 'dark'
+                    ? 'inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 4px 6px rgba(0,0,0,0.3)'
+                    : '0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06)',
+                }
+              },
+              outlined: {
+                borderWidth: '1px',
+                borderColor: mode === 'dark' ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.15)',
+                backgroundColor: mode === 'dark' ? 'rgba(255,255,255,0.02)' : '#ffffff',
+                '&:hover': {
+                  backgroundColor: mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)',
+                }
+              }
             },
           },
           MuiCard: {
@@ -105,13 +130,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
               root: {
                 backgroundImage: 'none',
                 borderRadius: 16,
-                border: mode === 'dark' ? '1px solid rgba(255,255,255,0.08)' : '1px solid #e2e8f0',
-                transition: 'all 0.2s ease-in-out',
-                '&:hover': {
-                  boxShadow: mode === 'dark'
-                    ? '0 8px 32px rgba(0, 0, 0, 0.3)'
-                    : '0 4px 20px rgba(15, 23, 42, 0.12)',
-                },
+                border: mode === 'dark' ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.08)',
+                backgroundColor: mode === 'dark' ? '#111827' : '#FFFFFF',
+                boxShadow: mode === 'dark'
+                  ? '0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3)'
+                  : '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
               }
             }
           },
@@ -120,6 +144,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
               root: {
                 backgroundImage: 'none',
               },
+              elevation1: {
+                boxShadow: mode === 'dark'
+                  ? '0 4px 6px -1px rgba(0, 0, 0, 0.5)'
+                  : '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+              }
             },
           },
           MuiChip: {
@@ -127,6 +156,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
               root: {
                 borderRadius: 8,
                 fontWeight: 600,
+                letterSpacing: '0.025em',
               },
             },
           },
@@ -134,11 +164,30 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             styleOverrides: {
               root: {
                 textTransform: 'none',
-                fontWeight: 500,
+                fontWeight: 600,
                 minHeight: 44,
+                letterSpacing: '-0.01em',
               },
             },
           },
+          MuiMenu: {
+            styleOverrides: {
+              paper: {
+                borderRadius: 12,
+                border: mode === 'dark' ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(0,0,0,0.05)',
+                boxShadow: mode === 'dark'
+                  ? '0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3)'
+                  : '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+              }
+            }
+          },
+          MuiAppBar: {
+            styleOverrides: {
+              root: {
+                backgroundImage: 'none',
+              }
+            }
+          }
         },
       }),
     [mode]

@@ -23,6 +23,17 @@ import {
   useTheme
 } from '@mui/material';
 
+import RouterIcon from '@mui/icons-material/Router';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import WarningIcon from '@mui/icons-material/Warning';
+import ErrorIcon from '@mui/icons-material/Error';
+import BuildIcon from '@mui/icons-material/Build';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
+import PieChartIcon from '@mui/icons-material/PieChart';
+import SignalCellularAltIcon from '@mui/icons-material/SignalCellularAlt';
+import AccessTimeIcon from '@mui/icons-material/AccessTime';
+
 // Modern Glassmorphism Card
 const GlassCard = ({ children, sx = {}, onClick }: any) => {
   const theme = useTheme();
@@ -51,7 +62,7 @@ const GlassCard = ({ children, sx = {}, onClick }: any) => {
   );
 };
 
-function DeviceStatusCard({ label, value, color, gradient, icon, onClick }: { label: string; value: number; color: string; gradient: string; icon: string; onClick?: () => void }) {
+function DeviceStatusCard({ label, value, color, gradient, icon, onClick }: { label: string; value: number; color: string; gradient: string; icon: React.ReactNode; onClick?: () => void }) {
   return (
     <GlassCard onClick={onClick}>
       <CardContent sx={{ position: 'relative', overflow: 'hidden', p: { xs: 1.5, sm: 2 } }}>
@@ -153,31 +164,31 @@ export default function DashboardPage() {
   return (
     <Box sx={{ pb: 6 }}>
       {/* Welcome Banner */}
-      <Paper elevation={0} sx={{ p: { xs: 2, sm: 3 }, mb: 3, border: '1px solid', borderColor: 'divider', borderRadius: 2, background: 'linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(168,85,247,0.08) 100%)' }}>
-        <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', sm: '1.25rem' } }}>
-          {user?.displayName ? `Welcome back, ${user.displayName}!` : 'Welcome to ETOP!'}
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" sx={{ fontWeight: 800, fontSize: { xs: '1.5rem', sm: '2rem' }, mb: 0.5 }}>
+          {user?.displayName ? `Welcome back, ${user.displayName}` : 'Welcome to ETOP'}
         </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>
+        <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
           Fleet status and real-time operations overview
         </Typography>
-      </Paper>
+      </Box>
 
       {/* Top KPI Cards */}
-      <Box sx={{ display: 'grid', gap: { xs: 1.5, sm: 3 }, gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: 4 }}>
+      <Box sx={{ display: 'grid', gap: { xs: 1.5, sm: 3 }, gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: 5 }}>
         <Box>
-          <DeviceStatusCard label={t("dashboard.totalDevices")} value={summary?.totalDevices ?? 0} color={theme.palette.primary.main} gradient="linear-gradient(135deg, #60a5fa, #a78bfa)" icon="🛰️" onClick={() => navigate('/devices')} />
+          <DeviceStatusCard label={t("dashboard.totalDevices")} value={summary?.totalDevices ?? 0} color={theme.palette.primary.main} gradient="linear-gradient(135deg, #60a5fa, #a78bfa)" icon={<RouterIcon />} onClick={() => navigate('/devices')} />
         </Box>
         <Box>
-          <DeviceStatusCard label={t("dashboard.online")} value={summary?.onlineDevices ?? 0} color={theme.palette.success.main} gradient="linear-gradient(135deg, #34d399, #10b981)" icon="🟢" onClick={() => navigate('/devices?status=Online')} />
+          <DeviceStatusCard label={t("dashboard.online")} value={summary?.onlineDevices ?? 0} color={theme.palette.success.main} gradient="linear-gradient(135deg, #34d399, #10b981)" icon={<CheckCircleIcon />} onClick={() => navigate('/devices?status=Online')} />
         </Box>
         <Box>
-          <DeviceStatusCard label={t("dashboard.warning")} value={summary?.warningDevices ?? 0} color={theme.palette.warning.main} gradient="linear-gradient(135deg, #fbbf24, #f59e0b)" icon="🟡" onClick={() => navigate('/devices?status=Degraded')} />
+          <DeviceStatusCard label={t("dashboard.warning")} value={summary?.warningDevices ?? 0} color={theme.palette.warning.main} gradient="linear-gradient(135deg, #fbbf24, #f59e0b)" icon={<WarningIcon />} onClick={() => navigate('/devices?status=Degraded')} />
         </Box>
         <Box>
-          <DeviceStatusCard label={t("dashboard.offline")} value={summary?.offlineDevices ?? 0} color={theme.palette.error.main} gradient="linear-gradient(135deg, #f87171, #ef4444)" icon="🔴" onClick={() => navigate('/devices?status=Offline')} />
+          <DeviceStatusCard label={t("dashboard.offline")} value={summary?.offlineDevices ?? 0} color={theme.palette.error.main} gradient="linear-gradient(135deg, #f87171, #ef4444)" icon={<ErrorIcon />} onClick={() => navigate('/devices?status=Offline')} />
         </Box>
         <Box>
-          <DeviceStatusCard label={t("dashboard.maintenance")} value={summary?.maintenanceDevices ?? 0} color={theme.palette.info.main} gradient="linear-gradient(135deg, #38bdf8, #0ea5e9)" icon="🔧" onClick={() => navigate('/devices?status=Maintenance')} />
+          <DeviceStatusCard label={t("dashboard.maintenance")} value={summary?.maintenanceDevices ?? 0} color={theme.palette.info.main} gradient="linear-gradient(135deg, #38bdf8, #0ea5e9)" icon={<BuildIcon />} onClick={() => navigate('/devices?status=Maintenance')} />
         </Box>
       </Box>
 
@@ -186,8 +197,8 @@ export default function DashboardPage() {
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <GlassCard>
             <CardContent>
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 3, display: 'flex', alignItems: 'center', gap: 1 }}>
-                📈 Network Activity Trend
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <TrendingUpIcon color="primary" /> Network Activity Trend
               </Typography>
               <Box sx={{ height: 250, width: '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
@@ -214,8 +225,8 @@ export default function DashboardPage() {
           <GlassCard>
             <CardContent>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                <Typography variant="h6" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1 }}>
-                  ⚠️ {t("dashboard.activeAlerts")}
+                <Typography variant="h6" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                  <NotificationsActiveIcon color="warning" /> {t("dashboard.activeAlerts")}
                 </Typography>
                 {stats && (
                   <Chip 
@@ -231,7 +242,7 @@ export default function DashboardPage() {
                 <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}><CircularProgress size={32} /></Box>
               ) : !alerts || alerts.length === 0 ? (
                 <Box sx={{ textAlign: 'center', py: 6, opacity: 0.6 }}>
-                  <Typography variant="h2" sx={{ mb: 2 }}>🎉</Typography>
+                  <CheckCircleIcon color="success" sx={{ fontSize: 48, mb: 2, opacity: 0.8 }} />
                   <Typography variant="h6" color="text.secondary">{t("dashboard.noActiveAlerts")}</Typography>
                   <Typography variant="body2" color="text.secondary">All systems are nominal</Typography>
                 </Box>
@@ -252,8 +263,8 @@ export default function DashboardPage() {
                               <Typography component="span" variant="body2" color="text.primary" sx={{ display: 'block', mb: 1 }}>
                                 {alert.description}
                               </Typography>
-                              <Typography component="span" variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>
-                                🕒 {new Date(alert.createdAt).toLocaleString()}
+                              <Typography component="span" variant="caption" color="text.secondary" sx={{ fontWeight: 500, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                <AccessTimeIcon sx={{ fontSize: 14 }} /> {new Date(alert.createdAt).toLocaleString()}
                               </Typography>
                             </>
                           }
@@ -279,8 +290,8 @@ export default function DashboardPage() {
           
           <GlassCard>
             <CardContent>
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                📊 Device Distribution
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <PieChartIcon color="primary" /> Device Distribution
               </Typography>
               <Box sx={{ height: 220, position: 'relative' }}>
                 {deviceData.every(d => d.value === 0) ? (
@@ -321,8 +332,8 @@ export default function DashboardPage() {
           {/* Signal Quality Panel */}
           <GlassCard>
             <CardContent>
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                📶 {t("dashboard.signalQuality")}
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <SignalCellularAltIcon color="primary" /> {t("dashboard.signalQuality")}
               </Typography>
               
               {summary?.latestTelemetry && summary.latestTelemetry.filter(t => t.metricName === 'rssi').length > 0 ? (

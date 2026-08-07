@@ -112,14 +112,19 @@ export default function Layout() {
                 onClick={() => { navigate(item.to); setMobileOpen(false); }}
                 sx={{
                   borderRadius: 2,
+                  mb: 0.25,
+                  py: 1,
                   '&.Mui-selected': {
-                    backgroundColor: 'primary.main',
-                    color: 'primary.contrastText',
-                    '&:hover': { backgroundColor: 'primary.dark' },
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    color: 'primary.main',
+                    borderLeft: '3px solid',
+                    borderColor: 'primary.main',
+                    '&:hover': { backgroundColor: 'rgba(99, 102, 241, 0.15)' },
                   },
+                  '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
                 }}
               >
-                <ListItemText primary={item.label} sx={{ '& .MuiListItemText-primary': { fontSize: '0.9rem', fontWeight: isActive ? 600 : 400 } }} />
+                <ListItemText primary={item.label} sx={{ '& .MuiListItemText-primary': { fontSize: '0.875rem', fontWeight: isActive ? 600 : 500 } }} />
               </ListItemButton>
             </ListItem>
           );
@@ -175,7 +180,14 @@ export default function Layout() {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <AppBar position="sticky" elevation={0} sx={{ background: 'transparent !important', backdropFilter: 'blur(20px) saturate(180%)', borderBottom: 'none', boxShadow: 'none' }}>
+      <AppBar position="sticky" elevation={0} sx={{ 
+        background: mode === 'dark' ? 'rgba(11, 15, 25, 0.7)' : 'rgba(249, 250, 251, 0.8)', 
+        backdropFilter: 'blur(20px) saturate(180%)', 
+        borderBottom: '1px solid', 
+        borderColor: 'divider', 
+        boxShadow: 'none',
+        zIndex: (theme) => theme.zIndex.drawer + 1
+      }}>
         <Container maxWidth="xl" disableGutters>
           <Toolbar disableGutters sx={{ justifyContent: 'space-between', px: { xs: 1.5, sm: 3 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -223,17 +235,20 @@ export default function Layout() {
                 >
                   {({ isActive }) => (
                     <Button
-                      variant={isActive ? 'contained' : 'text'}
+                      variant="text"
                       color={isActive ? 'primary' : 'inherit'}
                       disableElevation
                       size="small"
                       sx={{
-                        px: 1.5,
+                        px: 2,
+                        py: 0.75,
                         borderRadius: 2,
-                        color: isActive ? 'primary.contrastText' : 'text.secondary',
-                        backgroundColor: isActive ? 'primary.main' : 'transparent',
+                        fontSize: '0.85rem',
+                        fontWeight: isActive ? 600 : 500,
+                        color: isActive ? 'primary.main' : 'text.secondary',
+                        backgroundColor: isActive ? 'rgba(99, 102, 241, 0.1)' : 'transparent',
                         '&:hover': {
-                          backgroundColor: isActive ? 'primary.dark' : 'action.hover',
+                          backgroundColor: isActive ? 'rgba(99, 102, 241, 0.15)' : 'action.hover',
                         },
                       }}
                     >
