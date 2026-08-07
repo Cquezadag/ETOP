@@ -6,6 +6,7 @@ using ETOP.Application.Devices.Commands.UpdateDevice;
 using ETOP.Application.Devices.Queries.GetCommandsByDevice;
 using ETOP.Application.Devices.Queries.GetDeviceById;
 using ETOP.Application.Devices.Queries.GetDevices;
+using ETOP.Application.Telemetry;
 using ETOP.Infrastructure.Recordings;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -21,12 +22,14 @@ public class DevicesController : ControllerBase
     private readonly ISender _sender;
     private readonly ICurrentUserService _currentUser;
     private readonly IAsteriskCallService _callService;
+    private readonly ITelemetryRepository _telemetryRepo;
 
-    public DevicesController(ISender sender, ICurrentUserService currentUser, IAsteriskCallService callService)
+    public DevicesController(ISender sender, ICurrentUserService currentUser, IAsteriskCallService callService, ITelemetryRepository telemetryRepo)
     {
         _sender = sender;
         _callService = callService;
         _currentUser = currentUser;
+        _telemetryRepo = telemetryRepo;
     }
 
     private Guid GetTenantId() => _currentUser.TenantId ?? throw new UnauthorizedAccessException("Tenant not found in token");
@@ -151,6 +154,26 @@ public class DevicesController : ControllerBase
             elapsedSeconds = _callService.IsCallActive && _callService.CallStartedAt.HasValue
                 ? (int)(DateTime.UtcNow - _callService.CallStartedAt.Value).TotalSeconds
                 : 0
+        });
+    }
+
+    [HttpGet("{id:guid}/gps")]
+    public async Task<IActionResult> GetDeviceGps(Guid id)
+    {
+        var lat = await _telemetryRepo.GetLatestAsync(id, "gps", "latitude");
+        var lon = await _telemetryRepo.GetLatestAsync(id, "gps", "longitude");
+        var alt = await _telemetryRepo.GetLatestAsync(id, "gps", "altitude");
+
+        if (lat == null || lon == null)
+            return Ok(new { available = false, latitude = (double?)null, longitude = (double?)null, altitude = (double?)null, timestamp = (string?)null });
+
+        return Ok(new
+        {
+            available = true,
+            latitude = lat.Value,
+            longitude = lon.Value,
+            altitude = alt?.Value,
+            timestamp = lat.Timestamp.ToString("yyyy-MM-ddTHH:mm:ssZ")
         });
     }
 }

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Softphone from '../components/Softphone';
 import Dialpad from '../components/Dialpad';
+import GpsMap from '../components/GpsMap';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDeviceDetails } from '../hooks/useDashboard';
 import { useDeleteDevice } from '../hooks/useDevices';
@@ -191,6 +192,13 @@ export default function DeviceDetailPage() {
   const callStartedAtRef = useRef<number | null>(null);
 
   const { data: activeCall } = useQuery({ queryKey: ['activeCall', id], queryFn: () => api.getActiveCall(id || ''), refetchInterval: 1000, enabled: !!id });
+
+  const { data: gpsData } = useQuery({
+    queryKey: ['gps', id],
+    queryFn: () => fetch(`/api/devices/${id}/gps`, { headers: { Authorization: `Bearer ${localStorage.getItem('etop_token')}` } }).then(r => r.json()),
+    refetchInterval: 30000,
+    enabled: !!id,
+  });
 
   const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
   const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
@@ -396,6 +404,19 @@ export default function DeviceDetailPage() {
               )}
             </Paper>
           </Box>
+
+          {/* GPS Map */}
+          {gpsData?.available && (
+            <Box sx={{ mb: 2 }}>
+              <GpsMap
+                latitude={gpsData.latitude}
+                longitude={gpsData.longitude}
+                altitude={gpsData.altitude}
+                timestamp={gpsData.timestamp}
+                deviceName={device?.deviceName}
+              />
+            </Box>
+          )}
 
           {/* Row 2: Telemetry (full width) */}
           <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', mb: 2 }}>

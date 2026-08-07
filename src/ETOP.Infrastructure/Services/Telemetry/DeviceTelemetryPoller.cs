@@ -25,6 +25,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
     private static readonly TimeSpan CsqActiveInterval = TimeSpan.FromSeconds(10);     // 10s - signal quality during call
     private static readonly TimeSpan CregInterval = TimeSpan.FromSeconds(900);         // 15 min - network registration
     private static readonly TimeSpan CpinInterval = TimeSpan.FromSeconds(1800);        // 30 min - SIM status
+    private static readonly TimeSpan GpsInterval = TimeSpan.FromSeconds(300);          // 5 min - GPS position
 
     private readonly ConcurrentDictionary<Guid, DevicePollState> _deviceStates = new();
 
@@ -246,6 +247,28 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             state.LastCpinAt = timestamp;
         }
 
+        // GPS - Position (every 5 min, only in idle mode)
+        if (!state.IsInCall && timestamp >= state.LastGpsAt + GpsInterval)
+        {
+            var gpsResponse = await SendCommand(connection, "GPSR", cancellationToken);
+            if (gpsResponse != null && gpsResponse.Contains("OK"))
+            {
+                var data = ExtractData(gpsResponse);
+                var coords = ParseGpsResponse(data);
+                if (coords.HasValue)
+                {
+                    telemetryBatch.Add(new TelemetryStream(
+                        device.Id, "gps", "latitude", coords.Value.Lat, "degrees", timestamp, -90, 90));
+                    telemetryBatch.Add(new TelemetryStream(
+                        device.Id, "gps", "longitude", coords.Value.Lon, "degrees", timestamp, -180, 180));
+                    if (coords.Value.Alt.HasValue)
+                        telemetryBatch.Add(new TelemetryStream(
+                            device.Id, "gps", "altitude", coords.Value.Alt.Value, "meters", timestamp, 0, 50000));
+                }
+            }
+            state.LastGpsAt = timestamp;
+        }
+
         if (telemetryBatch.Count > 0)
         {
             await telemetryRepo.SaveBatchAsync(telemetryBatch, cancellationToken);
@@ -286,6 +309,34 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         return string.Join(",", dataLines);
     }
 
+    private static (double Lat, double Lon, double? Alt)? ParseGpsResponse(string data)
+    {
+        // Response format: +GPSR: <lat>,<lon>,<alt> or +UGIND: <lat>,<lon>,<alt>,...
+        var colonIdx = data.IndexOf(':');
+        if (colonIdx < 0) return null;
+
+        var coordsStr = data[(colonIdx + 1)..].Trim();
+        var parts = coordsStr.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length < 2) return null;
+
+        if (double.TryParse(parts[0].Trim(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var lat) &&
+            double.TryParse(parts[1].Trim(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var lon))
+        {
+            double? alt = null;
+            if (parts.Length >= 3 &&
+                double.TryParse(parts[2].Trim(), System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out var altVal))
+                alt = altVal;
+
+            return (lat, lon, alt);
+        }
+
+        return null;
+    }
+
     private class DevicePollState
     {
         public DateTime NextPollAt { get; set; }
@@ -293,5 +344,6 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         public DateTime LastCsqAt { get; set; }
         public DateTime LastCregAt { get; set; }
         public DateTime LastCpinAt { get; set; }
+        public DateTime LastGpsAt { get; set; }
     }
 }
