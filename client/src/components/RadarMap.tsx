@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Box, Typography } from '@mui/material';
-import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { useEffect, useState, useRef } from 'react';
+import { Box, Typography, GlobalStyles } from '@mui/material';
+import { MapContainer, TileLayer, Marker, Tooltip, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import PhoneInTalkIcon from '@mui/icons-material/PhoneInTalk';
@@ -14,29 +14,49 @@ interface RadarMapProps {
   center?: [number, number];
 }
 
-// Helper to format seconds to MM:SS
 const formatDuration = (seconds: number) => {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 };
 
-// Component to dynamically adjust map center/zoom based on active call or single device
 function MapUpdater({ activeCall, devices, defaultCenter, defaultZoom }: any) {
   const map = useMap();
+  const lastActiveCallRef = useRef<string | null>(null);
+  const lastSingleDeviceRef = useRef<string | null>(null);
+  const hasInitializedRef = useRef(false);
 
   useEffect(() => {
+    // 1. If there's an active call and we haven't centered on it yet
     if (activeCall?.isActive && activeCall?.deviceId) {
-      const callDevice = devices.find((d: any) => d.id === activeCall.deviceId);
-      if (callDevice && callDevice.lat && callDevice.lng) {
-        map.flyTo([callDevice.lat, callDevice.lng], 6, { animate: true, duration: 1.5 });
+      if (lastActiveCallRef.current !== activeCall.deviceId) {
+        const callDevice = devices.find((d: any) => d.id === activeCall.deviceId);
+        if (callDevice && callDevice.lat && callDevice.lng) {
+          map.flyTo([callDevice.lat, callDevice.lng], 6, { animate: true, duration: 1.5 });
+          lastActiveCallRef.current = activeCall.deviceId;
+          hasInitializedRef.current = true;
+        }
       }
-    } else if (devices.length === 1 && devices[0].lat && devices[0].lng) {
-        map.setView([devices[0].lat, devices[0].lng], defaultZoom || 10);
-    } else if (defaultCenter) {
-      map.setView(defaultCenter, defaultZoom || 2);
+    } 
+    // 2. If call ends, clear the ref
+    else {
+      lastActiveCallRef.current = null;
+      
+      // 3. If there is exactly one device, center on it once
+      if (devices.length === 1 && devices[0].lat && devices[0].lng) {
+        if (lastSingleDeviceRef.current !== devices[0].id) {
+          map.setView([devices[0].lat, devices[0].lng], defaultZoom || 10);
+          lastSingleDeviceRef.current = devices[0].id;
+          hasInitializedRef.current = true;
+        }
+      } 
+      // 4. Default initialization center (if no call and not single device)
+      else if (!hasInitializedRef.current && defaultCenter) {
+        map.setView(defaultCenter, defaultZoom || 2);
+        hasInitializedRef.current = true;
+      }
     }
-  }, [activeCall, devices, map, defaultCenter, defaultZoom]);
+  }, [activeCall?.isActive, activeCall?.deviceId, devices, map, defaultCenter, defaultZoom]);
 
   return null;
 }
@@ -44,7 +64,6 @@ function MapUpdater({ activeCall, devices, defaultCenter, defaultZoom }: any) {
 export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, center = [0, 0] }: RadarMapProps) {
   const [elapsed, setElapsed] = useState(activeCall?.elapsedSeconds || 0);
 
-  // Timer for active call
   useEffect(() => {
     let interval: any;
     if (activeCall?.isActive) {
@@ -54,14 +73,14 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
       setElapsed(0);
     }
     return () => clearInterval(interval);
-  }, [activeCall]);
+  }, [activeCall?.isActive, activeCall?.elapsedSeconds]);
 
   const getCustomIcon = (status: string, isCalling: boolean = false) => {
-    let color = '#9e9e9e'; // default offline
-    if (isCalling) color = '#d946ef'; // Fuchsia/Purple for active call
-    else if (status === 'Online') color = '#22c55e'; // Green
-    else if (status === 'Warning') color = '#f59e0b'; // Orange
-    else if (status === 'Maintenance') color = '#3b82f6'; // Blue
+    let color = '#9e9e9e'; 
+    if (isCalling) color = '#d946ef'; 
+    else if (status === 'Online') color = '#22c55e'; 
+    else if (status === 'Warning') color = '#f59e0b'; 
+    else if (status === 'Maintenance') color = '#3b82f6'; 
 
     const htmlString = isCalling
       ? `<div style="width:24px;height:24px;background:${color};border:3px solid #fff;border-radius:50%;box-shadow:0 0 15px ${color}; animation: pulse 1.5s infinite;">
@@ -84,8 +103,22 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
   };
 
   return (
-    <Box sx={{ height, width: '100%', bgcolor: '#0b0f19', borderRadius: 2, overflow: 'hidden' }}>
-      <MapContainer center={center} zoom={zoom} style={{ height: '100%', width: '100%', zIndex: 0 }} zoomControl={false}>
+    <Box sx={{ height, width: '100%', bgcolor: '#0b0f19', borderRadius: 2, overflow: 'hidden', position: 'relative' }}>
+      <GlobalStyles styles={{
+        '.premium-tooltip': {
+          background: 'rgba(11, 15, 25, 0.9) !important',
+          backdropFilter: 'blur(10px)',
+          border: '1px solid rgba(255, 255, 255, 0.1) !important',
+          borderRadius: '12px !important',
+          color: '#ffffff !important',
+          padding: '12px !important',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.5) !important'
+        },
+        '.premium-tooltip::before': {
+          display: 'none !important' // Remove default triangle
+        }
+      }} />
+      <MapContainer center={center} zoom={zoom} style={{ height: '100%', width: '100%', zIndex: 0 }} zoomControl={true}>
         <TileLayer
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
           attribution='&copy; <a href="https://carto.com/">CARTO</a>'
@@ -97,7 +130,7 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
           
           return (
             <Marker key={d.id} position={[d.lat, d.lng]} icon={getCustomIcon(d.status, isCalling)}>
-              <Popup>
+              <Tooltip direction="top" offset={[0, -15]} opacity={1} className="premium-tooltip">
                 <Box sx={{ minWidth: 150 }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>{d.deviceName}</Typography>
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{d.status}</Typography>
@@ -113,7 +146,7 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
                     </Box>
                   )}
                 </Box>
-              </Popup>
+              </Tooltip>
             </Marker>
           );
         })}
