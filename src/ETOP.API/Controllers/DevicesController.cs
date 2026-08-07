@@ -177,6 +177,23 @@ public class DevicesController : ControllerBase
         });
     }
 
+    [HttpPost("{id:guid}/gps")]
+    [Authorize(Roles = "Admin,Operator")]
+    public async Task<IActionResult> SetDeviceGps(Guid id, [FromBody] SetGpsRequest request)
+    {
+        var timestamp = DateTime.UtcNow;
+        var batch = new List<ETOP.Domain.Devices.Entities.TelemetryStream>
+        {
+            new(id, "gps", "latitude", request.Latitude, "degrees", timestamp, -90, 90),
+            new(id, "gps", "longitude", request.Longitude, "degrees", timestamp, -180, 180)
+        };
+        if (request.Altitude.HasValue)
+            batch.Add(new ETOP.Domain.Devices.Entities.TelemetryStream(id, "gps", "altitude", request.Altitude.Value, "meters", timestamp, 0, 50000));
+
+        await _telemetryRepo.SaveBatchAsync(batch);
+        return Ok(new { success = true, timestamp });
+    }
+
     [HttpPost("{id:guid}/gps/refresh")]
     [Authorize(Roles = "Admin,Operator")]
     public async Task<IActionResult> RefreshGps(Guid id)
@@ -195,4 +212,11 @@ public class SendCommandRequest
 {
     public string CommandType { get; set; } = string.Empty;
     public Dictionary<string, object>? Parameters { get; set; }
+}
+
+public class SetGpsRequest
+{
+    public double Latitude { get; set; }
+    public double Longitude { get; set; }
+    public double? Altitude { get; set; }
 }

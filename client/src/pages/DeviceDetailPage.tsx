@@ -406,17 +406,17 @@ export default function DeviceDetailPage() {
           </Box>
 
           {/* GPS Map */}
-          {gpsData?.available && (
-            <Box sx={{ mb: 2 }}>
-              <GpsMap
-                latitude={gpsData.latitude}
-                longitude={gpsData.longitude}
-                altitude={gpsData.altitude}
-                timestamp={gpsData.timestamp}
-                deviceName={device?.deviceName}
-              />
-            </Box>
-          )}
+          <Box sx={{ mb: 2 }}>
+            <GpsMap
+              latitude={gpsData?.available ? gpsData.latitude : null}
+              longitude={gpsData?.available ? gpsData.longitude : null}
+              altitude={gpsData?.available ? gpsData.altitude : null}
+              timestamp={gpsData?.timestamp}
+              deviceName={device?.deviceName}
+              deviceId={id || ''}
+              onGpsSaved={() => queryClient.invalidateQueries({ queryKey: ['gps', id] })}
+            />
+          </Box>
 
           {/* Row 2: Telemetry (full width) */}
           <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', mb: 2 }}>
