@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Softphone from '../components/Softphone';
 import Dialpad from '../components/Dialpad';
-import GpsMap from '../components/GpsMap';
+import RadarMap from '../components/RadarMap';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDeviceDetails } from '../hooks/useDashboard';
 import { useDeleteDevice } from '../hooks/useDevices';
@@ -202,6 +202,21 @@ export default function DeviceDetailPage() {
   const { device, recentTelemetry, recentCommands, activeIncidents, stats } = data ?? ({} as any);
   const callActive = recentTelemetry?.find((t: any) => t.streamName === 'call-status' && t.metricName === 'call-active');
   const isInCall = (amiCallActive || (callActive && callActive.value === 1)) && !recentHangup;
+
+  const devicesWithLoc = device ? [device].map((d: any) => {
+    if (gpsData?.available && gpsData.latitude && gpsData.longitude) {
+      return { ...d, lat: gpsData.latitude, lng: gpsData.longitude };
+    }
+    if (d.deviceLocation) {
+      try {
+        const parts = d.deviceLocation.split(',').map((p:string) => p.trim().split(':')[1]);
+        if (parts.length === 2) {
+          return { ...d, lat: parseFloat(parts[0]), lng: parseFloat(parts[1]) };
+        }
+      } catch (e) {}
+    }
+    return { ...d, lat: 0, lng: 0 };
+  }) : [];
 
   useEffect(() => {
     if (activeCall && typeof activeCall.isActive === 'boolean') {
@@ -404,17 +419,9 @@ export default function DeviceDetailPage() {
             </Paper>
           </Box>
 
-          {/* GPS Map */}
+          {/* Radar Map */}
           <Box sx={{ mb: 2 }}>
-            <GpsMap
-              latitude={gpsData?.available ? gpsData.latitude : null}
-              longitude={gpsData?.available ? gpsData.longitude : null}
-              altitude={gpsData?.available ? gpsData.altitude : null}
-              timestamp={gpsData?.timestamp}
-              deviceName={device?.deviceName}
-              deviceId={id || ''}
-              onGpsSaved={() => queryClient.invalidateQueries({ queryKey: ['gps', id] })}
-            />
+            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={300} zoom={12} />
           </Box>
 
           {/* Row 2: Telemetry (full width) */}

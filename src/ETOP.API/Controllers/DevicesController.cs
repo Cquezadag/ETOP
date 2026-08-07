@@ -138,13 +138,32 @@ public class DevicesController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("global-active-call")]
+    public IActionResult GetGlobalActiveCall()
+    {
+        return Ok(new
+        {
+            deviceId = _callService.ActiveDeviceId,
+            isActive = _callService.IsCallActive,
+            channel = _callService.ActiveChannel,
+            phoneNumber = _callService.ActivePhoneNumber,
+            mixMonitorFile = _callService.ActiveMixMonitorFile,
+            startedAt = _callService.IsCallActive && _callService.CallStartedAt.HasValue 
+                ? _callService.CallStartedAt.Value.ToString("yyyy-MM-ddTHH:mm:ssZ") 
+                : null,
+            elapsedSeconds = _callService.IsCallActive && _callService.CallStartedAt.HasValue
+                ? (int)(DateTime.UtcNow - _callService.CallStartedAt.Value).TotalSeconds
+                : 0
+        });
+    }
+
     [HttpGet("{id:guid}/active-call")]
     public IActionResult GetActiveCall(Guid id)
     {
         return Ok(new
         {
-            deviceId = id,
-            isActive = _callService.IsCallActive,
+            deviceId = _callService.ActiveDeviceId,
+            isActive = _callService.IsCallActive && _callService.ActiveDeviceId == id,
             channel = _callService.ActiveChannel,
             phoneNumber = _callService.ActivePhoneNumber,
             mixMonitorFile = _callService.ActiveMixMonitorFile,

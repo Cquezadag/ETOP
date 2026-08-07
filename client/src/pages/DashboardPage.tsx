@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
 import { useDashboardSummary, useAlerts, useAlertStats, useAcknowledgeAlert } from '../hooks/useDashboard';
-import { useDevices } from '../hooks/useDevices';
+import { useDevices, useGlobalActiveCall } from '../hooks/useDevices';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, AreaChart, Area, XAxis, YAxis, CartesianGrid } from 'recharts';
+import RadarMap from '../components/RadarMap';
 import {
   Card,
   CardContent,
@@ -25,7 +26,6 @@ import {
 } from '@mui/material';
 
 import { motion } from 'framer-motion';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
@@ -40,20 +40,6 @@ import PieChartIcon from '@mui/icons-material/PieChart';
 import SignalCellularAltIcon from '@mui/icons-material/SignalCellularAlt';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import MapIcon from '@mui/icons-material/Map';
-
-const getCustomIcon = (status: string) => {
-  let color = '#10b981';
-  if (status === 'Offline') color = '#ef4444';
-  if (status === 'Degraded') color = '#f59e0b';
-  if (status === 'Maintenance') color = '#0ea5e9';
-  
-  return L.divIcon({
-    className: 'custom-leaflet-marker',
-    html: `<div style="background-color: ${color}; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 10px ${color};"></div>`,
-    iconSize: [14, 14],
-    iconAnchor: [7, 7]
-  });
-};
 
 const containerVariants: any = {
   hidden: { opacity: 0 },
@@ -154,6 +140,7 @@ export default function DashboardPage() {
   const { data: alerts, isLoading: alertsLoading } = useAlerts();
   const { data: stats } = useAlertStats();
   const { data: devicesRes, isLoading: devicesLoading } = useDevices();
+  const { data: activeCall } = useGlobalActiveCall();
   const acknowledgeAlert = useAcknowledgeAlert();
 
   const [welcomeOpen, setWelcomeOpen] = React.useState(() => !sessionStorage.getItem('welcomed'));
@@ -211,19 +198,7 @@ export default function DashboardPage() {
                   {devicesLoading ? (
                     <Skeleton variant="rectangular" width="100%" height="100%" sx={{ bgcolor: 'rgba(255,255,255,0.05)' }} />
                   ) : (
-                    <MapContainer center={[0, 0]} zoom={2} style={{ height: '100%', width: '100%', zIndex: 0 }} zoomControl={false}>
-                      <TileLayer
-                        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-                        attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-                      />
-                      {devicesWithLoc.map((d: any) => (
-                        <Marker key={d.id} position={[d.lat, d.lng]} icon={getCustomIcon(d.status)}>
-                          <Popup>
-                            <strong>{d.deviceName}</strong><br/>{d.status}
-                          </Popup>
-                        </Marker>
-                      ))}
-                    </MapContainer>
+                    <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={300} />
                   )}
                 </Box>
               </CardContent>

@@ -13,6 +13,7 @@ public interface IAsteriskCallService
     Task<bool> HangupAsync(string channel, CancellationToken ct = default);
     Task ForceHangupActiveCallAsync(CancellationToken ct = default);
     bool IsCallActive { get; }
+    Guid? ActiveDeviceId { get; }
     string? ActiveChannel { get; }
     string? ActivePhoneNumber { get; }
     DateTime? CallStartedAt { get; }
@@ -40,6 +41,7 @@ public class AsteriskCallService : IAsteriskCallService
     private readonly ILogger<AsteriskCallService> _logger;
 
     public bool IsCallActive { get; private set; }
+    public Guid? ActiveDeviceId { get; private set; }
     public string? ActiveChannel { get; private set; }
     public string? ActivePhoneNumber { get; private set; }
     public DateTime? CallStartedAt { get; private set; }
@@ -92,7 +94,7 @@ public class AsteriskCallService : IAsteriskCallService
                 if (!anyActive)
                 {
                     _logger.LogInformation("Periodic check: no trunk channels active, clearing state");
-                    IsCallActive = false;
+                    IsCallActive = false; ActiveDeviceId = null;
                     LastCallEndedAt = DateTime.UtcNow;
                     ActiveChannel = null;
                     ActivePhoneNumber = null;
@@ -224,7 +226,7 @@ public class AsteriskCallService : IAsteriskCallService
             {
                 _logger.LogInformation("Cleanup: force-hanging up stale active channel {Channel}", ActiveChannel);
                 await _amiClient.HangupChannelAsync(ActiveChannel, CancellationToken.None);
-                IsCallActive = false;
+                IsCallActive = false; ActiveDeviceId = null;
                 LastCallEndedAt = DateTime.UtcNow;
                 ActiveChannel = null;
                 ActivePhoneNumber = null;
@@ -279,7 +281,7 @@ public class AsteriskCallService : IAsteriskCallService
             if (ch == ActiveChannel)
             {
                 _logger.LogInformation("AMI Hangup event on active channel {Channel}", ch);
-                IsCallActive = false;
+                IsCallActive = false; ActiveDeviceId = null;
                 LastCallEndedAt = DateTime.UtcNow;
                 ActiveChannel = null;
                 ActivePhoneNumber = null;
@@ -457,6 +459,7 @@ public class AsteriskCallService : IAsteriskCallService
 
             ActiveChannel = capturedChannel;
             IsCallActive = true;
+            ActiveDeviceId = deviceId;
             ActivePhoneNumber = phoneNumber;
             CallStartedAt = DateTime.UtcNow;
 
@@ -614,7 +617,7 @@ public class AsteriskCallService : IAsteriskCallService
             await ForceHangupAllRelatedChannelsAsync(ct);
 
             // Clear state
-            IsCallActive = false;
+            IsCallActive = false; ActiveDeviceId = null;
             LastCallEndedAt = DateTime.UtcNow;
             ActiveChannel = null;
             ActivePhoneNumber = null;
@@ -639,7 +642,7 @@ public class AsteriskCallService : IAsteriskCallService
             _logger.LogWarning("ForceHangupActiveCallAsync: hanging up known channel {Channel}", channelToHangup);
 
             // Clear state immediately so the UI updates
-            IsCallActive = false;
+            IsCallActive = false; ActiveDeviceId = null;
             LastCallEndedAt = DateTime.UtcNow;
             ActiveChannel = null;
             ActivePhoneNumber = null;
@@ -658,7 +661,7 @@ public class AsteriskCallService : IAsteriskCallService
         else
         {
             // Clear state anyway
-            IsCallActive = false;
+            IsCallActive = false; ActiveDeviceId = null;
             LastCallEndedAt = DateTime.UtcNow;
             ActiveChannel = null;
             ActivePhoneNumber = null;

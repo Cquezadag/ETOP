@@ -59,3 +59,19 @@ export function useAssignDevice() {
     }
   });
 }
+export function useActiveCall(deviceId: string) {
+  return useQuery({
+    queryKey: ['activeCall', deviceId],
+    queryFn: () => api.getActiveCall(deviceId),
+    enabled: !!deviceId,
+    refetchInterval: 3000,
+  });
+}
+
+export function useGlobalActiveCall() {
+  return useQuery({
+    queryKey: ['globalActiveCall'],
+    queryFn: () => api.getGlobalActiveCall(),
+    refetchInterval: 3000,
+  });
+}

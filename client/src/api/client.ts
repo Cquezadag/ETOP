@@ -116,6 +116,11 @@ export const api = {
     return fetchJson<CommandHistory[]>(`/devices/${deviceId}/commands${qs ? `?${qs}` : ''}`);
   },
 
+  getGlobalActiveCall: () =>
+    fetchJson<{ deviceId: string | null; isActive: boolean; channel: string | null; phoneNumber: string | null; startedAt: string | null; elapsedSeconds?: number }>(
+      `/devices/global-active-call`
+    ),
+
   getActiveCall: (deviceId: string) =>
     fetchJson<{ deviceId: string; isActive: boolean; channel: string | null; phoneNumber: string | null; startedAt: string | null; elapsedSeconds?: number }>(
       `/devices/${deviceId}/active-call`

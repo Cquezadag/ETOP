@@ -141,16 +141,16 @@ export default function UsersPage() {
       </Box>
 
       {/* Search */}
-      <GlassCard sx={{ mb: 3, p: 2 }}>
-        <TextField
-          label={t("users.search")}
-          variant="outlined"
-          size="small"
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-          sx={{ width: { xs: '100%', sm: 350 } }}
-        />
-      </GlassCard>
+        <GlassCard sx={{ mb: 3, p: 2 }}>
+          <TextField
+            label="Buscar usuario"
+            variant="outlined"
+            size="small"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            sx={{ width: { xs: '100%', sm: 350 } }}
+          />
+        </GlassCard>
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
@@ -190,7 +190,7 @@ export default function UsersPage() {
           </Box>
 
           {/* Desktop table layout */}
-          <GlassCard sx={{ display: { xs: 'none', md: 'block' }, overflowX: 'auto' }}>
+          <GlassCard sx={{ overflow: 'hidden', display: { xs: 'none', md: 'block' } }}>
             <TableContainer>
               <Table sx={{ minWidth: { xs: 400, sm: 600 } }}>
                 <TableHead sx={{ '& th': { fontWeight: 700, borderBottom: '2px solid', borderColor: 'divider' } }}>
