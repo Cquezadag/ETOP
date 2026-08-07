@@ -176,6 +176,19 @@ public class DevicesController : ControllerBase
             timestamp = lat.Timestamp.ToString("yyyy-MM-ddTHH:mm:ssZ")
         });
     }
+
+    [HttpPost("{id:guid}/gps/refresh")]
+    [Authorize(Roles = "Admin,Operator")]
+    public async Task<IActionResult> RefreshGps(Guid id)
+    {
+        var result = await _sender.Send(new SendCommandCommand
+        {
+            TenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId(),
+            DeviceId = id,
+            CommandType = "GET_GPS"
+        });
+        return Ok(result);
+    }
 }
 
 public class SendCommandRequest

@@ -135,7 +135,19 @@ public class CommandDispatcher : ICommandDispatcher
                 var commandPayload = command.Parameters != null && command.Parameters.Count > 0
                     ? $"{command.CommandType} {string.Join(" ", command.Parameters.Select(p => p.Value))}"
                     : command.CommandType;
-                var commandBytes = System.Text.Encoding.UTF8.GetBytes(commandPayload);
+
+                // Map logical command types to actual AT commands for IsatDock
+                var atMapping = commandPayload.ToUpperInvariant() switch
+                {
+                    "GET_GPS" => "AT+GPSR",
+                    "GET_RSSI" => "AT+CSQ",
+                    "GET_STATUS" => "AT+CPAS",
+                    "GPS_ON" => "AT+GPS=1",
+                    "GPS_OFF" => "AT+GPS=0",
+                    _ => commandPayload
+                };
+                var finalPayload = atMapping;
+                var commandBytes = System.Text.Encoding.UTF8.GetBytes(finalPayload);
                 var timeout = isVoiceCall ? TimeSpan.FromSeconds(30) : (TimeSpan?)null;
                 var responseBytes = await connection.SendAndReceiveAsync(commandBytes, timeout, cts.Token);
 
