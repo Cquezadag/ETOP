@@ -86,11 +86,10 @@ public class AtCommands
     public static readonly AtCommand CNUM = new() { Command = "AT+CNUM", Timeout = TimeSpan.FromSeconds(5) };
     public static readonly AtCommand CPAS = new() { Command = "AT+CPAS", Timeout = TimeSpan.FromSeconds(5) };
     public static readonly AtCommand CLCC = new() { Command = "AT+CLCC", Timeout = TimeSpan.FromSeconds(5) };
-    public static readonly AtCommand GPS_STATUS = new() { Command = "AT+GPS?", Timeout = TimeSpan.FromSeconds(5) };
-    public static readonly AtCommand GPS_ENABLE = new() { Command = "AT+GPS=1", Timeout = TimeSpan.FromSeconds(5) };
-    public static readonly AtCommand GPS_DISABLE = new() { Command = "AT+GPS=0", Timeout = TimeSpan.FromSeconds(5) };
-    public static readonly AtCommand GPS_POSITION = new() { Command = "AT+GPSR", Timeout = TimeSpan.FromSeconds(10) };
-    public static readonly AtCommand UGIND = new() { Command = "AT+UGIND", Timeout = TimeSpan.FromSeconds(10) };
+    public static readonly AtCommand QGPS_ENABLE = new() { Command = "AT+QGPS=1", Timeout = TimeSpan.FromSeconds(5) };
+    public static readonly AtCommand QGPS_DISABLE = new() { Command = "AT+QGPS=0", Timeout = TimeSpan.FromSeconds(5) };
+    public static readonly AtCommand QGPS_STATUS = new() { Command = "AT+QGPS?", Timeout = TimeSpan.FromSeconds(5) };
+    public static readonly AtCommand QGPSLOC = new() { Command = "AT+QGPSLOC=2", Timeout = TimeSpan.FromSeconds(10) };
 
     public static AtCommand Create(string command, string? parameters = null, TimeSpan? timeout = null) =>
         new() { Command = command, Parameters = parameters, Timeout = timeout ?? TimeSpan.FromSeconds(5) };

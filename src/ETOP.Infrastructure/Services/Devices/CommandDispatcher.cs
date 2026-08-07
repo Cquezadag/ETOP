@@ -136,28 +136,33 @@ public class CommandDispatcher : ICommandDispatcher
                     ? $"{command.CommandType} {string.Join(" ", command.Parameters.Select(p => p.Value))}"
                     : command.CommandType;
 
-                // Map logical command types to actual AT commands for IsatDock
+                // Map logical command types to actual AT commands for IsatDock (Qualcomm/Quectel chipset)
                 var atMapping = commandPayload.ToUpperInvariant() switch
                 {
-                    "GET_GPS" => "AT+GPSR",
+                    "GET_GPS" => "AT+QGPSLOC=2",
                     "GET_RSSI" => "AT+CSQ",
                     "GET_STATUS" => "AT+CPAS",
-                    "GPS_ON" => "AT+GPS=1",
-                    "GPS_OFF" => "AT+GPS=0",
+                    "GPS_ON" => "AT+QGPS=1",
+                    "GPS_OFF" => "AT+QGPS=0",
                     _ => commandPayload
                 };
                 var finalPayload = atMapping;
 
-                // For GET_GPS, enable GPS first if needed
+                // For GET_GPS, enable GNSS first if needed
                 if (command.CommandType.Equals("GET_GPS", StringComparison.OrdinalIgnoreCase))
                 {
-                    _logger.LogInformation("Enabling GPS before position request for {DeviceId}", command.DeviceId);
-                    var enableBytes = System.Text.Encoding.UTF8.GetBytes("AT+GPS=1");
+                    _logger.LogInformation("Enabling GNSS via AT+QGPS=1 before position request for {DeviceId}", command.DeviceId);
+                    var enableBytes = System.Text.Encoding.UTF8.GetBytes("AT+QGPS=1");
                     try
                     {
-                        await connection.SendAndReceiveAsync(enableBytes, null, cts.Token);
+                        var enableResp = await connection.SendAndReceiveAsync(enableBytes, null, cts.Token);
+                        var enableRespStr = System.Text.Encoding.UTF8.GetString(enableResp);
+                        _logger.LogInformation("AT+QGPS=1 response: {Response}", enableRespStr.Trim());
                     }
-                    catch { /* Best effort - GPS may already be enabled */ }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to enable GNSS, continuing with position request");
+                    }
                 }
                 var commandBytes = System.Text.Encoding.UTF8.GetBytes(finalPayload);
                 var timeout = isVoiceCall ? TimeSpan.FromSeconds(30) : (TimeSpan?)null;

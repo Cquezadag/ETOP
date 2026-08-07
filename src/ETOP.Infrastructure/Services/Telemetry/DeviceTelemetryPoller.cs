@@ -250,22 +250,22 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         // GPS - Position (every 5 min, only in idle mode)
         if (!state.IsInCall && timestamp >= state.LastGpsAt + GpsInterval)
         {
-            // Enable GPS first if not yet enabled
+            // Enable GNSS first if not yet enabled (Qualcomm/Quectel chipset)
             if (!state.GpsEnabled)
             {
-                var gpsEnableResp = await SendCommand(connection, "GPS=1", cancellationToken);
+                var gpsEnableResp = await SendCommand(connection, "QGPS=1", cancellationToken);
                 if (gpsEnableResp != null && gpsEnableResp.Contains("OK"))
                 {
                     state.GpsEnabled = true;
-                    _logger.LogInformation("GPS enabled on {DeviceName}", device.DeviceName);
+                    _logger.LogInformation("GNSS enabled on {DeviceName}", device.DeviceName);
                 }
             }
 
-            var gpsResponse = await SendCommand(connection, "GPSR", cancellationToken);
+            var gpsResponse = await SendCommand(connection, "QGPSLOC=2", cancellationToken);
             if (gpsResponse != null && gpsResponse.Contains("OK"))
             {
                 var data = ExtractData(gpsResponse);
-                var coords = ParseGpsResponse(data);
+                var coords = ParseQgpsResponse(data);
                 if (coords.HasValue)
                 {
                     telemetryBatch.Add(new TelemetryStream(
@@ -346,6 +346,49 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         }
 
         return null;
+    }
+
+    private static (double Lat, double Lon, double? Alt)? ParseQgpsResponse(string data)
+    {
+        // +QGPSLOC: 2748.3674,N,08625.5635,E,01.0,45.2,2,123.45,0.32,0.18,181025,034500.00
+        // Format: DDMM.MMMMM,N/S,DDDMM.MMMMM,E/W,HDOP,Alt,Fix,Cog,SpdKm,SpdKn,Date,Time
+        var colonIdx = data.IndexOf(':');
+        if (colonIdx < 0) return null;
+
+        var coordsStr = data[(colonIdx + 1)..].Trim();
+        var parts = coordsStr.Split(',', StringSplitOptions.RemoveEmptyEntries);
+
+        if (parts.Length < 6) return null;
+
+        // Parse latitude: DDMM.MMMMM
+        if (!double.TryParse(parts[0].Trim(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var rawLat))
+            return null;
+
+        var latDir = parts[1].Trim().ToUpperInvariant();
+        var latDeg = (int)(rawLat / 100);
+        var latMin = rawLat - (latDeg * 100);
+        var lat = latDeg + (latMin / 60.0);
+        if (latDir == "S") lat = -lat;
+
+        // Parse longitude: DDDMM.MMMMM
+        if (!double.TryParse(parts[2].Trim(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var rawLon))
+            return null;
+
+        var lonDir = parts[3].Trim().ToUpperInvariant();
+        var lonDeg = (int)(rawLon / 100);
+        var lonMin = rawLon - (lonDeg * 100);
+        var lon = lonDeg + (lonMin / 60.0);
+        if (lonDir == "W") lon = -lon;
+
+        // Altitude (field index 5)
+        double? alt = null;
+        if (double.TryParse(parts[5].Trim(), System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var altVal))
+            alt = altVal;
+
+        return (lat, lon, alt);
     }
 
     private class DevicePollState
