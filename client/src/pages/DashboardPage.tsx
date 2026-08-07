@@ -174,6 +174,14 @@ export default function DashboardPage() {
     return { ...d, lat: 0, lng: 0 };
   }) : [];
 
+  // Smart map center: average of valid device positions, fallback to world view
+  const validDevices = devicesWithLoc.filter((d: any) => d.lat !== 0 || d.lng !== 0);
+  const mapCenter: [number, number] = validDevices.length > 0
+    ? [validDevices.reduce((s: number, d: any) => s + d.lat, 0) / validDevices.length,
+       validDevices.reduce((s: number, d: any) => s + d.lng, 0) / validDevices.length]
+    : [0, 0];
+  const mapZoom = validDevices.length === 1 ? 10 : validDevices.length > 1 ? 4 : 2;
+
   return (
     <Box sx={{ pb: 4 }} component={motion.div} variants={containerVariants} initial="hidden" animate="show">
       <Snackbar open={welcomeOpen} anchorOrigin={{ vertical: 'top', horizontal: 'center' }} sx={{ mt: { xs: 6, sm: 8 } }}>
@@ -197,13 +205,13 @@ export default function DashboardPage() {
               <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
                 <Box sx={{ p: 2, pb: 1, display: 'flex', alignItems: 'center', gap: 1.5 }}>
                   <MapIcon color="primary" /> 
-                  <Typography variant="h6" sx={{ fontWeight: 700 }}>Radar Satelital</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>{t('dashboard.satelliteRadar')}</Typography>
                 </Box>
                 <Box sx={{ height: 300, width: '100%', bgcolor: '#0b0f19' }}>
                   {devicesLoading ? (
                     <Skeleton variant="rectangular" width="100%" height="100%" sx={{ bgcolor: 'rgba(255,255,255,0.05)' }} />
                   ) : (
-                    <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={300} />
+                    <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={300} center={mapCenter} zoom={mapZoom} />
                   )}
                 </Box>
               </CardContent>

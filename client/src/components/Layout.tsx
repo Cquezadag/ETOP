@@ -66,6 +66,7 @@ export default function Layout() {
     { to: '/devices', label: t('nav.devices'), permission: 'device:read' },
     { to: '/rules', label: t('nav.alertRules'), permission: 'alarm:read' },
     { to: '/notifications', label: t('nav.notifications'), permission: 'alarm:read' },
+    { to: '/reports', label: t('nav.reports', 'Reports'), permission: 'device:read' },
     { to: '/users', label: t('nav.users'), permission: 'user:read' },
     { to: '/roles', label: t('nav.roles', 'Roles'), permission: 'role:read' },
   ];

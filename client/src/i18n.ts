@@ -69,6 +69,7 @@ const en = {
     },
   dashboard: {
     title: "NOC Dashboard",
+    satelliteRadar: "Satellite Radar",
     totalDevices: "Total Devices",
     online: "Online",
     warning: "Warning",
@@ -129,6 +130,7 @@ const en = {
     devices: "Devices",
     alertRules: "Alert Rules",
     notifications: "Notifications",
+    reports: "Reports",
     users: "Users",
     roles: "Roles & Permissions",
     settings: "Settings",
@@ -271,6 +273,7 @@ const es = {
     },
   dashboard: {
     title: "Panel NOC",
+    satelliteRadar: "Radar Satelital",
     totalDevices: "Total de Dispositivos",
     online: "En Línea",
     warning: "Advertencia",
@@ -331,6 +334,7 @@ const es = {
     devices: "Dispositivos",
     alertRules: "Reglas de Alerta",
     notifications: "Notificaciones",
+    reports: "Reportes",
     users: "Usuarios",
     roles: "Roles y Permisos",
     settings: "Configuración",
@@ -473,6 +477,7 @@ const fr = {
     },
   dashboard: {
     title: "Tableau de Bord NOC",
+    satelliteRadar: "Radar Satellite",
     totalDevices: "Total des Appareils",
     online: "En Ligne",
     warning: "Avertissement",
@@ -533,6 +538,7 @@ const fr = {
     devices: "Appareils",
     alertRules: "Règles d'Alerte",
     notifications: "Notifications",
+    reports: "Rapports",
     users: "Utilisateurs",
     roles: "Rôles et Permissions",
     signOut: "Se Déconnecter"
@@ -859,6 +865,7 @@ const it = {
     },
   dashboard: {
     title: "Dashboard NOC",
+    satelliteRadar: "Radar Satellitare",
     totalDevices: "Dispositivi Totali",
     online: "In Linea",
     warning: "Avviso",
@@ -919,6 +926,7 @@ const it = {
     devices: "Dispositivi",
     alertRules: "Regole di Avviso",
     notifications: "Notifiche",
+    reports: "Report",
     users: "Utenti",
     roles: "Ruoli e Permessi",
     signOut: "Disconnettersi"
