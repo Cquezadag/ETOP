@@ -177,8 +177,14 @@ public class AsteriskCallService : IAsteriskCallService
                     // Heuristic: a real call has State != Down
                     if (!state.Equals("Down", StringComparison.OrdinalIgnoreCase))
                     {
+                        var exten = parts.Length > 2 ? parts[2] : "";
+                        var callerId = parts.Length > 7 ? parts[7] : "";
+                        var displayNum = !string.IsNullOrEmpty(exten) && exten != "s" ? exten : (!string.IsNullOrEmpty(callerId) ? callerId : "(WebRTC Call)");
+                        if (displayNum.StartsWith("9") && displayNum.Length > 1) displayNum = displayNum.Substring(1);
+
                         externalChannel = channelName;
                         foundExternal = true;
+                        ActivePhoneNumber = displayNum;
                         break;
                     }
                 }
@@ -188,9 +194,8 @@ public class AsteriskCallService : IAsteriskCallService
             {
                 if (!IsCallActive || ActiveChannel != externalChannel)
                 {
-                    _logger.LogInformation("Detected external call on {Channel} (not originated by ETOP)", externalChannel);
+                    _logger.LogInformation("Detected external call on {Channel} with number {PhoneNumber} (not originated by ETOP)", externalChannel, ActivePhoneNumber);
                     ActiveChannel = externalChannel;
-                    ActivePhoneNumber = "(WebRTC Call)";
                     CallStartedAt = DateTime.UtcNow;
                     IsCallActive = true;
                     
@@ -205,10 +210,10 @@ public class AsteriskCallService : IAsteriskCallService
                         var filename = $"etop_{safeFilename}_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
                         ActiveMixMonitorFile = $"/var/spool/asterisk/monitor/{filename}.wav";
                         
-                        _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} {filename}", CancellationToken.None);
+                        _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} \"/var/spool/asterisk/monitor/{filename}.wav\"", CancellationToken.None);
                         
                         var recordingService = scope.ServiceProvider.GetRequiredService<ICallRecordingService>();
-                        _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber, externalChannel, filename, CancellationToken.None);
+                        _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber ?? "(External Call)", externalChannel, filename, CancellationToken.None);
                     }
                     else
                     {

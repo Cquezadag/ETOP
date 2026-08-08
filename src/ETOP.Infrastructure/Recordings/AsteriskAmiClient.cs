@@ -196,6 +196,7 @@ public class AsteriskAmiClient : IAsteriskAmiClient
         {
             ["Channel"] = channel,
             ["File"] = filename,
+            ["Format"] = "wav",
             ["Mix"] = "true"
         }, ct);
         _logger.LogInformation("AMI Monitor result for {Channel}: {Result}", channel, result);

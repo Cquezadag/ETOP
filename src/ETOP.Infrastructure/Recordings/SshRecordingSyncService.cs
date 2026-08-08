@@ -73,20 +73,45 @@ public class SshRecordingSyncService : IRecordingSyncService
                     var remotePath = _config.RemoteRecordingPath.TrimEnd('/') + "/" + remoteFileName;
                     var localPath = Path.Combine(_config.LocalRecordingPath, remoteFileName);
 
-                    if (!File.Exists(localPath))
+                    if (File.Exists(localPath))
+                    {
+                        _logger.LogDebug("Recording {File} already exists locally", remoteFileName);
+                        sftp.Disconnect();
+                        client.Disconnect();
+                        return true;
+                    }
+
+                    // Try exact filename first
+                    if (sftp.Exists(remotePath))
                     {
                         using var fs = File.Create(localPath);
                         sftp.DownloadFile(remotePath, fs);
                         _logger.LogInformation("Synced recording {File} from {Remote}", remoteFileName, remotePath);
-                    }
-                    else
-                    {
-                        _logger.LogDebug("Recording {File} already exists locally", remoteFileName);
+                        sftp.Disconnect();
+                        client.Disconnect();
+                        return true;
                     }
 
+                    // Try .raw extension (Asterisk Monitor may save as .raw)
+                    if (remoteFileName.EndsWith(".wav", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var rawName = remoteFileName[..^4] + ".raw";
+                        var rawRemotePath = _config.RemoteRecordingPath.TrimEnd('/') + "/" + rawName;
+                        if (sftp.Exists(rawRemotePath))
+                        {
+                            using var fs = File.Create(localPath);
+                            sftp.DownloadFile(rawRemotePath, fs);
+                            _logger.LogInformation("Synced recording {File} as .raw from {Remote}", remoteFileName, rawRemotePath);
+                            sftp.Disconnect();
+                            client.Disconnect();
+                            return true;
+                        }
+                    }
+
+                    _logger.LogWarning("Recording {File} not found on remote server", remoteFileName);
                     sftp.Disconnect();
                     client.Disconnect();
-                    return true;
+                    return false;
                 }
                 catch (Exception ex)
                 {
@@ -114,7 +139,7 @@ public class SshRecordingSyncService : IRecordingSyncService
                 sftp.Connect();
 
                 var files = sftp.ListDirectory(_config.RemoteRecordingPath)
-                    .Where(f => !f.IsDirectory && (f.Name.EndsWith(".wav") || f.Name.EndsWith(".WAV")))
+                    .Where(f => !f.IsDirectory && (f.Name.EndsWith(".wav") || f.Name.EndsWith(".WAV") || f.Name.EndsWith(".raw") || f.Name.EndsWith(".RAW")))
                     .Select(f => f.Name)
                     .ToList();
 
