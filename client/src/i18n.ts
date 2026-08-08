@@ -160,6 +160,8 @@ const en = {
     schedule: "Schedule",
     recordings: "Recordings",
     recordingsDownload: "Download recording",
+    deleteRecording: "Delete Recording",
+    deleteRecordingConfirm: "Are you sure you want to delete this recording? This action cannot be undone.",
     information: "Device Information",
     name: "Device Name",
     serial: "Serial Number",
@@ -203,6 +205,26 @@ const en = {
     unmute: "Click to unmute",
     monitoringAudio: "Listening...",
     clickToUnmute: "Click speaker to enable audio"
+  },
+  scheduling: {
+    title: "Scheduled Calls",
+    newSchedule: "+ New Schedule",
+    delete: "Delete Schedule",
+    deleteConfirm: "Are you sure you want to delete this scheduled call?",
+    phoneNumber: "Phone Number",
+    cronExpression: "Schedule (Cron)",
+    enabled: "Enabled",
+    disabled: "Disabled"
+  },
+  recordings: {
+    title: "Recordings",
+    deleteConfirm: "Are you sure you want to delete this recording? This action cannot be undone.",
+    noRecordings: "No recordings available.",
+    phone: "Phone",
+    duration: "Duration",
+    date: "Date",
+    ber: "BER",
+    actions: "Actions"
   }
 };
 
@@ -364,6 +386,8 @@ const es = {
     schedule: "Horarios",
     recordings: "Grabaciones",
     recordingsDownload: "Descargar grabación",
+    deleteRecording: "Eliminar Grabación",
+    deleteRecordingConfirm: "¿Estás seguro de que deseas eliminar esta grabación? Esta acción no se puede deshacer.",
     information: "Información del Dispositivo",
     name: "Nombre del Dispositivo",
     serial: "Número de Serie",
@@ -407,6 +431,26 @@ const es = {
     unmute: "Clic para activar audio",
     monitoringAudio: "Escuchando...",
     clickToUnmute: "Clic en el altavoz para activar audio"
+  },
+  scheduling: {
+    title: "Llamadas Programadas",
+    newSchedule: "+ Nuevo Horario",
+    delete: "Eliminar Horario",
+    deleteConfirm: "¿Estás seguro de que deseas eliminar esta llamada programada?",
+    phoneNumber: "Número de Teléfono",
+    cronExpression: "Horario (Cron)",
+    enabled: "Activo",
+    disabled: "Inactivo"
+  },
+  recordings: {
+    title: "Grabaciones",
+    deleteConfirm: "¿Estás seguro de que deseas eliminar esta grabación? Esta acción no se puede deshacer.",
+    noRecordings: "No hay grabaciones disponibles.",
+    phone: "Teléfono",
+    duration: "Duración",
+    date: "Fecha",
+    ber: "BER",
+    actions: "Acciones"
   }
 };
 

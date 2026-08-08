@@ -196,7 +196,7 @@ export default function DeviceDetailPage() {
 
   const { user } = useAuth();
   const webrtc = useWebRTC({
-    wssServer: `wss://${window.location.host}/ws/sip`,
+    wssServer: `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws/sip`,
     uri: 'sip:555@192.168.10.15',
     authorizationUsername: '555',
     authorizationPassword: 'webrtc_secure_555',
@@ -342,13 +342,14 @@ export default function DeviceDetailPage() {
             callDuration={callDuration}
             currentPhoneNumber={currentPhoneNumber}
             onDial={() => { 
+              const cleanNumber = phoneNumber.replace(/[^0-9+]/g, '');
               if (webrtc.isRegistered) {
                 // Convert + to 00 for DTMF dialing through ADDPAC -> IsatDock
-                const sipNumber = phoneNumber.startsWith('+') ? '00' + phoneNumber.substring(1) : phoneNumber;
+                const sipNumber = cleanNumber.startsWith('+') ? '00' + cleanNumber.substring(1) : cleanNumber;
                 webrtc.call(`sip:9${sipNumber}@192.168.10.15`);
               } else {
                 setAmiCallActive(true); 
-                sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: phoneNumber } }); 
+                sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: cleanNumber } }); 
               }
             }}
             onHangup={() => { 
@@ -657,7 +658,7 @@ export default function DeviceDetailPage() {
 
       <ConfirmModal open={confirmOpen} title={t("devices.delete")} content={`Are you sure you want to delete device "${device.deviceName}"? This action cannot be undone.`} confirmText={t("devices.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={confirmDelete} onCancel={() => setConfirmOpen(false)} />
       <ConfirmModal open={!!confirmScheduleDelete} title={t("scheduling.delete")} content={t("scheduling.deleteConfirm")} confirmText={t("scheduling.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmScheduleDelete) { deleteScheduleMutation.mutate(confirmScheduleDelete); setConfirmScheduleDelete(null); } }} onCancel={() => setConfirmScheduleDelete(null)} />
-      <ConfirmModal open={!!confirmRecordingDelete} title={t("devices.recordings")} content={t("recordings.deleteConfirm")} confirmText={t("devices.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmRecordingDelete) { deleteRecordingMutation.mutate(confirmRecordingDelete); setConfirmRecordingDelete(null); } }} onCancel={() => setConfirmRecordingDelete(null)} />
+      <ConfirmModal open={!!confirmRecordingDelete} title={t("device.deleteRecording")} content={t("recordings.deleteConfirm")} confirmText={t("device.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmRecordingDelete) { deleteRecordingMutation.mutate(confirmRecordingDelete); setConfirmRecordingDelete(null); } }} onCancel={() => setConfirmRecordingDelete(null)} />
     </Box>
   );
 }
