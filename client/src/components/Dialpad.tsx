@@ -39,6 +39,9 @@ export default function Dialpad({
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (isInCall) return;
+    // Don't capture keyboard when user is typing in an input field
+    const target = e.target as HTMLElement;
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) return;
     const key = e.key;
     if (/^[0-9*#]$/.test(key)) {
       e.preventDefault();
