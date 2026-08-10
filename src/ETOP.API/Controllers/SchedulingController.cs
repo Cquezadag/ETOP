@@ -66,7 +66,7 @@ public class SchedulingController : ControllerBase
 
         if (!string.IsNullOrEmpty(request.DayStartTime) && TimeOnly.TryParse(request.DayStartTime, out var startTime))
         {
-            var today = now.Date;
+            var today = DateTime.SpecifyKind(now.Date, DateTimeKind.Unspecified);
             var localTime = today.Add(startTime.ToTimeSpan());
             if (userTz != null)
             {
@@ -81,7 +81,7 @@ public class SchedulingController : ControllerBase
 
         if (!string.IsNullOrEmpty(request.DayEndTime) && TimeOnly.TryParse(request.DayEndTime, out var endTime))
         {
-            var today = now.Date;
+            var today = DateTime.SpecifyKind(now.Date, DateTimeKind.Unspecified);
             var localTime = today.Add(endTime.ToTimeSpan());
             if (userTz != null)
             {
