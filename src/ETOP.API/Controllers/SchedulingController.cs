@@ -29,6 +29,8 @@ public class SchedulingController : ControllerBase
     {
         string? localStart = s.DayStartTime;
         string? localEnd = s.DayEndTime;
+        DateTime? localNextCall = s.NextCallAt;
+        DateTime? localLastCall = s.LastCallAt;
 
         if (!string.IsNullOrEmpty(s.Timezone) && s.Timezone != "UTC")
         {
@@ -47,6 +49,10 @@ public class SchedulingController : ControllerBase
                     var localDt = TimeZoneInfo.ConvertTimeFromUtc(utcDt, tz);
                     localEnd = localDt.ToString("HH:mm");
                 }
+                if (s.NextCallAt.HasValue)
+                    localNextCall = TimeZoneInfo.ConvertTimeFromUtc(s.NextCallAt.Value, tz);
+                if (s.LastCallAt.HasValue)
+                    localLastCall = TimeZoneInfo.ConvertTimeFromUtc(s.LastCallAt.Value, tz);
             }
             catch { /* keep UTC times if timezone is invalid */ }
         }
@@ -56,8 +62,8 @@ public class SchedulingController : ControllerBase
             s.Id, s.TenantId, s.DeviceId, s.PhoneNumber, s.Name, s.IsEnabled,
             s.StartDate, s.EndDate, s.CallDurationSeconds, s.RestDurationSeconds,
             s.ActiveDays, DayStartTime = localStart, DayEndTime = localEnd,
-            Timezone = s.Timezone, s.LastCallAt, s.NextCallAt, s.LastExecutionAt,
-            s.TotalCalls, s.TotalCallMinutes, s.FailedCalls, s.CreatedAt
+            Timezone = s.Timezone, LastCallAt = localLastCall, NextCallAt = localNextCall,
+            s.LastExecutionAt, s.TotalCalls, s.TotalCallMinutes, s.FailedCalls, s.CreatedAt
         };
     }
 

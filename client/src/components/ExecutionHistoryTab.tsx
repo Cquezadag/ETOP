@@ -29,6 +29,7 @@ export default function ExecutionHistoryTab({ schedules, canView }: ExecutionHis
     queryKey: ['scheduleExecutions', firstScheduleId],
     queryFn: () => api.getScheduleExecutions(firstScheduleId || '', 20),
     enabled: !!firstScheduleId && canView,
+    refetchInterval: 15000,
   });
 
   const { data: stats } = useQuery({
