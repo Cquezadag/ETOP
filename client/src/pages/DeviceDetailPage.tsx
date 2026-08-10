@@ -490,9 +490,12 @@ export default function DeviceDetailPage() {
           {/* Row 1: Device Info + Recent Commands */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 1.5, sm: 2.5 }, mb: 2 }}>
             <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
-              <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
-                📋 {t('device.information')}
-              </Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: { xs: 1, sm: 1.5 } }}>
+                <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  📋 {t('device.information')}
+                </Typography>
+                {canUpdate && <Button size="small" variant="outlined" onClick={async () => { try { const r = await fetch(`/api/devices/${id}/refresh-info`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('etop_token')}` } }); if (r.ok) { queryClient.invalidateQueries({ queryKey: ['deviceDetails', id]); } } catch {} }} sx={{ fontSize: '0.7rem' }}>Refresh Info</Button>}
+              </Box>
               <InfoRow label="Device Name" value={device.deviceName} />
               <InfoRow label="Serial Number" value={device.serialNumber} />
               <InfoRow label="Model" value={device.model} />
