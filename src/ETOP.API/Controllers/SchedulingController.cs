@@ -25,6 +25,42 @@ public class SchedulingController : ControllerBase
 
     private Guid GetTenantId() => _currentUser.TenantId ?? throw new UnauthorizedAccessException("Tenant not found");
 
+    private static object ToLocalSchedule(ScheduledCall s)
+    {
+        string? localStart = s.DayStartTime;
+        string? localEnd = s.DayEndTime;
+
+        if (!string.IsNullOrEmpty(s.Timezone) && s.Timezone != "UTC")
+        {
+            try
+            {
+                var tz = TimeZoneInfo.FindSystemTimeZoneById(s.Timezone);
+                if (!string.IsNullOrEmpty(s.DayStartTime) && TimeOnly.TryParse(s.DayStartTime, out var startUtc))
+                {
+                    var utcDt = DateTime.SpecifyKind(DateTime.Today.Add(startUtc.ToTimeSpan()), DateTimeKind.Utc);
+                    var localDt = TimeZoneInfo.ConvertTimeFromUtc(utcDt, tz);
+                    localStart = localDt.ToString("HH:mm");
+                }
+                if (!string.IsNullOrEmpty(s.DayEndTime) && TimeOnly.TryParse(s.DayEndTime, out var endUtc))
+                {
+                    var utcDt = DateTime.SpecifyKind(DateTime.Today.Add(endUtc.ToTimeSpan()), DateTimeKind.Utc);
+                    var localDt = TimeZoneInfo.ConvertTimeFromUtc(utcDt, tz);
+                    localEnd = localDt.ToString("HH:mm");
+                }
+            }
+            catch { /* keep UTC times if timezone is invalid */ }
+        }
+
+        return new
+        {
+            s.Id, s.TenantId, s.DeviceId, s.PhoneNumber, s.Name, s.IsEnabled,
+            s.StartDate, s.EndDate, s.CallDurationSeconds, s.RestDurationSeconds,
+            s.ActiveDays, DayStartTime = localStart, DayEndTime = localEnd,
+            Timezone = s.Timezone, s.LastCallAt, s.NextCallAt, s.LastExecutionAt,
+            s.TotalCalls, s.TotalCallMinutes, s.FailedCalls, s.CreatedAt
+        };
+    }
+
     [HttpGet("device/{deviceId}")]
     public async Task<IActionResult> GetByDevice(Guid deviceId)
     {
@@ -32,7 +68,7 @@ public class SchedulingController : ControllerBase
             .Where(s => s.TenantId == GetTenantId() && s.DeviceId == deviceId)
             .OrderByDescending(s => s.CreatedAt)
             .ToListAsync();
-        return Ok(schedules);
+        return Ok(schedules.Select(ToLocalSchedule));
     }
 
     [HttpGet("{id}")]
@@ -41,7 +77,7 @@ public class SchedulingController : ControllerBase
         var schedule = await _context.Set<ScheduledCall>()
             .FirstOrDefaultAsync(s => s.Id == id && s.TenantId == GetTenantId());
         if (schedule == null) return NotFound();
-        return Ok(schedule);
+        return Ok(ToLocalSchedule(schedule));
     }
 
     private static DateTime ToUtc(DateTime dt) => dt.Kind == DateTimeKind.Unspecified
@@ -128,6 +164,7 @@ public class SchedulingController : ControllerBase
             ActiveDays = request.ActiveDays ?? "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
             DayStartTime = utcDayStartTime,
             DayEndTime = utcDayEndTime,
+            Timezone = request.Timezone ?? "UTC",
             NextCallAt = nextCallAt,
         };
 

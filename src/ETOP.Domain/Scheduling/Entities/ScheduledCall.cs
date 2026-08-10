@@ -16,6 +16,7 @@ public class ScheduledCall : AggregateRoot
     public string ActiveDays { get; set; } = "Mon,Tue,Wed,Thu,Fri,Sat,Sun";
     public string? DayStartTime { get; set; }
     public string? DayEndTime { get; set; }
+    public string? Timezone { get; set; }
     public DateTime? LastCallAt { get; set; }
     public DateTime? NextCallAt { get; set; }
     public DateTime? LastExecutionAt { get; set; }
