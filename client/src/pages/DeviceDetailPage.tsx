@@ -183,7 +183,11 @@ export default function DeviceDetailPage() {
   });
 
   const [showScheduleForm, setShowScheduleForm] = useState(false);
-  const [scheduleForm, setScheduleForm] = useState({
+  const [scheduleForm, setScheduleForm] = useState<{
+    name: string; phoneNumber: string; startDate: string; endDate: string;
+    callDurationSeconds: number | string; restDurationSeconds: number | string;
+    activeDays: string[]; dayStartTime: string; dayEndTime: string;
+  }>({
     name: 'Free Inmarsat 24h', phoneNumber: '+870776999999',
     startDate: new Date().toISOString().split('T')[0], endDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
     callDurationSeconds: 300, restDurationSeconds: 300,
@@ -191,12 +195,17 @@ export default function DeviceDetailPage() {
   });
 
   const createScheduleMutation = useMutation({
-    mutationFn: () => api.createSchedule({
-      deviceId: id || '', phoneNumber: scheduleForm.phoneNumber, name: scheduleForm.name, isEnabled: true,
-      startDate: scheduleForm.startDate + 'T00:00:00', endDate: scheduleForm.endDate + 'T23:59:59',
-      callDurationSeconds: scheduleForm.callDurationSeconds, restDurationSeconds: scheduleForm.restDurationSeconds,
-      activeDays: scheduleForm.activeDays.join(','), dayStartTime: scheduleForm.dayStartTime || null, dayEndTime: scheduleForm.dayEndTime || null,
-    }),
+    mutationFn: () => {
+      const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return api.createSchedule({
+        deviceId: id || '', phoneNumber: scheduleForm.phoneNumber, name: scheduleForm.name, isEnabled: true,
+        startDate: scheduleForm.startDate, endDate: scheduleForm.endDate,
+        callDurationSeconds: typeof scheduleForm.callDurationSeconds === 'string' ? parseInt(scheduleForm.callDurationSeconds) || 300 : scheduleForm.callDurationSeconds,
+        restDurationSeconds: typeof scheduleForm.restDurationSeconds === 'string' ? parseInt(scheduleForm.restDurationSeconds) || 300 : scheduleForm.restDurationSeconds,
+        activeDays: scheduleForm.activeDays.join(','), dayStartTime: scheduleForm.dayStartTime || null, dayEndTime: scheduleForm.dayEndTime || null,
+        timezone: userTimezone,
+      });
+    },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setShowScheduleForm(false); },
   });
 
@@ -580,8 +589,8 @@ export default function DeviceDetailPage() {
                 <TextField label="Phone Number" size="small" value={scheduleForm.phoneNumber} onChange={e => setScheduleForm(p => ({...p, phoneNumber: e.target.value}))} />
                 <TextField label="Start Date" type="date" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.startDate} onChange={e => setScheduleForm(p => ({...p, startDate: e.target.value}))} />
                 <TextField label="End Date" type="date" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.endDate} onChange={e => setScheduleForm(p => ({...p, endDate: e.target.value}))} />
-                <TextField label="Call Duration (s)" type="number" size="small" inputProps={{ min: 10 }} value={scheduleForm.callDurationSeconds} onChange={e => setScheduleForm(p => ({...p, callDurationSeconds: Math.max(10, parseInt(e.target.value) || 300)}))} />
-                <TextField label="Rest Duration (s)" type="number" size="small" inputProps={{ min: 10 }} value={scheduleForm.restDurationSeconds} onChange={e => setScheduleForm(p => ({...p, restDurationSeconds: Math.max(10, parseInt(e.target.value) || 300)}))} />
+                <TextField label="Call Duration (s)" type="number" size="small" value={String(scheduleForm.callDurationSeconds)} onChange={e => { const v = e.target.value; setScheduleForm(p => ({...p, callDurationSeconds: v === '' ? '' : Math.max(10, parseInt(v) || 300)})); }} />
+                <TextField label="Rest Duration (s)" type="number" size="small" value={String(scheduleForm.restDurationSeconds)} onChange={e => { const v = e.target.value; setScheduleForm(p => ({...p, restDurationSeconds: v === '' ? '' : Math.max(10, parseInt(v) || 300)})); }} />
                 <TextField label="Start Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.dayStartTime} onChange={e => setScheduleForm(p => ({...p, dayStartTime: e.target.value}))} />
                 <TextField label="End Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.dayEndTime} onChange={e => setScheduleForm(p => ({...p, dayEndTime: e.target.value}))} />
               </Box>

@@ -53,16 +53,55 @@ public class SchedulingController : ControllerBase
         var now = DateTime.UtcNow;
         DateTime? nextCallAt = null;
 
+        // Convert DayStartTime/DayEndTime from user timezone to UTC
+        string? utcDayStartTime = null;
+        string? utcDayEndTime = null;
+        TimeZoneInfo? userTz = null;
+
+        if (!string.IsNullOrEmpty(request.Timezone))
+        {
+            try { userTz = TimeZoneInfo.FindSystemTimeZoneById(request.Timezone); }
+            catch { userTz = null; }
+        }
+
+        if (!string.IsNullOrEmpty(request.DayStartTime) && TimeOnly.TryParse(request.DayStartTime, out var startTime))
+        {
+            var today = now.Date;
+            var localTime = today.Add(startTime.ToTimeSpan());
+            if (userTz != null)
+            {
+                var utcTime = TimeZoneInfo.ConvertTimeToUtc(localTime, userTz);
+                utcDayStartTime = utcTime.ToString("HH:mm");
+            }
+            else
+            {
+                utcDayStartTime = request.DayStartTime;
+            }
+        }
+
+        if (!string.IsNullOrEmpty(request.DayEndTime) && TimeOnly.TryParse(request.DayEndTime, out var endTime))
+        {
+            var today = now.Date;
+            var localTime = today.Add(endTime.ToTimeSpan());
+            if (userTz != null)
+            {
+                var utcTime = TimeZoneInfo.ConvertTimeToUtc(localTime, userTz);
+                utcDayEndTime = utcTime.ToString("HH:mm");
+            }
+            else
+            {
+                utcDayEndTime = request.DayEndTime;
+            }
+        }
+
         if (request.IsEnabled)
         {
-            // If time window is set and has passed for today, set NextCallAt to tomorrow's start
-            if (!string.IsNullOrEmpty(request.DayStartTime) && TimeOnly.TryParse(request.DayStartTime, out var startTime))
+            var currentTimeUtc = TimeOnly.FromDateTime(now);
+            if (!string.IsNullOrEmpty(utcDayStartTime) && TimeOnly.TryParse(utcDayStartTime, out var startUtc))
             {
-                var currentTime = TimeOnly.FromDateTime(now);
-                if (currentTime > startTime)
+                if (currentTimeUtc > startUtc)
                 {
-                    // Window passed today, schedule for tomorrow
-                    nextCallAt = now.Date.AddDays(1).Add(startTime.ToTimeSpan());
+                    nextCallAt = now.Date.AddDays(1).Add(startUtc.ToTimeSpan());
                 }
                 else
                 {
@@ -87,8 +126,8 @@ public class SchedulingController : ControllerBase
             CallDurationSeconds = request.CallDurationSeconds,
             RestDurationSeconds = request.RestDurationSeconds,
             ActiveDays = request.ActiveDays ?? "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
-            DayStartTime = request.DayStartTime,
-            DayEndTime = request.DayEndTime,
+            DayStartTime = utcDayStartTime,
+            DayEndTime = utcDayEndTime,
             NextCallAt = nextCallAt,
         };
 
@@ -184,6 +223,7 @@ public class CreateScheduleRequest
     public string? ActiveDays { get; set; }
     public string? DayStartTime { get; set; }
     public string? DayEndTime { get; set; }
+    public string? Timezone { get; set; }
 }
 
 public class UpdateScheduleRequest

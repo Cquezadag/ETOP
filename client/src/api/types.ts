@@ -195,9 +195,10 @@ export interface CreateScheduleRequest {
   endDate: string;
   callDurationSeconds: number;
   restDurationSeconds: number;
-  activeDays: string;
-  dayStartTime: string | null;
-  dayEndTime: string | null;
+  activeDays?: string;
+  dayStartTime?: string | null;
+  dayEndTime?: string | null;
+  timezone?: string;
 }
 
 export interface UpdateScheduleRequest {
