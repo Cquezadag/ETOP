@@ -200,13 +200,33 @@ export default function DeviceDetailPage() {
       return api.createSchedule({
         deviceId: id || '', phoneNumber: scheduleForm.phoneNumber, name: scheduleForm.name, isEnabled: true,
         startDate: scheduleForm.startDate, endDate: scheduleForm.endDate,
-        callDurationSeconds: typeof scheduleForm.callDurationSeconds === 'string' ? parseInt(scheduleForm.callDurationSeconds) || 300 : scheduleForm.callDurationSeconds,
-        restDurationSeconds: typeof scheduleForm.restDurationSeconds === 'string' ? parseInt(scheduleForm.restDurationSeconds) || 300 : scheduleForm.restDurationSeconds,
+        callDurationSeconds: Math.max(10, typeof scheduleForm.callDurationSeconds === 'string' ? parseInt(scheduleForm.callDurationSeconds) || 300 : scheduleForm.callDurationSeconds),
+        restDurationSeconds: Math.max(10, typeof scheduleForm.restDurationSeconds === 'string' ? parseInt(scheduleForm.restDurationSeconds) || 300 : scheduleForm.restDurationSeconds),
         activeDays: scheduleForm.activeDays.join(','), dayStartTime: scheduleForm.dayStartTime || null, dayEndTime: scheduleForm.dayEndTime || null,
         timezone: userTimezone,
       });
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setShowScheduleForm(false); },
+  });
+
+  const [editingSchedule, setEditingSchedule] = useState<any>(null);
+  const [editForm, setEditForm] = useState<{
+    name: string; phoneNumber: string; callDurationSeconds: number | string; restDurationSeconds: number | string;
+    activeDays: string[]; dayStartTime: string; dayEndTime: string;
+  }>({
+    name: '', phoneNumber: '', callDurationSeconds: 300, restDurationSeconds: 300,
+    activeDays: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], dayStartTime: '', dayEndTime: '',
+  });
+
+  const updateScheduleMutation = useMutation({
+    mutationFn: (scheduleId: string) => api.updateSchedule(scheduleId, {
+      phoneNumber: editForm.phoneNumber, name: editForm.name, isEnabled: editingSchedule?.isEnabled ?? true,
+      startDate: editingSchedule?.startDate || new Date().toISOString(), endDate: editingSchedule?.endDate || new Date().toISOString(),
+      callDurationSeconds: Math.max(10, typeof editForm.callDurationSeconds === 'string' ? parseInt(editForm.callDurationSeconds) || 300 : editForm.callDurationSeconds),
+      restDurationSeconds: Math.max(10, typeof editForm.restDurationSeconds === 'string' ? parseInt(editForm.restDurationSeconds) || 300 : editForm.restDurationSeconds),
+      activeDays: editForm.activeDays.join(','), dayStartTime: editForm.dayStartTime || null, dayEndTime: editForm.dayEndTime || null,
+    }),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setEditingSchedule(null); },
   });
 
   const toggleScheduleMutation = useMutation({ mutationFn: (scheduleId: string) => api.toggleSchedule(scheduleId), onSuccess: () => queryClient.invalidateQueries({ queryKey: ['schedules', id] }) });
@@ -589,8 +609,8 @@ export default function DeviceDetailPage() {
                 <TextField label="Phone Number" size="small" value={scheduleForm.phoneNumber} onChange={e => setScheduleForm(p => ({...p, phoneNumber: e.target.value}))} />
                 <TextField label="Start Date" type="date" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.startDate} onChange={e => setScheduleForm(p => ({...p, startDate: e.target.value}))} />
                 <TextField label="End Date" type="date" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.endDate} onChange={e => setScheduleForm(p => ({...p, endDate: e.target.value}))} />
-                <TextField label="Call Duration (s)" type="number" size="small" value={String(scheduleForm.callDurationSeconds)} onChange={e => { const v = e.target.value; setScheduleForm(p => ({...p, callDurationSeconds: v === '' ? '' : Math.max(10, parseInt(v) || 300)})); }} />
-                <TextField label="Rest Duration (s)" type="number" size="small" value={String(scheduleForm.restDurationSeconds)} onChange={e => { const v = e.target.value; setScheduleForm(p => ({...p, restDurationSeconds: v === '' ? '' : Math.max(10, parseInt(v) || 300)})); }} />
+                <TextField label="Call Duration (s)" type="number" size="small" value={String(scheduleForm.callDurationSeconds)} onChange={e => { const v = e.target.value; setScheduleForm(p => ({...p, callDurationSeconds: v === '' ? '' : parseInt(v) || ''})); }} />
+                <TextField label="Rest Duration (s)" type="number" size="small" value={String(scheduleForm.restDurationSeconds)} onChange={e => { const v = e.target.value; setScheduleForm(p => ({...p, restDurationSeconds: v === '' ? '' : parseInt(v) || ''})); }} />
                 <TextField label="Start Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.dayStartTime} onChange={e => setScheduleForm(p => ({...p, dayStartTime: e.target.value}))} />
                 <TextField label="End Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.dayEndTime} onChange={e => setScheduleForm(p => ({...p, dayEndTime: e.target.value}))} />
               </Box>
@@ -605,6 +625,35 @@ export default function DeviceDetailPage() {
               <Button variant="contained" color="success" onClick={() => createScheduleMutation.mutate()} disabled={createScheduleMutation.isPending} sx={{ width: { xs: '100%', sm: 'auto' } }}>
                 {createScheduleMutation.isPending ? 'Creating...' : 'Create & Start Schedule'}
               </Button>
+            </Paper>
+          )}
+          {editingSchedule && (
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'primary.main', borderRadius: 3, background: 'background.paper', mb: 2 }}>
+              <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
+                ✏️ Edit Schedule
+              </Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
+                <TextField label="Name" size="small" value={editForm.name} onChange={e => setEditForm(p => ({...p, name: e.target.value}))} />
+                <TextField label="Phone Number" size="small" value={editForm.phoneNumber} onChange={e => setEditForm(p => ({...p, phoneNumber: e.target.value}))} />
+                <TextField label="Call Duration (s)" type="number" size="small" value={String(editForm.callDurationSeconds)} onChange={e => { const v = e.target.value; setEditForm(p => ({...p, callDurationSeconds: v === '' ? '' : parseInt(v) || ''})); }} />
+                <TextField label="Rest Duration (s)" type="number" size="small" value={String(editForm.restDurationSeconds)} onChange={e => { const v = e.target.value; setEditForm(p => ({...p, restDurationSeconds: v === '' ? '' : parseInt(v) || ''})); }} />
+                <TextField label="Start Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={editForm.dayStartTime} onChange={e => setEditForm(p => ({...p, dayStartTime: e.target.value}))} />
+                <TextField label="End Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={editForm.dayEndTime} onChange={e => setEditForm(p => ({...p, dayEndTime: e.target.value}))} />
+              </Box>
+              <Box sx={{ mb: 2 }}>
+                <Typography variant="caption" color="text.secondary" sx={{ mb: 1, display: 'block' }}>Active Days</Typography>
+                <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                  {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day => (
+                    <Chip key={day} label={day} size="small" onClick={() => setEditForm(p => ({...p, activeDays: p.activeDays.includes(day) ? p.activeDays.filter(d => d !== day) : [...p.activeDays, day]}))} color={editForm.activeDays.includes(day) ? 'primary' : 'default'} variant={editForm.activeDays.includes(day) ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem' }} />
+                  ))}
+                </Box>
+              </Box>
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                <Button variant="contained" color="primary" onClick={() => updateScheduleMutation.mutate(editingSchedule.id)} disabled={updateScheduleMutation.isPending} sx={{ fontSize: '0.8rem' }}>
+                  {updateScheduleMutation.isPending ? 'Saving...' : 'Save Changes'}
+                </Button>
+                <Button variant="outlined" onClick={() => setEditingSchedule(null)} sx={{ fontSize: '0.8rem' }}>Cancel</Button>
+              </Box>
             </Paper>
           )}
           {schedules.length === 0 ? (
@@ -622,6 +671,7 @@ export default function DeviceDetailPage() {
                       <Typography variant="caption" color="text.secondary">{s.phoneNumber}</Typography>
                     </Box>
                     <Box sx={{ display: 'flex', gap: 1 }}>
+                      <Button size="small" variant="outlined" onClick={() => { setEditingSchedule(s); setEditForm({ name: s.name, phoneNumber: s.phoneNumber, callDurationSeconds: s.callDurationSeconds, restDurationSeconds: s.restDurationSeconds, activeDays: s.activeDays?.split(',') || ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], dayStartTime: s.dayStartTime || '', dayEndTime: s.dayEndTime || '' }); }} sx={{ fontSize: '0.7rem' }}>Edit</Button>
                       <Button size="small" variant="outlined" color={s.isEnabled ? 'warning' : 'success'} onClick={() => toggleScheduleMutation.mutate(s.id)} sx={{ fontSize: '0.7rem' }}>{s.isEnabled ? 'Pause' : 'Resume'}</Button>
                       {canDelete && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmScheduleDelete(s.id)} sx={{ fontSize: '0.7rem' }}>Delete</Button>}
                     </Box>
