@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { UserAgent, UserAgentOptions, Inviter, SessionState, Session, Registerer, RegistererState } from 'sip.js';
+import { UserAgent, UserAgentOptions, Inviter, SessionState, Session, Registerer, RegistererState, TransportState } from 'sip.js';
 
 export interface WebRTCOptions {
   wssServer: string;
@@ -10,6 +10,8 @@ export interface WebRTCOptions {
   onCallStateChange?: (state: SessionState) => void;
   onIncomingCall?: (session: Session) => void;
 }
+
+const RECONNECT_DELAYS = [2000, 5000, 15000, 30000];
 
 export function useWebRTC(options: WebRTCOptions) {
   const [userAgent, setUserAgent] = useState<UserAgent | null>(null);
@@ -22,8 +24,64 @@ export function useWebRTC(options: WebRTCOptions) {
   
   const remoteAudioRef = useRef<HTMLAudioElement>(null);
 
+  // Reconnect state refs — avoid stale closures and prevent race conditions
+  const uaRef = useRef<UserAgent | null>(null);
+  const regRef = useRef<Registerer | null>(null);
+  const isReconnecting = useRef(false);
+  const reconnectAttempt = useRef(0);
+  const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isCancelled = useRef(false);
+
+  const attemptReconnect = useRef<() => Promise<void>>();
+
+  // Define reconnect logic outside useEffect to avoid stale closures
+  attemptReconnect.current = async () => {
+    if (isCancelled.current) return;
+
+    const ua = uaRef.current;
+    const reg = regRef.current;
+    if (!ua || !reg) return;
+
+    const delay = RECONNECT_DELAYS[Math.min(reconnectAttempt.current, RECONNECT_DELAYS.length - 1)];
+    reconnectAttempt.current++;
+
+    reconnectTimer.current = setTimeout(async () => {
+      if (isCancelled.current) return;
+
+      try {
+        console.log(`[SIP] Reconnect attempt ${reconnectAttempt.current}`);
+        await ua.transport.connect();
+        
+        if (isCancelled.current) return;
+        
+        console.log('[SIP] Transport reconnected - registering');
+        await reg.register();
+        
+        console.log('[SIP] Registered successfully');
+        reconnectAttempt.current = 0;
+        isReconnecting.current = false;
+      } catch (e) {
+        if (!isCancelled.current) {
+          console.log(`[SIP] Reconnect failed - retrying in ${delay}ms`);
+          attemptReconnect.current?.();
+        } else {
+          isReconnecting.current = false;
+        }
+      }
+    }, delay);
+  };
+
   useEffect(() => {
     if (!options.wssServer || !options.uri) return;
+
+    // Reset cancel flag for this effect instance
+    isCancelled.current = false;
+    isReconnecting.current = false;
+    reconnectAttempt.current = 0;
+    if (reconnectTimer.current) {
+      clearTimeout(reconnectTimer.current);
+      reconnectTimer.current = null;
+    }
 
     let ua: UserAgent;
     try {
@@ -55,27 +113,55 @@ export function useWebRTC(options: WebRTCOptions) {
       };
 
       ua = new UserAgent(uaOptions);
+      uaRef.current = ua;
       setUserAgent(ua);
 
       ua.start().then(() => {
+        if (isCancelled.current) return;
+
         const reg = new Registerer(ua);
+        regRef.current = reg;
         setRegisterer(reg);
         
         reg.stateChange.addListener((state) => {
+          console.log(`[SIP] Registration state: ${state}`);
           setIsRegistered(state === RegistererState.Registered);
         });
 
         reg.register().catch((error: any) => {
-          console.error("Failed to register:", error);
+          console.error("[SIP] Failed to register:", error);
+        });
+
+        // Monitor transport for disconnection
+        ua.transport.stateChange.addListener((state) => {
+          if (isCancelled.current) return;
+          
+          console.log(`[SIP] Transport state: ${state}`);
+          
+          if (state === TransportState.Disconnected && !isReconnecting.current) {
+            console.log('[SIP] Transport disconnected - initiating reconnect');
+            isReconnecting.current = true;
+            reconnectAttempt.current = 0;
+            attemptReconnect.current?.();
+          }
         });
       }).catch((error: any) => {
-        console.error("Failed to start UserAgent:", error);
+        console.error("[SIP] Failed to start UserAgent:", error);
       });
     } catch (e) {
-      console.error(e);
+      console.error('[SIP]', e);
     }
 
     return () => {
+      isCancelled.current = true;
+      if (reconnectTimer.current) {
+        clearTimeout(reconnectTimer.current);
+        reconnectTimer.current = null;
+      }
+      isReconnecting.current = false;
+      reconnectAttempt.current = 0;
+      uaRef.current = null;
+      regRef.current = null;
       if (ua) {
         ua.stop();
       }
