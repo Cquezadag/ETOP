@@ -2,8 +2,9 @@ using ETOP.Domain.Common;
 
 namespace ETOP.Domain.Scheduling.Entities;
 
-public class ScheduledCallExecution : AuditableEntity
+public class ScheduledCallExecution
 {
+    public Guid Id { get; set; } = Guid.NewGuid();
     public Guid TenantId { get; set; }
     public Guid DeviceId { get; set; }
     public Guid ScheduledCallId { get; set; }
@@ -17,4 +18,8 @@ public class ScheduledCallExecution : AuditableEntity
     public Guid? RecordingId { get; set; }
     public string? ErrorMessage { get; set; }
     public string? ErrorCode { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public Guid? CreatedBy { get; set; }
+    public DateTime? LastModifiedAt { get; set; }
+    public Guid? LastModifiedBy { get; set; }
 }
