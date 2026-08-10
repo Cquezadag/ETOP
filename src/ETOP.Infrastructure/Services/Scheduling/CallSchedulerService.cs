@@ -1,7 +1,5 @@
 using ETOP.Application.Common.Interfaces;
-using ETOP.Application.Devices.Ports;
 using ETOP.Application.Scheduling;
-using ETOP.Domain.Devices.ValueObjects;
 using ETOP.Domain.Scheduling.Entities;
 using ETOP.Infrastructure.Recordings;
 using ETOP.Infrastructure.Services.Telemetry;
@@ -17,16 +15,13 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<CallSchedulerService> _logger;
     private readonly Dictionary<Guid, CallSessionState> _activeSessions = new();
-    private readonly ICallRecordingService _recordingService;
 
     public CallSchedulerService(
         IServiceScopeFactory scopeFactory,
-        ILogger<CallSchedulerService> logger,
-        ICallRecordingService recordingService)
+        ILogger<CallSchedulerService> logger)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
-        _recordingService = recordingService;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -53,7 +48,8 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
     {
         using var scope = _scopeFactory.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-        var adapterHost = scope.ServiceProvider.GetRequiredService<IAdapterHost>();
+        var callService = scope.ServiceProvider.GetRequiredService<IAsteriskCallService>();
+        var executionService = scope.ServiceProvider.GetRequiredService<IScheduledCallExecutionService>();
 
         var now = DateTime.UtcNow;
         var currentDayOfWeek = now.DayOfWeek;
@@ -70,7 +66,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Schedule {Id}: Failed to query schedules", ex.Message);
+            _logger.LogError(ex, "Failed to query schedules");
             return;
         }
 
@@ -85,42 +81,45 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             }
 
             if (schedule.StartDate > now.Date)
-            {
-                _logger.LogDebug("Schedule {Id}: Not started yet (Start={Start})", schedule.Id, schedule.StartDate);
                 continue;
-            }
 
             var activeDays = schedule.ActiveDays.Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (!activeDays.Contains(currentDayAbbr, StringComparer.OrdinalIgnoreCase))
-            {
-                _logger.LogDebug("Schedule {Id}: Day {Day} not in active days [{Days}]", schedule.Id, currentDayAbbr, schedule.ActiveDays);
                 continue;
-            }
 
             if (!string.IsNullOrEmpty(schedule.DayStartTime) && !string.IsNullOrEmpty(schedule.DayEndTime))
             {
                 if (TimeOnly.TryParse(schedule.DayStartTime, out var startTime) && TimeOnly.TryParse(schedule.DayEndTime, out var endTime))
                 {
                     if (currentTime < startTime || currentTime > endTime)
-                    {
-                        _logger.LogDebug("Schedule {Id}: Time {Time} outside window {Start}-{End}", schedule.Id, currentTime, startTime, endTime);
                         continue;
-                    }
                 }
             }
 
             if (_activeSessions.TryGetValue(schedule.Id, out var session))
             {
-                await HandleActiveSessionAsync(schedule, session, adapterHost, context, ct);
+                await HandleActiveSessionAsync(schedule, session, callService, executionService, ct);
             }
             else
             {
                 if (schedule.NextCallAt.HasValue && schedule.NextCallAt > now)
+                    continue;
+
+                // Don't start if a manual call is active
+                if (callService.IsCallActive)
                 {
-                    _logger.LogDebug("Schedule {Id}: Resting until {Next}", schedule.Id, schedule.NextCallAt);
+                    _logger.LogDebug("Schedule {Id}: Manual call active, skipping", schedule.Id);
                     continue;
                 }
-                await StartNewCallAsync(schedule, adapterHost, context, ct);
+
+                // Don't start if in cooldown
+                if (callService.IsInCooldown)
+                {
+                    _logger.LogDebug("Schedule {Id}: Cooldown active, skipping", schedule.Id);
+                    continue;
+                }
+
+                await StartNewCallAsync(schedule, callService, executionService, context, ct);
             }
         }
 
@@ -129,7 +128,8 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
 
     private async Task StartNewCallAsync(
         ScheduledCall schedule,
-        IAdapterHost adapterHost,
+        IAsteriskCallService callService,
+        IScheduledCallExecutionService executionService,
         IApplicationDbContext context,
         CancellationToken ct)
     {
@@ -140,69 +140,59 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 "Schedule {Id}: Starting call to {Number}",
                 schedule.Id, schedule.PhoneNumber);
 
-            var adapter = await adapterHost.GetAdapterInstanceAsync("isatphone-adapter", ct);
-            if (adapter == null)
+            // Create execution record
+            var execution = new ScheduledCallExecution
             {
-                _logger.LogWarning("Adapter not found for schedule {Id}", schedule.Id);
-                return;
-            }
+                TenantId = schedule.TenantId,
+                DeviceId = schedule.DeviceId,
+                ScheduledCallId = schedule.Id,
+                PhoneNumber = schedule.PhoneNumber,
+                ScheduledAt = DateTime.UtcNow,
+                StartedAt = DateTime.UtcNow,
+                Status = "Dialing"
+            };
+            execution = await executionService.CreateExecutionAsync(execution, ct);
 
-            var config = new AdapterConfiguration(
-                "isatphone-adapter",
+            // Use AsteriskCallService.DialAsync for the call
+            var result = await callService.DialAsync(
                 schedule.TenantId,
-                "COM7");
-
-            var connection = await adapter.ConnectAsync(config, ct);
-            var commandBytes = System.Text.Encoding.UTF8.GetBytes("ATH");
-            await connection.SendAndReceiveAsync(commandBytes, TimeSpan.FromSeconds(5), ct);
-            await Task.Delay(1000, ct);
-
-            var dialNumber = $"ATD{schedule.PhoneNumber};";
-            commandBytes = System.Text.Encoding.UTF8.GetBytes(dialNumber);
-            var response = await connection.SendAndReceiveAsync(commandBytes, TimeSpan.FromSeconds(30), ct);
-            var responseStr = System.Text.Encoding.UTF8.GetString(response);
+                schedule.DeviceId,
+                schedule.PhoneNumber,
+                ct);
 
             schedule.LastCallAt = DateTime.UtcNow;
+            schedule.LastExecutionAt = DateTime.UtcNow;
             schedule.TotalCalls++;
 
-            if (responseStr.Contains("NO CARRIER") || responseStr.Contains("BUSY") || responseStr.Contains("NO ANSWER"))
+            if (!result.Success)
             {
-                _logger.LogWarning("Schedule {Id}: Call failed ({Response}), scheduling retry after rest", schedule.Id, responseStr.Trim());
+                _logger.LogWarning("Schedule {Id}: Call failed ({Error}), scheduling retry after rest", schedule.Id, result.Error);
+                await executionService.UpdateExecutionStatusAsync(execution.Id, "Failed", error: result.Error, ct: ct);
                 schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
+                schedule.FailedCalls++;
             }
             else
             {
                 _activeSessions[schedule.Id] = new CallSessionState
                 {
                     StartedAt = DateTime.UtcNow,
-                    State = CallState.Dialing
+                    State = CallState.Dialing,
+                    ExecutionId = execution.Id,
+                    Channel = result.Channel
                 };
-                _logger.LogInformation(
-                    "Schedule {Id}: Call initiated to {Number}",
-                    schedule.Id, schedule.PhoneNumber);
 
-                // Start recording on Asterisk
-                try
-                {
-                    var recording = await _recordingService.StartRecordingAsync(
-                        schedule.TenantId, schedule.DeviceId, schedule.PhoneNumber,
-                        $"SIP/inmarsat-{schedule.PhoneNumber}", schedule.Id.ToString(), ct);
-                    if (recording != null)
-                    {
-                        _activeSessions[schedule.Id].RecordingId = recording.Id;
-                        _logger.LogInformation("Schedule {Id}: Recording started {RecId}", schedule.Id, recording.Id);
-                    }
-                }
-                catch (Exception recEx)
-                {
-                    _logger.LogWarning(recEx, "Schedule {Id}: Failed to start recording (non-critical)", schedule.Id);
-                }
+                await executionService.UpdateExecutionStatusAsync(execution.Id, "Active", channel: result.Channel, ct: ct);
+
+                _logger.LogInformation(
+                    "Schedule {Id}: Call initiated to {Number}, channel {Channel}",
+                    schedule.Id, schedule.PhoneNumber, result.Channel);
             }
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Schedule {Id}: Failed to initiate call", schedule.Id);
             schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
+            schedule.FailedCalls++;
         }
         finally
         {
@@ -213,8 +203,8 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
     private async Task HandleActiveSessionAsync(
         ScheduledCall schedule,
         CallSessionState session,
-        IAdapterHost adapterHost,
-        IApplicationDbContext context,
+        IAsteriskCallService callService,
+        IScheduledCallExecutionService executionService,
         CancellationToken ct)
     {
         var elapsed = (DateTime.UtcNow - session.StartedAt).TotalSeconds;
@@ -222,6 +212,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         switch (session.State)
         {
             case CallState.Dialing:
+                // Wait for call to establish (grace period)
                 if (elapsed > 35)
                 {
                     session.State = CallState.Active;
@@ -231,6 +222,14 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 break;
 
             case CallState.Active:
+                // Check if call is still active via AsteriskCallService
+                if (!callService.IsCallActive)
+                {
+                    _logger.LogInformation("Schedule {Id}: Call ended externally", schedule.Id);
+                    await FinalizeCallAsync(schedule, session, callService, executionService, elapsed, ct);
+                    return;
+                }
+
                 var callDuration = (DateTime.UtcNow - session.ActiveSince!.Value).TotalSeconds;
                 if (callDuration >= schedule.CallDurationSeconds)
                 {
@@ -238,61 +237,36 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                         "Schedule {Id}: Call duration reached ({Duration}s), hanging up",
                         schedule.Id, schedule.CallDurationSeconds);
 
-                    await HangUpCallAsync(adapterHost, schedule, ct);
-
-                    var totalMinutes = (int)(callDuration / 60);
-                    schedule.TotalCallMinutes += totalMinutes;
-                    schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
-
-                    _activeSessions.Remove(schedule.Id);
-
-                    _logger.LogInformation(
-                        "Schedule {Id}: Next call at {Next}",
-                        schedule.Id, schedule.NextCallAt);
+                    await callService.ForceHangupActiveCallAsync(ct);
+                    await FinalizeCallAsync(schedule, session, callService, executionService, callDuration, ct);
                 }
                 break;
         }
     }
 
-    private async Task HangUpCallAsync(
-        IAdapterHost adapterHost,
+    private async Task FinalizeCallAsync(
         ScheduledCall schedule,
+        CallSessionState session,
+        IAsteriskCallService callService,
+        IScheduledCallExecutionService executionService,
+        double callDuration,
         CancellationToken ct)
     {
-        DeviceTelemetryPoller.CommandsInProgress[schedule.DeviceId] = 1;
-        try
-        {
-            // Stop recording on Asterisk
-            try
-            {
-                await _recordingService.StopRecordingAsync($"SIP/inmarsat-{schedule.PhoneNumber}", ct);
-                _logger.LogInformation("Schedule {Id}: Recording stopped", schedule.Id);
-            }
-            catch (Exception recEx)
-            {
-                _logger.LogWarning(recEx, "Schedule {Id}: Failed to stop recording (non-critical)", schedule.Id);
-            }
+        var totalMinutes = (int)(callDuration / 60);
+        schedule.TotalCallMinutes += totalMinutes;
+        schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
 
-            var adapter = await adapterHost.GetAdapterInstanceAsync("isatphone-adapter", ct);
-            if (adapter == null) return;
-
-            var config = new AdapterConfiguration(
-                "isatphone-adapter",
-                schedule.TenantId,
-                "COM7");
-
-            var connection = await adapter.ConnectAsync(config, ct);
-            var commandBytes = System.Text.Encoding.UTF8.GetBytes("ATH");
-            await connection.SendAndReceiveAsync(commandBytes, TimeSpan.FromSeconds(5), ct);
-        }
-        catch (Exception ex)
+        // Finalize execution record
+        if (session.ExecutionId.HasValue)
         {
-            _logger.LogError(ex, "Schedule {Id}: Failed to hang up", schedule.Id);
+            await executionService.CompleteExecutionAsync(session.ExecutionId.Value, (int)callDuration, ct);
         }
-        finally
-        {
-            DeviceTelemetryPoller.CommandsInProgress.TryRemove(schedule.DeviceId, out _);
-        }
+
+        _activeSessions.Remove(schedule.Id);
+
+        _logger.LogInformation(
+            "Schedule {Id}: Call finalized, Duration={Duration}s, Next={Next}",
+            schedule.Id, callDuration, schedule.NextCallAt);
     }
 }
 
@@ -301,7 +275,8 @@ internal class CallSessionState
     public DateTime StartedAt { get; set; }
     public CallState State { get; set; }
     public DateTime? ActiveSince { get; set; }
-    public Guid? RecordingId { get; set; }
+    public Guid? ExecutionId { get; set; }
+    public string? Channel { get; set; }
 }
 
 internal enum CallState
