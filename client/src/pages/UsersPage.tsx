@@ -35,6 +35,7 @@ import {
   alpha,
 } from '@mui/material';
 import GlassCard from '../components/GlassCard';
+import GlassModal from '../components/GlassModal';;
 import AddIcon from '@mui/icons-material/Add';
 
 function getStatusColor(status: string): "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning" {
@@ -313,7 +314,7 @@ export default function UsersPage() {
       )}
 
       {/* Create User Dialog */}
-      <Dialog open={showCreateModal} onClose={() => { setShowCreateModal(false); setFormError(''); }} fullWidth maxWidth="sm" fullScreen={!window.matchMedia('(min-width:600px)').matches}>
+      <GlassModal open={showCreateModal} onClose={() => { setShowCreateModal(false); setFormError(''); }} fullWidth maxWidth="sm" fullScreen={!window.matchMedia('(min-width:600px)').matches}>
         <DialogTitle sx={{ fontWeight: 700 }}>Create User</DialogTitle>
         <DialogContent dividers>
           {formError && <Alert severity="error" sx={{ mb: 2 }}>{formError}</Alert>}
@@ -390,7 +391,7 @@ export default function UsersPage() {
             {t('users.newUser')}
           </Button>
         </DialogActions>
-      </Dialog>
+      </GlassModal>
 
       {/* Edit User Modal */}
       {editingUser && (
@@ -417,7 +418,7 @@ function EditUserModal({ user, roles, onSave, onClose }: { user: UserDto; roles:
   };
 
   return (
-    <Dialog open={true} onClose={onClose} fullWidth maxWidth="sm" fullScreen={!window.matchMedia('(min-width:600px)').matches}>
+    <GlassModal open={true} onClose={onClose} fullWidth maxWidth="sm" fullScreen={!window.matchMedia('(min-width:600px)').matches}>
       <DialogTitle>
         <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>Edit User: {user.displayName}</Typography>
         <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>{user.email}</Typography>
@@ -471,6 +472,6 @@ function EditUserModal({ user, roles, onSave, onClose }: { user: UserDto; roles:
           Save Changes
         </Button>
       </DialogActions>
-    </Dialog>
+    </GlassModal>
   );
 }

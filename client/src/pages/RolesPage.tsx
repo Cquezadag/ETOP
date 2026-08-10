@@ -33,6 +33,7 @@ import {
   useTheme,
 } from '@mui/material';
 import GlassCard from '../components/GlassCard';
+import GlassModal from '../components/GlassModal';
 import SearchIcon from '@mui/icons-material/Search';
 import AddIcon from '@mui/icons-material/Add';
 import SecurityIcon from '@mui/icons-material/Security';
@@ -318,7 +319,7 @@ export default function RolesPage() {
       </Grid>
 
       {/* Create Role Dialog */}
-      <Dialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} maxWidth="sm" fullWidth>
+      <GlassModal open={isCreateOpen} onClose={() => setIsCreateOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>{t('roles.create')}</DialogTitle>
         <DialogContent>
           <Box sx={{ pt: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -350,7 +351,7 @@ export default function RolesPage() {
             {createMutation.isPending ? <CircularProgress size={24} /> : t('roles.save')}
           </Button>
         </DialogActions>
-      </Dialog>
+      </GlassModal>
 
     </Box>
   );

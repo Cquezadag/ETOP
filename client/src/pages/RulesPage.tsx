@@ -31,6 +31,7 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import GlassCard from '../components/GlassCard';
+import GlassModal from '../components/GlassModal';;
 
 const severityColors: Record<string, string> = {
   Critical: '#ef4444',

@@ -35,6 +35,13 @@ export function useWebRTC(options: WebRTCOptions) {
         transportOptions: {
           server: options.wssServer,
         },
+        sessionDescriptionHandlerFactoryOptions: {
+          peerConnectionConfiguration: {
+            iceServers: [
+              { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }
+            ]
+          }
+        },
         authorizationPassword: options.authorizationPassword,
         authorizationUsername: options.authorizationUsername,
         displayName: options.displayName,

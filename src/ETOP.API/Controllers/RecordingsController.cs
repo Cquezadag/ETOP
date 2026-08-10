@@ -130,8 +130,11 @@ public class RecordingsController : ControllerBase
         if (recording == null) return NotFound();
         if (string.IsNullOrEmpty(recording.RecordingPath)) return NotFound();
 
+        var fileName = Path.GetFileName(recording.RecordingPath);
+        if (string.IsNullOrEmpty(fileName)) return NotFound();
+
         var recordingsDir = _config.LocalRecordingPath;
-        var filePath = Path.Combine(recordingsDir, recording.RecordingPath);
+        var filePath = Path.Combine(recordingsDir, fileName);
 
         // Path traversal validation: ensure the resolved path is within the recordings directory
         var fullRecordingsDir = Path.GetFullPath(recordingsDir);
@@ -145,7 +148,7 @@ public class RecordingsController : ControllerBase
         {
             try
             {
-                var synced = await _syncService.SyncRecordingAsync(recording.RecordingPath);
+                var synced = await _syncService.SyncRecordingAsync(fileName);
                 if (!synced || !System.IO.File.Exists(filePath))
                     return NotFound(new { error = "Recording file not found on local or remote server", path = recording.RecordingPath });
             }
