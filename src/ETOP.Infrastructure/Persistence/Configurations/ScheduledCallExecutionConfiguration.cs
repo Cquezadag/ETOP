@@ -11,7 +11,6 @@ public class ScheduledCallExecutionConfiguration : IEntityTypeConfiguration<Sche
         builder.ToTable("ScheduledCallExecutions", "scheduling");
 
         builder.HasKey(e => e.Id);
-        builder.Ignore(e => e.UpdatedAt);
 
         builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
         builder.Property(e => e.PhoneNumber).HasMaxLength(50).IsRequired();
