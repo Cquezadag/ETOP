@@ -13,6 +13,7 @@ public interface ICallRecordingService
     Task StopRecordingAsync(string asteriskChannel, CancellationToken ct = default);
     Task<List<CallRecording>> GetRecordingsAsync(Guid tenantId, Guid deviceId, CancellationToken ct = default);
     Task<CallRecording?> GetRecordingAsync(Guid id, CancellationToken ct = default);
+    Task<int> FinalizeOrphanedRecordingsAsync(CancellationToken ct = default);
 }
 
 public class CallRecordingService : ICallRecordingService
@@ -221,6 +222,38 @@ public class CallRecordingService : ICallRecordingService
             .Where(r => r.TenantId == tenantId && r.DeviceId == deviceId)
             .OrderByDescending(r => r.StartedAt)
             .ToListAsync(ct);
+    }
+
+    public async Task<int> FinalizeOrphanedRecordingsAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+            var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+
+            var cutoff = DateTime.UtcNow.AddMinutes(-5);
+            var orphaned = await context.Set<CallRecording>()
+                .Where(r => r.Status == "Recording" && r.StartedAt < cutoff)
+                .ToListAsync(ct);
+
+            if (orphaned.Count == 0) return 0;
+
+            foreach (var rec in orphaned)
+            {
+                rec.EndedAt = rec.StartedAt.AddSeconds(30); // estimate 30s duration
+                rec.DurationSeconds = 30;
+                rec.Status = "Completed";
+                _logger.LogInformation("Finalized orphaned recording: {Id} (was stuck in Recording status)", rec.Id);
+            }
+
+            await context.SaveChangesAsync(ct);
+            return orphaned.Count;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to finalize orphaned recordings");
+            return 0;
+        }
     }
 
     public async Task<CallRecording?> GetRecordingAsync(Guid id, CancellationToken ct = default)

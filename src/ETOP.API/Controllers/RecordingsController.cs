@@ -18,6 +18,7 @@ public class RecordingsController : ControllerBase
     private readonly ICurrentUserService _currentUser;
     private readonly IWebHostEnvironment _env;
     private readonly IRecordingSyncService _syncService;
+    private readonly ICallRecordingService _recordingService;
     private readonly AsteriskCallConfig _config;
 
     public RecordingsController(
@@ -25,12 +26,14 @@ public class RecordingsController : ControllerBase
         ICurrentUserService currentUser,
         IWebHostEnvironment env,
         IRecordingSyncService syncService,
+        ICallRecordingService recordingService,
         IOptions<AsteriskCallConfig> config)
     {
         _context = context;
         _currentUser = currentUser;
         _env = env;
         _syncService = syncService;
+        _recordingService = recordingService;
         _config = config.Value;
     }
 
@@ -41,6 +44,9 @@ public class RecordingsController : ControllerBase
     {
         Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
         
+        // Auto-finalize any orphaned recordings (stuck in "Recording" status)
+        _ = _recordingService.FinalizeOrphanedRecordingsAsync();
+
         var query = _context.Set<CallRecording>().Where(r => r.DeviceId == deviceId);
         if (tenantId.HasValue)
             query = query.Where(r => r.TenantId == tenantId.Value);

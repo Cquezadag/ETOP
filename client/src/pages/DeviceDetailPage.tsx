@@ -146,11 +146,16 @@ export default function DeviceDetailPage() {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['activeCall', id] });
       queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] });
+      queryClient.invalidateQueries({ queryKey: ['recordings', id] });
       if (variables.commandType === 'ATH') {
         // After hangup, poll activeCall several times quickly to catch state change
         setTimeout(() => queryClient.invalidateQueries({ queryKey: ['activeCall', id] }), 500);
         setTimeout(() => queryClient.invalidateQueries({ queryKey: ['activeCall', id] }), 1500);
         setTimeout(() => queryClient.invalidateQueries({ queryKey: ['activeCall', id] }), 3000);
+        // Recording finalization may be async, poll recordings after delay
+        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['recordings', id] }), 3000);
+        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['recordings', id] }), 6000);
+        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['recordings', id] }), 10000);
       } else {
         setTimeout(() => queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] }), 2000);
       }
@@ -169,7 +174,12 @@ export default function DeviceDetailPage() {
   });
 
   const { data: schedules = [] } = useQuery({ queryKey: ['schedules', id], queryFn: () => api.getSchedules(id || ''), enabled: !!id });
-  const { data: recordings = [], isLoading: isRecordingsLoading } = useQuery({ queryKey: ['recordings', id], queryFn: () => api.getRecordings(id || ''), enabled: !!id });
+  const { data: recordings = [], isLoading: isRecordingsLoading } = useQuery({
+    queryKey: ['recordings', id],
+    queryFn: () => api.getRecordings(id || ''),
+    enabled: !!id,
+    refetchInterval: 30000, // Refetch every 30s to catch async recording finalization
+  });
 
   const [showScheduleForm, setShowScheduleForm] = useState(false);
   const [scheduleForm, setScheduleForm] = useState({
