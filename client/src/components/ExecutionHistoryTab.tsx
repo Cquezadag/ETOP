@@ -103,7 +103,9 @@ export default function ExecutionHistoryTab({ schedules, canView }: ExecutionHis
                     <Chip label={exec.status} size="small" color={statusColors[exec.status] || 'default'} sx={{ fontSize: '0.65rem', height: 22 }} />
                   </TableCell>
                   <TableCell sx={{ fontSize: '0.75rem' }}>{exec.phoneNumber}</TableCell>
-                  <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>{new Date(exec.scheduledAt).toLocaleString()}</TableCell>
+                  <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
+                    {exec.scheduledAt ? new Date(exec.scheduledAt).toLocaleString(undefined, { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) : '-'}
+                  </TableCell>
                   <TableCell sx={{ fontSize: '0.75rem', display: { xs: 'none', sm: 'table-cell' } }}>
                     {exec.durationSeconds != null ? `${exec.durationSeconds}s` : '-'}
                   </TableCell>

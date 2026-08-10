@@ -260,21 +260,23 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         double callDuration,
         CancellationToken ct)
     {
-        var totalMinutes = (int)(callDuration / 60);
-        schedule.TotalCallMinutes += totalMinutes;
+        // Calculate actual duration from StartedAt to now
+        var actualDuration = (int)(DateTime.UtcNow - session.StartedAt).TotalSeconds;
+        var totalMinutes = actualDuration / 60;
+        schedule.TotalCallMinutes += (int)totalMinutes;
         schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
 
-        // Finalize execution record
+        // Finalize execution record with actual duration
         if (session.ExecutionId.HasValue)
         {
-            await executionService.CompleteExecutionAsync(session.ExecutionId.Value, (int)callDuration, ct);
+            await executionService.CompleteExecutionAsync(session.ExecutionId.Value, actualDuration, ct);
         }
 
         _activeSessions.Remove(schedule.Id);
 
         _logger.LogInformation(
-            "Schedule {Id}: Call finalized, Duration={Duration}s, Next={Next}",
-            schedule.Id, callDuration, schedule.NextCallAt);
+            "Schedule {Id}: Call finalized, Duration={Duration}s (configured={Configured}s), Next={Next}",
+            schedule.Id, actualDuration, schedule.CallDurationSeconds, schedule.NextCallAt);
     }
 }
 
