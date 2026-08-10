@@ -580,8 +580,8 @@ export default function DeviceDetailPage() {
                 <TextField label="Phone Number" size="small" value={scheduleForm.phoneNumber} onChange={e => setScheduleForm(p => ({...p, phoneNumber: e.target.value}))} />
                 <TextField label="Start Date" type="date" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.startDate} onChange={e => setScheduleForm(p => ({...p, startDate: e.target.value}))} />
                 <TextField label="End Date" type="date" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.endDate} onChange={e => setScheduleForm(p => ({...p, endDate: e.target.value}))} />
-                <TextField label="Call Duration (s)" type="number" size="small" value={scheduleForm.callDurationSeconds} onChange={e => setScheduleForm(p => ({...p, callDurationSeconds: parseInt(e.target.value) || 300}))} />
-                <TextField label="Rest Duration (s)" type="number" size="small" value={scheduleForm.restDurationSeconds} onChange={e => setScheduleForm(p => ({...p, restDurationSeconds: parseInt(e.target.value) || 300}))} />
+                <TextField label="Call Duration (s)" type="number" size="small" inputProps={{ min: 10 }} value={scheduleForm.callDurationSeconds} onChange={e => setScheduleForm(p => ({...p, callDurationSeconds: Math.max(10, parseInt(e.target.value) || 300)}))} />
+                <TextField label="Rest Duration (s)" type="number" size="small" inputProps={{ min: 10 }} value={scheduleForm.restDurationSeconds} onChange={e => setScheduleForm(p => ({...p, restDurationSeconds: Math.max(10, parseInt(e.target.value) || 300)}))} />
                 <TextField label="Start Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.dayStartTime} onChange={e => setScheduleForm(p => ({...p, dayStartTime: e.target.value}))} />
                 <TextField label="End Time" type="time" size="small" slotProps={{ inputLabel: { shrink: true } }} value={scheduleForm.dayEndTime} onChange={e => setScheduleForm(p => ({...p, dayEndTime: e.target.value}))} />
               </Box>

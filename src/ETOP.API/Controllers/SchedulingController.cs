@@ -50,6 +50,31 @@ public class SchedulingController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateScheduleRequest request)
     {
+        var now = DateTime.UtcNow;
+        DateTime? nextCallAt = null;
+
+        if (request.IsEnabled)
+        {
+            // If time window is set and has passed for today, set NextCallAt to tomorrow's start
+            if (!string.IsNullOrEmpty(request.DayStartTime) && TimeOnly.TryParse(request.DayStartTime, out var startTime))
+            {
+                var currentTime = TimeOnly.FromDateTime(now);
+                if (currentTime > startTime)
+                {
+                    // Window passed today, schedule for tomorrow
+                    nextCallAt = now.Date.AddDays(1).Add(startTime.ToTimeSpan());
+                }
+                else
+                {
+                    nextCallAt = now;
+                }
+            }
+            else
+            {
+                nextCallAt = now;
+            }
+        }
+
         var schedule = new ScheduledCall
         {
             TenantId = GetTenantId(),
@@ -64,7 +89,7 @@ public class SchedulingController : ControllerBase
             ActiveDays = request.ActiveDays ?? "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
             DayStartTime = request.DayStartTime,
             DayEndTime = request.DayEndTime,
-            NextCallAt = request.IsEnabled ? DateTime.UtcNow : null,
+            NextCallAt = nextCallAt,
         };
 
         _context.Set<ScheduledCall>().Add(schedule);

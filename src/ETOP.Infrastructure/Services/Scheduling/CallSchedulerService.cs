@@ -87,12 +87,13 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             if (!activeDays.Contains(currentDayAbbr, StringComparer.OrdinalIgnoreCase))
                 continue;
 
+            // Check if current time is outside the daily window
+            var inTimeWindow = true;
             if (!string.IsNullOrEmpty(schedule.DayStartTime) && !string.IsNullOrEmpty(schedule.DayEndTime))
             {
                 if (TimeOnly.TryParse(schedule.DayStartTime, out var startTime) && TimeOnly.TryParse(schedule.DayEndTime, out var endTime))
                 {
-                    if (currentTime < startTime || currentTime > endTime)
-                        continue;
+                    inTimeWindow = currentTime >= startTime && currentTime <= endTime;
                 }
             }
 
@@ -104,6 +105,13 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             {
                 if (schedule.NextCallAt.HasValue && schedule.NextCallAt > now)
                     continue;
+
+                // Don't start if outside time window
+                if (!inTimeWindow)
+                {
+                    _logger.LogDebug("Schedule {Id}: Outside time window, skipping", schedule.Id);
+                    continue;
+                }
 
                 // Don't start if a manual call is active
                 if (callService.IsCallActive)
