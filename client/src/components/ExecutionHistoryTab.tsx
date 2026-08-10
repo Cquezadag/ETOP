@@ -105,7 +105,7 @@ export default function ExecutionHistoryTab({ schedules, canView }: ExecutionHis
                   </TableCell>
                   <TableCell sx={{ fontSize: '0.75rem' }}>{exec.phoneNumber}</TableCell>
                   <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
-                    {exec.scheduledAt ? new Date(exec.scheduledAt).toLocaleString(undefined, { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) : '-'}
+                    {exec.scheduledAt ? new Date(exec.scheduledAt + (exec.scheduledAt.includes('Z') ? '' : 'Z')).toLocaleString() : '-'}
                   </TableCell>
                   <TableCell sx={{ fontSize: '0.75rem', display: { xs: 'none', sm: 'table-cell' } }}>
                     {exec.durationSeconds != null ? `${exec.durationSeconds}s` : '-'}
