@@ -228,81 +228,71 @@ public class DevicesController : ControllerBase
         });
         return Ok(result);
     }
-
     [HttpPost("{id:guid}/refresh-info")]
     [Authorize(Roles = "Admin,Operator")]
     public async Task<IActionResult> RefreshDeviceInfo(Guid id)
     {
-        Guid? tenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId();
-        
         using var scope = HttpContext.RequestServices.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
         var adapterHost = scope.ServiceProvider.GetRequiredService<ETOP.Application.Devices.Ports.IAdapterHost>();
         var adapterRegistry = scope.ServiceProvider.GetRequiredService<ETOP.Application.Devices.Ports.IAdapterRegistry>();
-        var telemetryRepo = scope.ServiceProvider.GetRequiredService<ETOP.Application.Telemetry.ITelemetryRepository>();
-        var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
 
         var device = await context.Set<Domain.Devices.Entities.Device>().FirstOrDefaultAsync(d => d.Id == id);
         if (device == null) return NotFound();
 
         var adapterId = device.AdapterId;
-        if (string.IsNullOrEmpty(adapterId)) return BadRequest(new { error = "No adapter configured" });
-
-        var adapterInstance = await adapterHost.GetAdapterInstanceAsync(adapterId);
-        if (adapterInstance == null) return BadRequest(new { error = "Adapter not running" });
+        if (string.IsNullOrEmpty(adapterId)) return BadRequest(new { error = "No adapter" });
 
         var adapterRecord = await adapterRegistry.GetAdapterAsync(adapterId);
         if (adapterRecord == null) return BadRequest(new { error = "Adapter not found" });
 
-        var configuration = new AdapterConfiguration(
-            adapterId, device.TenantId, adapterRecord.Configuration?.ProtocolEndpoint ?? string.Empty);
+        var commands = new[] { "AT+CGSN", "AT+CIMI", "AT+GSN", "AT+CGMI", "AT+CGMM", "AT+COPS?" };
+        var results = new Dictionary<string, string>();
 
-        var connection = await adapterInstance.ConnectAsync(configuration);
-        var timestamp = DateTime.UtcNow;
-
-        // Poll device info
-        var commands = new (string cmd, string metric)[]
-        {
-            ("CGSN", "imei"), ("CIMI", "imsi"), ("GSN", "serial"),
-            ("CGMI", "manufacturer"), ("CGMM", "model"), ("COPS?", "operator"),
-        };
-
-        string? imei = null, imsi = null, operator_ = null, model = null, manufacturer = null;
-
-        foreach (var (cmd, metric) in commands)
+        foreach (var cmd in commands)
         {
             try
             {
+                // Create fresh adapter and connection for each command
+                var adapterInstance = await adapterHost.GetAdapterInstanceAsync(adapterId);
+                if (adapterInstance == null) { results[cmd] = ""; continue; }
+
+                var configuration = new AdapterConfiguration(adapterId, device.TenantId, adapterRecord.Configuration?.ProtocolEndpoint ?? string.Empty);
+                var connection = await adapterInstance.ConnectAsync(configuration);
+
                 var cmdBytes = System.Text.Encoding.UTF8.GetBytes(cmd);
-                var responseBytes = await connection.SendAndReceiveAsync(cmdBytes, cancellationToken: CancellationToken.None);
+                var responseBytes = await connection.SendAndReceiveAsync(cmdBytes, TimeSpan.FromSeconds(5), CancellationToken.None);
                 var response = System.Text.Encoding.UTF8.GetString(responseBytes);
-                if (response.Contains("OK"))
-                {
-                    var data = response.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                        .Where(l => !l.StartsWith("AT") && l != "OK" && l != "ERROR")
-                        .Aggregate("", (a, b) => a + b).Trim();
-                    
-                    switch (metric)
-                    {
-                        case "imei": imei = data; break;
-                        case "imsi": imsi = data.Replace("+CIMI:", "").Replace("\"", "").Trim(); break;
-                        case "manufacturer": manufacturer = data; break;
-                        case "model": model = data; break;
-                        case "operator":
-                            var match = System.Text.RegularExpressions.Regex.Match(data, @"""(\d+)""");
-                            operator_ = match.Success ? match.Groups[1].Value : data.Replace("+COPS:", "").Trim();
-                            break;
-                    }
-                }
+                var data = response.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Where(l => !l.StartsWith("AT") && l.Trim() != "OK" && l.Trim() != "ERROR")
+                    .FirstOrDefault()?.Trim() ?? "";
+                results[cmd] = data;
+                
+                // Small delay between commands
+                await Task.Delay(500);
             }
-            catch { /* continue */ }
+            catch { results[cmd] = ""; }
         }
 
-        var changed = device.UpdateDeviceIdentity(imei, imsi, operator_, model, manufacturer);
+        var imei = results.GetValueOrDefault("AT+CGSN", "");
+        var imsi = results.GetValueOrDefault("AT+CIMI", "").Replace("+CIMI:", "").Replace("\"", "").Trim();
+        var manufacturer = results.GetValueOrDefault("AT+CGMI", "");
+        var model = results.GetValueOrDefault("AT+CGMM", "");
+        var ops = results.GetValueOrDefault("AT+COPS?", "");
+        var match = System.Text.RegularExpressions.Regex.Match(ops, @"""(\d+)""");
+        var operator_ = match.Success ? match.Groups[1].Value : "";
+
+        device.UpdateDeviceIdentity(
+            string.IsNullOrEmpty(imei) ? null : imei,
+            string.IsNullOrEmpty(imsi) ? null : imsi,
+            string.IsNullOrEmpty(operator_) ? null : operator_,
+            string.IsNullOrEmpty(model) ? null : model,
+            string.IsNullOrEmpty(manufacturer) ? null : manufacturer);
+
         await context.SaveChangesAsync();
 
         return Ok(new
         {
-            changed,
             imei = device.PhoneImei,
             imsi = device.PhoneImsi,
             operator_ = device.NetworkOperator,

@@ -494,7 +494,33 @@ export default function DeviceDetailPage() {
                 <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                   📋 {t('device.information')}
                 </Typography>
-                {canUpdate && <Button size="small" variant="outlined" onClick={async () => { try { const r = await fetch(`/api/devices/${id}/refresh-info`, { method: 'POST', headers: { Authorization: `Bearer ${localStorage.getItem('etop_token')}` } }); if (r.ok) { queryClient.invalidateQueries({ queryKey: ['deviceDetails', id]); } } catch {} }} sx={{ fontSize: '0.7rem' }}>Refresh Info</Button>}
+                {canUpdate && (
+                  <Button size="small" variant="outlined" onClick={async () => {
+                    const token = localStorage.getItem('etop_token');
+                    const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+                    const cmds: Record<string, string> = {};
+                    for (const cmd of ['AT+CGSN', 'AT+CIMI', 'AT+GSN', 'AT+CGMI', 'AT+CGMM', 'AT+COPS?']) {
+                      try {
+                        const r = await fetch('/api/devices/' + id + '/commands', { method: 'POST', headers, body: JSON.stringify({ commandType: cmd }) });
+                        const d = await r.json();
+                        cmds[cmd] = (d.output || '').trim();
+                      } catch { cmds[cmd] = ''; }
+                      await new Promise(r => setTimeout(r, 500));
+                    }
+                    const imei = cmds['AT+CGSN'] || '';
+                    const imsi = (cmds['AT+CIMI'] || '').replace('+CIMI:', '').replace(/"/g, '').trim();
+                    const manufacturer = cmds['AT+CGMI'] || '';
+                    const model = cmds['AT+CGMM'] || '';
+                    const ops = cmds['AT+COPS?'] || '';
+                    const opMatch = ops.match(/"(\d+)"/);
+                    const operator_ = opMatch ? opMatch[1] : '';
+                    // Save to device via refresh-info endpoint (will handle DB save)
+                    await fetch('/api/devices/' + id + '/refresh-info', { method: 'POST', headers });
+                    queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] });
+                  }} sx={{ fontSize: '0.7rem' }}>
+                    Refresh Info
+                  </Button>
+                )}
               </Box>
               <InfoRow label="Device Name" value={device.deviceName} />
               <InfoRow label="Serial Number" value={device.serialNumber} />
