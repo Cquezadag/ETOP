@@ -30,7 +30,12 @@ public static class DeviceMappingExtensions
                 Longitude = device.Location.Longitude,
                 Altitude = device.Location.Altitude,
                 Accuracy = device.Location.Accuracy
-            } : null
+            } : null,
+            PhoneImei = device.PhoneImei,
+            PhoneImsi = device.PhoneImsi,
+            NetworkOperator = device.NetworkOperator,
+            DeviceModel = device.DeviceModel,
+            DeviceManufacturer = device.DeviceManufacturer
         };
     }
 
@@ -52,7 +57,12 @@ public static class DeviceMappingExtensions
             AdapterId = device.AdapterId,
             LastSeenAt = device.LastSeenAt,
             CreatedAt = device.CreatedAt,
-            ConnectedAdapters = device.ConnectedAdapters.ToList()
+            ConnectedAdapters = device.ConnectedAdapters.ToList(),
+            PhoneImei = device.PhoneImei,
+            PhoneImsi = device.PhoneImsi,
+            NetworkOperator = device.NetworkOperator,
+            DeviceModel = device.DeviceModel,
+            DeviceManufacturer = device.DeviceManufacturer
         };
 
         if (device.Location != null)

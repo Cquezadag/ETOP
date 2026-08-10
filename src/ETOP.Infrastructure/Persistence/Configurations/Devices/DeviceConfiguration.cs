@@ -57,6 +57,13 @@ public class DeviceConfiguration : IEntityTypeConfiguration<Device>
         builder.Property(d => d.LastCommandAt);
         builder.Property(d => d.LastTelemetryAt);
 
+        // Device identity fields (auto-detected via AT commands)
+        builder.Property(d => d.PhoneImei).HasMaxLength(20);
+        builder.Property(d => d.PhoneImsi).HasMaxLength(20);
+        builder.Property(d => d.NetworkOperator).HasMaxLength(50);
+        builder.Property(d => d.DeviceModel).HasMaxLength(100);
+        builder.Property(d => d.DeviceManufacturer).HasMaxLength(100);
+
         builder.Ignore(d => d.DomainEvents);
         builder.Ignore(d => d.ConnectedAdapters);
         builder.Ignore(d => d.Capabilities);

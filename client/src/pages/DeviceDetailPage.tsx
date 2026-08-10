@@ -206,7 +206,8 @@ export default function DeviceDetailPage() {
         timezone: userTimezone,
       });
     },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setShowScheduleForm(false); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setShowScheduleForm(false); setEditingSchedule(null); },
+    onError: (err: any) => { console.error('[Schedule] Create/Update failed:', err); },
   });
 
   const [editingSchedule, setEditingSchedule] = useState<any>(null);
@@ -227,6 +228,7 @@ export default function DeviceDetailPage() {
       activeDays: editForm.activeDays.join(','), dayStartTime: editForm.dayStartTime || null, dayEndTime: editForm.dayEndTime || null,
     }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setEditingSchedule(null); },
+    onError: (err: any) => { console.error('[Schedule] Update failed:', err); },
   });
 
   const toggleScheduleMutation = useMutation({ mutationFn: (scheduleId: string) => api.toggleSchedule(scheduleId), onSuccess: () => queryClient.invalidateQueries({ queryKey: ['schedules', id] }) });
@@ -502,6 +504,12 @@ export default function DeviceDetailPage() {
               <InfoRow label="Adapter" value={device.adapterId} />
               <InfoRow label="Last Seen" value={device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : null} />
               <InfoRow label="Created At" value={new Date(device.createdAt).toLocaleString()} />
+              {/* Auto-detected device identity */}
+              {device.phoneImei && <InfoRow label="IMEI (Phone)" value={device.phoneImei} />}
+              {device.phoneImsi && <InfoRow label="IMSI" value={device.phoneImsi} />}
+              {device.networkOperator && <InfoRow label="Network" value={device.networkOperator} />}
+              {device.deviceModel && <InfoRow label="Phone Model" value={device.deviceModel} />}
+              {device.deviceManufacturer && <InfoRow label="Phone Manufacturer" value={device.deviceManufacturer} />}
             </Paper>
             <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
               <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>

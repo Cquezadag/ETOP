@@ -26,6 +26,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
     private static readonly TimeSpan CregInterval = TimeSpan.FromSeconds(900);         // 15 min - network registration
     private static readonly TimeSpan CpinInterval = TimeSpan.FromSeconds(1800);        // 30 min - SIM status
     private static readonly TimeSpan GpsInterval = TimeSpan.FromSeconds(300);          // 5 min - GPS position
+    private static readonly TimeSpan DeviceInfoInterval = TimeSpan.FromSeconds(1800);  // 30 min - device info (IMEI, IMSI, etc.)
 
     private readonly ConcurrentDictionary<Guid, DevicePollState> _deviceStates = new();
 
@@ -292,6 +293,13 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             state.LastGpsAt = timestamp;
         }
 
+        // Device Info - IMEI, IMSI, Serial, etc. (every 30 min, only in idle mode)
+        if (!state.IsInCall && timestamp >= state.LastDeviceInfoAt + DeviceInfoInterval)
+        {
+            await PollDeviceInfoAsync(device, connection, telemetryRepo, context, timestamp, cancellationToken);
+            state.LastDeviceInfoAt = timestamp;
+        }
+
         if (telemetryBatch.Count > 0)
         {
             await telemetryRepo.SaveBatchAsync(telemetryBatch, cancellationToken);
@@ -403,6 +411,64 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         return (lat, lon, alt);
     }
 
+    private async Task PollDeviceInfoAsync(
+        Device device,
+        IConnection connection,
+        ITelemetryRepository telemetryRepo,
+        IApplicationDbContext context,
+        DateTime timestamp,
+        CancellationToken ct)
+    {
+        var infoCommands = new (string cmd, string metric)[]
+        {
+            ("CGSN", "imei"),
+            ("CIMI", "imsi"),
+            ("GSN", "serial"),
+            ("CGMI", "manufacturer"),
+            ("CGMM", "model"),
+            ("COPS?", "operator"),
+        };
+
+        string? imei = null, imsi = null, serial = null, manufacturer = null, model = null, operator_ = null;
+
+        foreach (var (cmd, metric) in infoCommands)
+        {
+            try
+            {
+                var response = await SendCommand(connection, cmd, ct);
+                if (response != null && response.Contains("OK"))
+                {
+                    var data = ExtractData(response);
+                    switch (metric)
+                    {
+                        case "imei": imei = data.Trim(); break;
+                        case "imsi": imsi = data.Replace("+CIMI:", "").Replace("\"", "").Trim(); break;
+                        case "serial": serial = data.Trim(); break;
+                        case "manufacturer": manufacturer = data.Trim(); break;
+                        case "model": model = data.Trim(); break;
+                        case "operator":
+                            var match = System.Text.RegularExpressions.Regex.Match(data, @"""(\d+)""");
+                            operator_ = match.Success ? match.Groups[1].Value : data.Replace("+COPS:", "").Trim();
+                            break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex, "Failed to poll device info: {Metric}", metric);
+            }
+        }
+
+        // Update device identity and detect changes
+        var changed = device.UpdateDeviceIdentity(imei, imsi, operator_, model, manufacturer);
+        if (changed)
+        {
+            _logger.LogWarning("Device identity changed for {DeviceName}: IMEI={IMEI}, IMSI={IMSI}, Operator={Op}",
+                device.DeviceName, imei ?? "null", imsi ?? "null", operator_ ?? "null");
+            await context.SaveChangesAsync(ct);
+        }
+    }
+
     private class DevicePollState
     {
         public DateTime NextPollAt { get; set; }
@@ -412,5 +478,6 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         public DateTime LastCpinAt { get; set; }
         public DateTime LastGpsAt { get; set; }
         public bool GpsEnabled { get; set; }
+        public DateTime LastDeviceInfoAt { get; set; }
     }
 }

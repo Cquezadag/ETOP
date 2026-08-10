@@ -25,6 +25,13 @@ public class Device : AggregateRoot
     public DateTime? LastCommandAt { get; private set; }
     public DateTime? LastTelemetryAt { get; private set; }
 
+    // Device identity fields (auto-detected via AT commands)
+    public string? PhoneImei { get; private set; }
+    public string? PhoneImsi { get; private set; }
+    public string? NetworkOperator { get; private set; }
+    public string? DeviceModel { get; private set; }
+    public string? DeviceManufacturer { get; private set; }
+
     private readonly List<string> _connectedAdapters = new();
     public IReadOnlyList<string> ConnectedAdapters => _connectedAdapters.AsReadOnly();
 
@@ -149,6 +156,17 @@ public class Device : AggregateRoot
         DeviceName = deviceName;
         Description = description;
         LocationName = locationName;
+    }
+
+    public bool UpdateDeviceIdentity(string? imei, string? imsi, string? operator_, string? model, string? manufacturer)
+    {
+        var changed = false;
+        if (PhoneImei != imei) { PhoneImei = imei; changed = true; }
+        if (PhoneImsi != imsi) { PhoneImsi = imsi; changed = true; }
+        if (NetworkOperator != operator_) { NetworkOperator = operator_; changed = true; }
+        if (DeviceModel != model) { DeviceModel = model; changed = true; }
+        if (DeviceManufacturer != manufacturer) { DeviceManufacturer = manufacturer; changed = true; }
+        return changed;
     }
 
     public void UpdateDetails(string model, string manufacturer, string serialNumber, string deviceTypeId)

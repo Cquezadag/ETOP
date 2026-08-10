@@ -17,6 +17,12 @@ public class DeviceDto
     public string? AdapterId { get; set; }
     public DateTime? LastSeenAt { get; set; }
     public DateTime CreatedAt { get; set; }
+    // Auto-detected device identity
+    public string? PhoneImei { get; set; }
+    public string? PhoneImsi { get; set; }
+    public string? NetworkOperator { get; set; }
+    public string? DeviceModel { get; set; }
+    public string? DeviceManufacturer { get; set; }
 }
 
 public class DeviceDetailDto : DeviceDto
