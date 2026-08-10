@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { useWebRTC } from '../hooks/useWebRTC';
+import ExecutionHistoryTab from '../components/ExecutionHistoryTab';
 import { SessionState } from 'sip.js';
 import {
   Box,
@@ -628,6 +629,11 @@ export default function DeviceDetailPage() {
                 </Paper>
               ))}
             </Box>
+          )}
+
+          {/* Execution History */}
+          {schedules.length > 0 && (
+            <ExecutionHistoryTab schedules={schedules} canView={true} />
           )}
         </Box>
       )}

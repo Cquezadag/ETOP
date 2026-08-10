@@ -1,4 +1,5 @@
 using ETOP.Application.Common.Interfaces;
+using ETOP.Application.Scheduling;
 using ETOP.Domain.Scheduling.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,11 +14,13 @@ public class SchedulingController : ControllerBase
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUser;
+    private readonly IScheduledCallExecutionService _executionService;
 
-    public SchedulingController(IApplicationDbContext context, ICurrentUserService currentUser)
+    public SchedulingController(IApplicationDbContext context, ICurrentUserService currentUser, IScheduledCallExecutionService executionService)
     {
         _context = context;
         _currentUser = currentUser;
+        _executionService = executionService;
     }
 
     private Guid GetTenantId() => _currentUser.TenantId ?? throw new UnauthorizedAccessException("Tenant not found");
@@ -119,6 +122,27 @@ public class SchedulingController : ControllerBase
         schedule.NextCallAt = schedule.IsEnabled ? DateTime.UtcNow : null;
         await _context.SaveChangesAsync();
         return Ok(schedule);
+    }
+
+    [HttpGet("{id}/executions")]
+    public async Task<IActionResult> GetExecutions(Guid id, [FromQuery] int limit = 50)
+    {
+        var executions = await _executionService.GetExecutionsByScheduleAsync(id, limit);
+        return Ok(executions);
+    }
+
+    [HttpGet("{id}/stats")]
+    public async Task<IActionResult> GetStats(Guid id)
+    {
+        var stats = await _executionService.GetStatsAsync(id);
+        return Ok(stats);
+    }
+
+    [HttpGet("executions/recent")]
+    public async Task<IActionResult> GetRecentExecutions([FromQuery] int limit = 20)
+    {
+        var executions = await _executionService.GetRecentExecutionsAsync(GetTenantId(), limit);
+        return Ok(executions);
     }
 }
 

@@ -18,6 +18,8 @@ public class ScheduledCall : AggregateRoot
     public string? DayEndTime { get; set; }
     public DateTime? LastCallAt { get; set; }
     public DateTime? NextCallAt { get; set; }
+    public DateTime? LastExecutionAt { get; set; }
     public int TotalCalls { get; set; }
     public int TotalCallMinutes { get; set; }
+    public int FailedCalls { get; set; }
 }

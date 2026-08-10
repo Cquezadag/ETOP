@@ -1,4 +1,4 @@
-import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest, CallRecording, RecordingStats, UserDto, RoleDto, PaginatedUsersResult, PermissionDto } from './types';
+import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest, CallRecording, RecordingStats, UserDto, RoleDto, PaginatedUsersResult, PermissionDto, ScheduledCallExecution, ExecutionStats } from './types';
 
 const API_BASE = '/api';
 
@@ -198,6 +198,12 @@ export const api = {
 
   toggleSchedule: (id: string) =>
     postJson<ScheduledCall>(`/scheduling/${id}/toggle`, {}),
+
+  getScheduleExecutions: (id: string, limit = 50) =>
+    fetchJson<ScheduledCallExecution[]>(`/scheduling/${id}/executions?limit=${limit}`),
+
+  getScheduleStats: (id: string) =>
+    fetchJson<ExecutionStats>(`/scheduling/${id}/stats`),
 
   // Recordings
   getRecordings: (deviceId: string) =>

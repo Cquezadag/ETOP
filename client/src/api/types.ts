@@ -271,3 +271,30 @@ export interface PaginatedUsersResult {
   pageSize: number;
   totalPages: number;
 }
+
+export interface ScheduledCallExecution {
+  id: string;
+  tenantId: string;
+  deviceId: string;
+  scheduledCallId: string;
+  phoneNumber: string;
+  scheduledAt: string;
+  startedAt: string;
+  completedAt: string | null;
+  durationSeconds: number | null;
+  status: string;
+  asteriskChannel: string | null;
+  recordingId: string | null;
+  errorMessage: string | null;
+  errorCode: string | null;
+}
+
+export interface ExecutionStats {
+  totalExecutions: number;
+  completed: number;
+  failed: number;
+  noAnswer: number;
+  successRate: number;
+  averageDurationSeconds: number;
+  totalMinutes: number;
+}
