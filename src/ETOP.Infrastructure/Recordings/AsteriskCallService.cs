@@ -41,6 +41,7 @@ public class AsteriskCallService : IAsteriskCallService
     private readonly AsteriskCallConfig _config;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<AsteriskCallService> _logger;
+    private readonly object _stateLock = new();
 
     public bool IsCallActive { get; private set; }
     public Guid? ActiveDeviceId { get; private set; }
@@ -72,6 +73,20 @@ public class AsteriskCallService : IAsteriskCallService
         _checkTimer = new Timer(async _ => await CheckChannelStateAsync(), null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(5));
     }
 
+    private void ClearCallState()
+    {
+        lock (_stateLock)
+        {
+            IsCallActive = false;
+            ActiveDeviceId = null;
+            ActiveChannel = null;
+            ActivePhoneNumber = null;
+            CallStartedAt = null;
+            ActiveMixMonitorFile = null;
+            LastCallEndedAt = DateTime.UtcNow;
+        }
+    }
+
     private Timer? _checkTimer;
 
     private async Task CheckChannelStateAsync()
@@ -81,16 +96,24 @@ public class AsteriskCallService : IAsteriskCallService
             // Detect external calls (like WebRTC direct dials) before checking IsCallActive
             await DetectExternalCallsAsync();
 
-            if (!IsCallActive) return;
+            bool callActive;
+            DateTime? callStarted;
+            lock (_stateLock)
+            {
+                callActive = IsCallActive;
+                callStarted = CallStartedAt;
+            }
+
+            if (!callActive) return;
 
             // Grace period: allow 30 seconds for the channel to fully establish before we consider it dead
-            if (CallStartedAt.HasValue && (DateTime.UtcNow - CallStartedAt.Value).TotalSeconds < 30)
+            if (callStarted.HasValue && (DateTime.UtcNow - callStarted.Value).TotalSeconds < 30)
             {
                 return;
             }
 
             // Detect if backend says "in call" but the channel is gone
-            if (IsCallActive && !string.IsNullOrEmpty(ActiveChannel))
+            if (callActive)
             {
                 // Check if ANY PJSIP/addpac_isatdock channel is still active
                 // (not just the specific channel we captured, because
@@ -99,12 +122,7 @@ public class AsteriskCallService : IAsteriskCallService
                 if (!anyActive)
                 {
                     _logger.LogInformation("Periodic check: no trunk channels active, clearing state");
-                    IsCallActive = false; ActiveDeviceId = null;
-                    LastCallEndedAt = DateTime.UtcNow;
-                    ActiveChannel = null;
-                    ActivePhoneNumber = null;
-                    CallStartedAt = null;
-                    ActiveMixMonitorFile = null;
+                    ClearCallState();
                 }
             }
         }
@@ -304,15 +322,12 @@ public class AsteriskCallService : IAsteriskCallService
     {
         if (evt.Event == "Hangup" && evt.Headers.TryGetValue("Channel", out var ch))
         {
-            if (ch == ActiveChannel)
+            string? currentChannel;
+            lock (_stateLock) { currentChannel = ActiveChannel; }
+            if (ch == currentChannel)
             {
                 _logger.LogInformation("AMI Hangup event on active channel {Channel}", ch);
-                IsCallActive = false; ActiveDeviceId = null;
-                LastCallEndedAt = DateTime.UtcNow;
-                ActiveChannel = null;
-                ActivePhoneNumber = null;
-                CallStartedAt = null;
-                ActiveMixMonitorFile = null;
+                ClearCallState();
             }
         }
     }
@@ -643,12 +658,7 @@ public class AsteriskCallService : IAsteriskCallService
             await ForceHangupAllRelatedChannelsAsync(ct);
 
             // Clear state
-            IsCallActive = false; ActiveDeviceId = null;
-            LastCallEndedAt = DateTime.UtcNow;
-            ActiveChannel = null;
-            ActivePhoneNumber = null;
-            CallStartedAt = null;
-            ActiveMixMonitorFile = null;
+            ClearCallState();
 
             return success;
         }
@@ -661,20 +671,19 @@ public class AsteriskCallService : IAsteriskCallService
 
     public async Task ForceHangupActiveCallAsync(CancellationToken ct = default)
     {
-        // Step 1: If we have a known active channel, hang it up immediately
-        if (!string.IsNullOrEmpty(ActiveChannel))
+        // Step 1: If we have a known active channel, hang it up via AMI FIRST
+        string? channelToHangup = null;
+        lock (_stateLock)
         {
-            var channelToHangup = ActiveChannel;
-            _logger.LogWarning("ForceHangupActiveCallAsync: hanging up known channel {Channel}", channelToHangup);
+            if (!string.IsNullOrEmpty(ActiveChannel))
+            {
+                channelToHangup = ActiveChannel;
+                _logger.LogWarning("ForceHangupActiveCallAsync: hanging up known channel {Channel}", channelToHangup);
+            }
+        }
 
-            // Clear state immediately so the UI updates
-            IsCallActive = false; ActiveDeviceId = null;
-            LastCallEndedAt = DateTime.UtcNow;
-            ActiveChannel = null;
-            ActivePhoneNumber = null;
-            CallStartedAt = null;
-            ActiveMixMonitorFile = null;
-
+        if (!string.IsNullOrEmpty(channelToHangup))
+        {
             try
             {
                 await _amiClient.HangupChannelAsync(channelToHangup, ct);
@@ -684,18 +693,11 @@ public class AsteriskCallService : IAsteriskCallService
                 _logger.LogWarning(ex, "Failed to hangup known channel {Channel}", channelToHangup);
             }
         }
-        else
-        {
-            // Clear state anyway
-            IsCallActive = false; ActiveDeviceId = null;
-            LastCallEndedAt = DateTime.UtcNow;
-            ActiveChannel = null;
-            ActivePhoneNumber = null;
-            CallStartedAt = null;
-            ActiveMixMonitorFile = null;
-        }
 
-        // Step 2: ALWAYS scan all active channels and kill any addpac trunk channel
+        // Step 2: Clear state AFTER AMI hangup attempt
+        ClearCallState();
+
+        // Step 3: ALWAYS scan all active channels and kill any addpac trunk channel
         // This is the safety net that ensures the physical FXO port is released
         // even if our in-memory state was out of sync.
         try

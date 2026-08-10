@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { useWebRTC } from '../hooks/useWebRTC';
+import { SessionState } from 'sip.js';
 import {
   Box,
   Typography,
@@ -154,10 +155,15 @@ export default function DeviceDetailPage() {
         setTimeout(() => queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] }), 2000);
       }
     },
-    onError: (_err, variables) => {
-      // If ATD command fails, reset optimistic call state
+    onError: (err: any, variables) => {
+      // If ATD command fails, reset optimistic call state and show error
       if (variables.commandType === 'ATD') {
         setAmiCallActive(false);
+        setCallError(err?.message || 'Call failed. Please try again.');
+      }
+      if (variables.commandType === 'ATH') {
+        // ATH failure is less critical, just log
+        console.error('Hangup failed:', err);
       }
     },
   });
@@ -190,6 +196,7 @@ export default function DeviceDetailPage() {
   const [amiCallActive, setAmiCallActive] = useState(false);
   const [currentPhoneNumber, setCurrentPhoneNumber] = useState<string>('');
   const [recentHangup, setRecentHangup] = useState(false);
+  const [callError, setCallError] = useState<string | null>(null);
   const callStartedAtRef = useRef<number | null>(null);
 
   const { data: activeCall } = useQuery({ queryKey: ['activeCall', id], queryFn: () => api.getActiveCall(id || ''), refetchInterval: 1000, enabled: !!id });
@@ -257,6 +264,15 @@ export default function DeviceDetailPage() {
       return () => clearInterval(interval);
     } else { setCallDuration(0); }
   }, [isInCall, activeCall]);
+
+  // Reset call state when WebRTC session terminates (e.g., after hangup or error)
+  useEffect(() => {
+    if (webrtc.sessionState === SessionState.Terminated) {
+      setAmiCallActive(false);
+      callStartedAtRef.current = null;
+      setCurrentPhoneNumber('');
+    }
+  }, [webrtc.sessionState]);
 
   const formatDuration = (seconds: number) => {
     const m = Math.floor(seconds / 60); const s = seconds % 60;
@@ -329,6 +345,11 @@ export default function DeviceDetailPage() {
           {webrtc.error}
         </Alert>
       </Snackbar>
+      <Snackbar open={!!callError} autoHideDuration={6000} onClose={() => setCallError(null)} anchorOrigin={{ vertical: 'top', horizontal: 'center' }}>
+        <Alert onClose={() => setCallError(null)} severity="error" sx={{ width: '100%', borderRadius: 2 }}>
+          {callError}
+        </Alert>
+      </Snackbar>
 
       {/* Main Content: Dialpad + KPIs in a row on desktop, stacked on mobile */}
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: { xs: 1.5, lg: 2 }, mb: 1.5, alignItems: { lg: 'start' } }}>
@@ -342,6 +363,7 @@ export default function DeviceDetailPage() {
             callDuration={callDuration}
             currentPhoneNumber={currentPhoneNumber}
             onDial={() => { 
+              setCallError(null);
               const cleanNumber = phoneNumber.replace(/[^0-9+]/g, '');
               if (webrtc.isRegistered) {
                 // Convert + to 00 for DTMF dialing through ADDPAC -> IsatDock
@@ -354,7 +376,12 @@ export default function DeviceDetailPage() {
             }}
             onHangup={() => { 
               if (webrtc.sessionState === 'Established') {
+                // Send SIP BYE to hang up the call
                 webrtc.hangup();
+                // Also notify backend to ensure AMI state is cleaned up
+                // (the SIP BYE should trigger AMI Hangup, but we ensure cleanup)
+                setRecentHangup(true);
+                sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) });
               } else {
                 setRecentHangup(true); 
                 sendCommandMutation.mutate({ commandType: 'ATH' }, { onSettled: () => setTimeout(() => setRecentHangup(false), 20000) }); 
