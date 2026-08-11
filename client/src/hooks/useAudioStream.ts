@@ -13,6 +13,8 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
   const nextPlayTimeRef = useRef<number>(0);
   const sampleRateRef = useRef<number>(8000);
   const channelsRef = useRef<number>(1);
+  const chunksSkippedRef = useRef<number>(0);
+  const connectTimeRef = useRef<number>(0);
   const [status, setStatus] = useState<AudioStreamState>('disconnected');
   const [error, setError] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
@@ -70,6 +72,7 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
           if (msg.type === 'metadata') {
             sampleRateRef.current = msg.sampleRate;
             channelsRef.current = msg.channels;
+            connectTimeRef.current = Date.now();
             updateStatus('streaming');
           } else if (msg.type === 'end') {
             updateStatus('disconnected');
@@ -100,6 +103,10 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
   }, [updateStatus, updateError]);
 
   const handlePcmData = useCallback((buffer: ArrayBuffer, audioContext: AudioContext) => {
+    // Skip first 0.5 seconds of audio to eliminate connection noise
+    const elapsed = Date.now() - connectTimeRef.current;
+    if (elapsed < 500) return;
+
     const int16Array = new Int16Array(buffer);
     const float32Array = new Float32Array(int16Array.length);
     for (let i = 0; i < int16Array.length; i++) {
