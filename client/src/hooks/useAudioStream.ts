@@ -103,9 +103,9 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
   }, [updateStatus, updateError]);
 
   const handlePcmData = useCallback((buffer: ArrayBuffer, audioContext: AudioContext) => {
-    // Skip first 0.5 seconds of audio to eliminate connection noise
+    // Skip first 1 second of audio to eliminate connection noise
     const elapsed = Date.now() - connectTimeRef.current;
-    if (elapsed < 500) return;
+    if (elapsed < 1000) return;
 
     const int16Array = new Int16Array(buffer);
     const float32Array = new Float32Array(int16Array.length);
