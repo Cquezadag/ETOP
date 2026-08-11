@@ -280,19 +280,6 @@ export default function DeviceDetailPage() {
     }
   }, [activeCall?.channel, audioStream.status]);
 
-  // Auto-connect audio stream when ATD backend call is active (not WebRTC)
-  useEffect(() => {
-    if (amiCallActive && activeCall?.channel && audioStream.status !== 'streaming' && !webrtc.isRegistered) {
-      // ATD backend path: auto-listen via WebSocket PCM stream
-      const timer = setTimeout(() => {
-        if (activeCall.channel && audioStream.status !== 'streaming') {
-          audioStream.connect(activeCall.channel);
-        }
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [amiCallActive, activeCall?.channel, audioStream.status, webrtc.isRegistered]);
-
   const { data: gpsData } = useQuery({
     queryKey: ['gps', id],
     queryFn: () => fetch(`/api/devices/${id}/gps`, { headers: { Authorization: `Bearer ${localStorage.getItem('etop_token')}` } }).then(r => r.json()),
@@ -455,22 +442,13 @@ export default function DeviceDetailPage() {
             currentPhoneNumber={currentPhoneNumber}
             onDial={() => { 
               setCallError(null);
+              setAmiCallActive(true); // Show "In Call" immediately
               const cleanNumber = phoneNumber.replace(/[^0-9+]/g, '');
               if (webrtc.isRegistered) {
-                // WebRTC path - audio comes from SIP peer connection
                 const sipNumber = cleanNumber.startsWith('+') ? '00' + cleanNumber.substring(1) : cleanNumber;
                 webrtc.call(`sip:9${sipNumber}@192.168.10.15`);
               } else {
-                // ATD backend path - no WebRTC, need to auto-listen via WebSocket
-                setAmiCallActive(true); 
                 sendCommandMutation.mutate({ commandType: 'ATD', parameters: { number: cleanNumber } });
-                // Auto-connect audio stream after a short delay for the channel to establish
-                setTimeout(() => {
-                  const channel = activeCall?.channel;
-                  if (channel && audioStream.status !== 'streaming') {
-                    audioStream.connect(channel);
-                  }
-                }, 3000);
               }
             }}
             onHangup={() => { 
