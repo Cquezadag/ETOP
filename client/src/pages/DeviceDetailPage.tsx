@@ -307,18 +307,26 @@ export default function DeviceDetailPage() {
   const isInCall = webrtc.sessionState === 'Established' || amiCallActive || (callActive && callActive.value === 1);
 
   const devicesWithLoc = device ? [device].map((d: any) => {
-    if (gpsData?.available && gpsData.latitude && gpsData.longitude) {
-      return { ...d, lat: gpsData.latitude, lng: gpsData.longitude };
+    if (gpsData?.available && gpsData.latitude != null && gpsData.longitude != null) {
+      const lat = Number(gpsData.latitude);
+      const lng = Number(gpsData.longitude);
+      if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+        return { ...d, lat, lng };
+      }
     }
     if (d.deviceLocation) {
       try {
         const parts = d.deviceLocation.split(',').map((p:string) => p.trim().split(':')[1]);
         if (parts.length === 2) {
-          return { ...d, lat: parseFloat(parts[0]), lng: parseFloat(parts[1]) };
+          const lat = parseFloat(parts[0]);
+          const lng = parseFloat(parts[1]);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            return { ...d, lat, lng };
+          }
         }
       } catch (e) {}
     }
-    return { ...d, lat: 0, lng: 0 };
+    return { ...d, lat: null, lng: null };
   }) : [];
 
   useEffect(() => {

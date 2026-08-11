@@ -125,7 +125,7 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
         />
         <MapUpdater activeCall={activeCall} devices={devices} defaultCenter={center} defaultZoom={zoom} />
         
-        {devices.map((d: any) => {
+        {devices.filter((d: any) => d.lat != null && d.lng != null && !isNaN(d.lat) && !isNaN(d.lng)).map((d: any) => {
           const isCalling = activeCall?.isActive && activeCall?.deviceId === d.id;
           
           return (
