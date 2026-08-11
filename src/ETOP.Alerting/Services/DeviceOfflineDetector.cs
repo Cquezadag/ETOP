@@ -1,4 +1,5 @@
 using ETOP.Application.Common.Interfaces;
+using ETOP.Application.Common.Models;
 using ETOP.Domain.Devices.Entities;
 using ETOP.Domain.Enums;
 using MediatR;
@@ -81,7 +82,7 @@ public class DeviceOfflineDetector : BackgroundService
                 device.LastSeenAt ?? _clock.UtcNow,
                 offlineDuration);
 
-            await publisher.Publish(evt, cancellationToken);
+            await publisher.Publish(new DomainEventNotification<Events.DeviceOfflineDetectedEvent>(evt), cancellationToken);
         }
 
         if (offlineDevices.Count > 0)
