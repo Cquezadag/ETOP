@@ -538,7 +538,7 @@ export default function DeviceDetailPage() {
                 <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                   📋 {t('device.information')}
                 </Typography>
-                {canUpdate && (
+                {(canUpdate || canCreateSchedule) && (
                   <Button size="small" variant="outlined" onClick={async () => {
                     const token = localStorage.getItem('etop_token');
                     const headers = { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
