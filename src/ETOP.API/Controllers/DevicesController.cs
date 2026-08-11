@@ -299,6 +299,52 @@ public class DevicesController : ControllerBase
             manufacturer = device.DeviceManufacturer
         });
     }
+
+    [HttpGet("polling-config")]
+    public async Task<IActionResult> GetPollingConfig()
+    {
+        using var scope = HttpContext.RequestServices.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+        var config = await context.Set<ETOP.Domain.Devices.Entities.PollingConfig>().FirstOrDefaultAsync();
+        return Ok(config ?? new ETOP.Domain.Devices.Entities.PollingConfig());
+    }
+
+    [HttpPut("polling-config")]
+    public async Task<IActionResult> UpdatePollingConfig([FromBody] UpdatePollingConfigRequest request)
+    {
+        using var scope = HttpContext.RequestServices.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+        var config = await context.Set<ETOP.Domain.Devices.Entities.PollingConfig>().FirstOrDefaultAsync();
+
+        if (config == null)
+        {
+            config = new ETOP.Domain.Devices.Entities.PollingConfig
+            {
+                TenantId = GetTenantId(),
+                IdlePollSeconds = request.IdlePollSeconds,
+                ActiveCallPollSeconds = request.ActiveCallPollSeconds,
+                CsqIdleSeconds = request.CsqIdleSeconds,
+                CsqActiveSeconds = request.CsqActiveSeconds,
+                CregSeconds = request.CregSeconds,
+                CpinSeconds = request.CpinSeconds,
+                DeviceInfoSeconds = request.DeviceInfoSeconds
+            };
+            context.Set<ETOP.Domain.Devices.Entities.PollingConfig>().Add(config);
+        }
+        else
+        {
+            config.IdlePollSeconds = request.IdlePollSeconds;
+            config.ActiveCallPollSeconds = request.ActiveCallPollSeconds;
+            config.CsqIdleSeconds = request.CsqIdleSeconds;
+            config.CsqActiveSeconds = request.CsqActiveSeconds;
+            config.CregSeconds = request.CregSeconds;
+            config.CpinSeconds = request.CpinSeconds;
+            config.DeviceInfoSeconds = request.DeviceInfoSeconds;
+        }
+
+        await context.SaveChangesAsync();
+        return Ok(config);
+    }
 }
 
 public class SendCommandRequest
@@ -312,4 +358,15 @@ public class SetGpsRequest
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public double? Altitude { get; set; }
+}
+
+public class UpdatePollingConfigRequest
+{
+    public int IdlePollSeconds { get; set; } = 900;
+    public int ActiveCallPollSeconds { get; set; } = 5;
+    public int CsqIdleSeconds { get; set; } = 900;
+    public int CsqActiveSeconds { get; set; } = 5;
+    public int CregSeconds { get; set; } = 1800;
+    public int CpinSeconds { get; set; } = 3600;
+    public int DeviceInfoSeconds { get; set; } = 3600;
 }

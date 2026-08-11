@@ -107,6 +107,13 @@ export const api = {
   deleteDevice: (id: string) =>
     deleteJson(`/devices/${id}`),
 
+  // Polling Config
+  getPollingConfig: () =>
+    fetchJson<any>('/devices/polling-config'),
+
+  updatePollingConfig: (config: any) =>
+    putJson<any>('/devices/polling-config', config),
+
   // Commands
   getDeviceCommands: (deviceId: string, limit?: number, status?: string) => {
     const params = new URLSearchParams();

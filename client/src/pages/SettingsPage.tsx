@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Box, Typography, Paper, TextField, Button, Alert } from '@mui/material';
+import { Box, Typography, Paper, TextField, Button, Alert, CircularProgress } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useAuth } from '../auth/AuthContext';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api } from '../api/client';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -60,6 +62,64 @@ export default function SettingsPage() {
       <Button variant="contained" onClick={handleSave} sx={{ width: '100%' }}>
         Save Changes
       </Button>
+
+      <PollingSettings />
     </Box>
+  );
+}
+
+function PollingSettings() {
+  const queryClient = useQueryClient();
+  const { data: config, isLoading } = useQuery({
+    queryKey: ['pollingConfig'],
+    queryFn: () => api.getPollingConfig(),
+  });
+  const [form, setForm] = useState<any>(null);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (config && !form) setForm(config);
+  }, [config, form]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await api.updatePollingConfig(form);
+      queryClient.invalidateQueries({ queryKey: ['pollingConfig'] });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (isLoading || !form) return <CircularProgress size={20} />;
+
+  return (
+    <Paper elevation={0} sx={{ p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, mb: 2, mt: 3 }}>
+      <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>
+        📡 Telemetry Polling Configuration
+      </Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
+        Configure how frequently ETOP polls the satellite device for telemetry data.
+      </Typography>
+
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
+        <TextField label="Idle Poll (seconds)" type="number" size="small" value={form.idlePollSeconds} onChange={e => setForm({ ...form, idlePollSeconds: parseInt(e.target.value) || 900 })} helperText="Default: 900 (15 min)" />
+        <TextField label="Active Call Poll (seconds)" type="number" size="small" value={form.activeCallPollSeconds} onChange={e => setForm({ ...form, activeCallPollSeconds: parseInt(e.target.value) || 5 })} helperText="Default: 5" />
+        <TextField label="Signal Quality Idle (s)" type="number" size="small" value={form.csqIdleSeconds} onChange={e => setForm({ ...form, csqIdleSeconds: parseInt(e.target.value) || 900 })} helperText="Default: 900 (15 min)" />
+        <TextField label="Signal Quality Active (s)" type="number" size="small" value={form.csqActiveSeconds} onChange={e => setForm({ ...form, csqActiveSeconds: parseInt(e.target.value) || 5 })} helperText="Default: 5" />
+        <TextField label="Network Registration (s)" type="number" size="small" value={form.cregSeconds} onChange={e => setForm({ ...form, cregSeconds: parseInt(e.target.value) || 1800 })} helperText="Default: 1800 (30 min)" />
+        <TextField label="SIM Status (s)" type="number" size="small" value={form.cpinSeconds} onChange={e => setForm({ ...form, cpinSeconds: parseInt(e.target.value) || 3600 })} helperText="Default: 3600 (60 min)" />
+        <TextField label="Device Info (s)" type="number" size="small" value={form.deviceInfoSeconds} onChange={e => setForm({ ...form, deviceInfoSeconds: parseInt(e.target.value) || 3600 })} helperText="Default: 3600 (60 min)" />
+      </Box>
+
+      {saved && <Alert severity="success" sx={{ mb: 2 }}>Settings saved</Alert>}
+
+      <Button variant="contained" onClick={handleSave} disabled={saving} sx={{ width: '100%' }}>
+        {saving ? 'Saving...' : 'Save Polling Settings'}
+      </Button>
+    </Paper>
   );
 }
