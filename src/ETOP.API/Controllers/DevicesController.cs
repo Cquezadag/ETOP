@@ -229,7 +229,6 @@ public class DevicesController : ControllerBase
         return Ok(result);
     }
     [HttpPost("{id:guid}/refresh-info")]
-    [Authorize(Roles = "Admin,Operator")]
     public async Task<IActionResult> RefreshDeviceInfo(Guid id)
     {
         using var scope = HttpContext.RequestServices.CreateScope();
