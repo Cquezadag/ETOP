@@ -563,8 +563,8 @@ export default function DeviceDetailPage() {
               <InfoRow label="Description" value={device.description} />
               <InfoRow label="Location" value={device.deviceLocation} />
               <InfoRow label="Adapter" value={device.adapterId} />
-              <InfoRow label="Last Seen" value={device.lastSeenAt ? new Date(device.lastSeenAt).toLocaleString() : null} />
-              <InfoRow label="Created At" value={new Date(device.createdAt).toLocaleString()} />
+              <InfoRow label="Last Seen" value={device.lastSeenAt ? new Date(device.lastSeenAt + (device.lastSeenAt.includes('Z') ? '' : 'Z')).toLocaleString() : null} />
+              <InfoRow label="Created At" value={new Date(device.createdAt + (device.createdAt.includes('Z') ? '' : 'Z')).toLocaleString()} />
               {/* Auto-detected device identity */}
               {device.phoneImei && <InfoRow label="IMEI (Phone)" value={device.phoneImei} />}
               {device.phoneImsi && <InfoRow label="IMSI" value={device.phoneImsi} />}
@@ -587,7 +587,7 @@ export default function DeviceDetailPage() {
                         <Chip label={cmd.status} size="small" color={commandStatusColors[cmd.status] || 'default'} sx={{ fontSize: { xs: '0.6rem', sm: '0.7rem' } }} />
                       </Box>
                       <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>
-                        {new Date(cmd.sentAt).toLocaleString()} {cmd.executionTime && `(${(cmd.executionTime.totalSeconds || 0).toFixed(1)}s)`}
+                        {new Date(cmd.sentAt + (cmd.sentAt.includes('Z') ? '' : 'Z')).toLocaleString()} {cmd.executionTime && `(${(cmd.executionTime.totalSeconds || 0).toFixed(1)}s)`}
                       </Typography>
                       {cmd.errorMessage && <Typography variant="caption" color="error.main" sx={{ display: 'block', fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>{cmd.errorMessage}</Typography>}
                     </Box>
@@ -625,7 +625,7 @@ export default function DeviceDetailPage() {
                           <TableCell sx={{ fontSize: { xs: '0.72rem', sm: '0.8rem' } }}>{t.streamName}</TableCell>
                           <TableCell sx={{ fontSize: { xs: '0.72rem', sm: '0.8rem' }, display: { xs: 'none', sm: 'table-cell' } }}>{t.metricName}</TableCell>
                           <TableCell align="right" sx={{ color: 'primary.main', fontWeight: 600, fontSize: { xs: '0.72rem', sm: '0.8rem' } }}>{t.value != null ? t.value.toFixed(1) : '-'} {t.unit}</TableCell>
-                          <TableCell align="right" sx={{ color: 'text.secondary', fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: { xs: 'none', md: 'table-cell' } }}>{new Date(t.timestamp).toLocaleTimeString()}</TableCell>
+                          <TableCell align="right" sx={{ color: 'text.secondary', fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: { xs: 'none', md: 'table-cell' } }}>{new Date(t.timestamp + (t.timestamp.includes('Z') ? '' : 'Z')).toLocaleTimeString()}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -649,7 +649,7 @@ export default function DeviceDetailPage() {
                       <Chip label={inc.severity} size="small" color={severityColors[inc.severity] || 'default'} sx={{ fontSize: { xs: '0.6rem', sm: '0.7rem' } }} />
                     </Box>
                     <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>{inc.description}</Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: { xs: '0.6rem', sm: '0.7rem' } }}>{new Date(inc.createdAt).toLocaleString()}</Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', fontSize: { xs: '0.6rem', sm: '0.7rem' } }}>{new Date(inc.createdAt + (inc.createdAt.includes('Z') ? '' : 'Z')).toLocaleString()}</Typography>
                   </Box>
                 ))}
               </Box>
@@ -831,7 +831,7 @@ export default function DeviceDetailPage() {
                     </Box>
                   )}
                   <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 0.5, mt: 0.5 }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Date: {new Date(rec.startedAt).toLocaleString()}</Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Date: {new Date(rec.startedAt + (rec.startedAt.includes('Z') ? '' : 'Z')).toLocaleString()}</Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Duration: {rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Size: {rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: '0.65rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Channel: {rec.asteriskChannel || '-'}</Typography>
@@ -952,7 +952,7 @@ function TerminalCommandsTab({ deviceId, canExecute = true }: { deviceId: string
           [...(commands || [])].reverse().map((cmd: any) => (
             <Box key={cmd.id}>
               <Typography sx={{ color: '#60a5fa', fontFamily: 'inherit', fontSize: '0.85rem' }}>
-                [{new Date(cmd.sentAt).toLocaleTimeString()}] root@sat-link:~# {cmd.commandType}
+                [{new Date(cmd.sentAt + (cmd.sentAt.includes('Z') ? '' : 'Z')).toLocaleTimeString()}] root@sat-link:~# {cmd.commandType}
               </Typography>
               <Typography sx={{ 
                 color: cmd.status === 'Completed' ? '#4ade80' : cmd.status === 'Failed' ? '#f87171' : '#c084fc', 
