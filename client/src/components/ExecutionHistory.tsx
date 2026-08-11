@@ -100,7 +100,7 @@ export default function ExecutionHistory({ scheduleId, scheduleName }: Execution
                     </TableCell>
                     <TableCell sx={{ fontSize: '0.75rem' }}>{exec.phoneNumber}</TableCell>
                     <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
-                      {exec.scheduledAt ? new Date(exec.scheduledAt + (exec.scheduledAt.includes('Z') ? '' : 'Z')).toLocaleString() : '-'}
+                      {exec.scheduledAt ? new Date(exec.scheduledAt + 'Z').toLocaleString() : '-'}
                     </TableCell>
                     <TableCell sx={{ fontSize: '0.75rem', display: { xs: 'none', sm: 'table-cell' } }}>
                       {exec.durationSeconds != null ? `${exec.durationSeconds}s` : '-'}
