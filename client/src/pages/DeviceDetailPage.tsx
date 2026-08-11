@@ -357,6 +357,21 @@ export default function DeviceDetailPage() {
     }
   }, [webrtc.sessionState]);
 
+  // Auto-refresh device info (IMEI, IMSI, etc.) when entering device page
+  useEffect(() => {
+    if (id && device && !device.phoneImei) {
+      const token = localStorage.getItem('etop_token');
+      if (token) {
+        fetch(`/api/devices/${id}/refresh-info`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+        }).then(() => {
+          queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] });
+        }).catch(() => {});
+      }
+    }
+  }, [id, device?.phoneImei]);
+
   const formatDuration = (seconds: number) => {
     const m = Math.floor(seconds / 60); const s = seconds % 60;
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
