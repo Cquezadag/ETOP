@@ -236,13 +236,17 @@ export default function DeviceDetailPage() {
   });
 
   const updateScheduleMutation = useMutation({
-    mutationFn: (scheduleId: string) => api.updateSchedule(scheduleId, {
-      phoneNumber: editForm.phoneNumber, name: editForm.name, isEnabled: editingSchedule?.isEnabled ?? true,
-      startDate: editingSchedule?.startDate || new Date().toISOString(), endDate: editingSchedule?.endDate || new Date().toISOString(),
-      callDurationSeconds: Math.max(10, typeof editForm.callDurationSeconds === 'string' ? parseInt(editForm.callDurationSeconds) || 300 : editForm.callDurationSeconds),
-      restDurationSeconds: Math.max(10, typeof editForm.restDurationSeconds === 'string' ? parseInt(editForm.restDurationSeconds) || 300 : editForm.restDurationSeconds),
-      activeDays: editForm.activeDays.join(','), dayStartTime: editForm.dayStartTime || null, dayEndTime: editForm.dayEndTime || null,
-    }),
+    mutationFn: (scheduleId: string) => {
+      const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      return api.updateSchedule(scheduleId, {
+        phoneNumber: editForm.phoneNumber, name: editForm.name, isEnabled: editingSchedule?.isEnabled ?? true,
+        startDate: editingSchedule?.startDate || new Date().toISOString(), endDate: editingSchedule?.endDate || new Date().toISOString(),
+        callDurationSeconds: Math.max(10, typeof editForm.callDurationSeconds === 'string' ? parseInt(editForm.callDurationSeconds) || 300 : editForm.callDurationSeconds),
+        restDurationSeconds: Math.max(10, typeof editForm.restDurationSeconds === 'string' ? parseInt(editForm.restDurationSeconds) || 300 : editForm.restDurationSeconds),
+        activeDays: editForm.activeDays.join(','), dayStartTime: editForm.dayStartTime || null, dayEndTime: editForm.dayEndTime || null,
+        timezone: userTimezone,
+      });
+    },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setEditingSchedule(null); },
     onError: (err: any) => { console.error('[Schedule] Update failed:', err); },
   });

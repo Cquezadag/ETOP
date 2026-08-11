@@ -212,6 +212,7 @@ export interface UpdateScheduleRequest {
   activeDays: string;
   dayStartTime: string | null;
   dayEndTime: string | null;
+  timezone?: string;
 }
 
 export interface CallRecording {

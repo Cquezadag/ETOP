@@ -186,6 +186,30 @@ public class SchedulingController : ControllerBase
             .FirstOrDefaultAsync(s => s.Id == id && s.TenantId == GetTenantId());
         if (schedule == null) return NotFound();
 
+        // Convert DayStartTime/DayEndTime from user timezone to UTC
+        string? utcDayStartTime = request.DayStartTime;
+        string? utcDayEndTime = request.DayEndTime;
+
+        if (!string.IsNullOrEmpty(request.Timezone) && request.Timezone != "UTC")
+        {
+            try
+            {
+                var tz = TimeZoneInfo.FindSystemTimeZoneById(request.Timezone);
+                var now = DateTime.UtcNow;
+                if (!string.IsNullOrEmpty(request.DayStartTime) && TimeOnly.TryParse(request.DayStartTime, out var startTime))
+                {
+                    var localTime = DateTime.SpecifyKind(now.Date, DateTimeKind.Unspecified).Add(startTime.ToTimeSpan());
+                    utcDayStartTime = TimeZoneInfo.ConvertTimeToUtc(localTime, tz).ToString("HH:mm");
+                }
+                if (!string.IsNullOrEmpty(request.DayEndTime) && TimeOnly.TryParse(request.DayEndTime, out var endTime))
+                {
+                    var localTime = DateTime.SpecifyKind(now.Date, DateTimeKind.Unspecified).Add(endTime.ToTimeSpan());
+                    utcDayEndTime = TimeZoneInfo.ConvertTimeToUtc(localTime, tz).ToString("HH:mm");
+                }
+            }
+            catch { /* keep original times if timezone invalid */ }
+        }
+
         schedule.Name = request.Name;
         schedule.PhoneNumber = request.PhoneNumber;
         schedule.IsEnabled = request.IsEnabled;
@@ -194,8 +218,8 @@ public class SchedulingController : ControllerBase
         schedule.CallDurationSeconds = request.CallDurationSeconds;
         schedule.RestDurationSeconds = request.RestDurationSeconds;
         schedule.ActiveDays = request.ActiveDays ?? schedule.ActiveDays;
-        schedule.DayStartTime = request.DayStartTime;
-        schedule.DayEndTime = request.DayEndTime;
+        schedule.DayStartTime = utcDayStartTime;
+        schedule.DayEndTime = utcDayEndTime;
 
         if (request.IsEnabled && schedule.NextCallAt == null)
             schedule.NextCallAt = DateTime.UtcNow;
@@ -281,4 +305,5 @@ public class UpdateScheduleRequest
     public string? ActiveDays { get; set; }
     public string? DayStartTime { get; set; }
     public string? DayEndTime { get; set; }
+    public string? Timezone { get; set; }
 }
