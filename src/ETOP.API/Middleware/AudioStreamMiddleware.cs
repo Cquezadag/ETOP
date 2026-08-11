@@ -258,7 +258,7 @@ public class AudioStreamMiddleware
                 var files = sftp.ListDirectory(monitorDir)
                     .Where(f => !f.IsDirectory
                         && f.Name.Contains(channelPattern, StringComparison.OrdinalIgnoreCase)
-                        && f.Name.EndsWith(".wav", StringComparison.OrdinalIgnoreCase))
+                        && (f.Name.EndsWith(".wav", StringComparison.OrdinalIgnoreCase) || f.Name.EndsWith(".raw", StringComparison.OrdinalIgnoreCase)))
                     .OrderByDescending(f => f.LastWriteTime)
                     .ToList();
 
