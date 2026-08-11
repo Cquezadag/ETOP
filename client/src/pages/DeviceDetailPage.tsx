@@ -134,9 +134,24 @@ export default function DeviceDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['recordings', id] });
     }
+  });
+
+  const batchDeleteMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      for (const recId of ids) {
+        await api.deleteRecording(recId);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['recordings', id] });
+      setSelectedRecordings(new Set());
+      setBatchDeleteMode(false);
+    }
   });  const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmScheduleDelete, setConfirmScheduleDelete] = useState<string | null>(null);
   const [confirmRecordingDelete, setConfirmRecordingDelete] = useState<string | null>(null);
+  const [batchDeleteMode, setBatchDeleteMode] = useState(false);
+  const [selectedRecordings, setSelectedRecordings] = useState<Set<string>>(new Set());
   const confirmDelete = async () => {
     await deleteDevice.mutateAsync(id || '', { onSuccess: () => navigate('/devices') });
     setConfirmOpen(false);
@@ -501,7 +516,8 @@ export default function DeviceDetailPage() {
         </Tabs>
       </Box>
 
-      {activeTab === 0 && (
+      {/* Tab content - keep all mounted, show/hide with CSS */}
+      <Box sx={{ display: activeTab === 0 ? 'block' : 'none' }}>
         <>
           {/* Row 1: Device Info + Recent Commands */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 1.5, sm: 2.5 }, mb: 2 }}>
@@ -640,11 +656,13 @@ export default function DeviceDetailPage() {
             </Paper>
           )}
         </>
-      )}
+      </Box>
 
-      {activeTab === 1 && <TerminalCommandsTab deviceId={id || ''} canExecute={canCommand} />}
+      <Box sx={{ display: activeTab === 1 ? 'block' : 'none' }}>
+        <TerminalCommandsTab deviceId={id || ''} canExecute={canCommand} />
+      </Box>
 
-      {activeTab === 2 && (
+      <Box sx={{ display: activeTab === 2 ? 'block' : 'none' }}>
         <Box sx={{ maxWidth: 800 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -748,15 +766,29 @@ export default function DeviceDetailPage() {
             <ExecutionHistoryTab schedules={schedules} canView={true} />
           )}
         </Box>
-      )}
+      </Box>
 
-      {activeTab === 3 && (
+      <Box sx={{ display: activeTab === 3 ? 'block' : 'none' }}>
         <Box sx={{ maxWidth: 800 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
               🎙️ Call Recordings
             </Typography>
-            <Typography variant="caption" color="text.secondary">{(recordings as any[]).length} recordings</Typography>
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+              <Typography variant="caption" color="text.secondary">{(recordings as any[]).length} recordings</Typography>
+              {canDelete && (recordings as any[]).length > 0 && (
+                batchDeleteMode ? (
+                  <Box sx={{ display: 'flex', gap: 0.5 }}>
+                    <Button size="small" variant="contained" color="error" disabled={selectedRecordings.size === 0 || batchDeleteMutation.isPending} onClick={() => setConfirmRecordingDelete('batch')} sx={{ fontSize: '0.7rem' }}>
+                      Delete ({selectedRecordings.size})
+                    </Button>
+                    <Button size="small" variant="outlined" onClick={() => { setBatchDeleteMode(false); setSelectedRecordings(new Set()); }} sx={{ fontSize: '0.7rem' }}>Cancel</Button>
+                  </Box>
+                ) : (
+                  <Button size="small" variant="outlined" color="error" onClick={() => setBatchDeleteMode(true)} sx={{ fontSize: '0.7rem' }}>Batch Delete</Button>
+                )
+              )}
+            </Box>
           </Box>
           {isRecordingsLoading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4, border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
@@ -770,7 +802,7 @@ export default function DeviceDetailPage() {
           ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {(recordings as any[]).map((rec: any) => (
-                <Paper key={rec.id} elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: 'background.paper', transition: 'all 0.2s ease', '&:hover': { borderColor: 'rgba(255,255,255,0.15)' } }}>
+                <Paper key={rec.id} elevation={0} onClick={() => batchDeleteMode && setSelectedRecordings(p => { const n = new Set(p); n.has(rec.id) ? n.delete(rec.id) : n.add(rec.id); return n; })} sx={{ p: { xs: 1.5, sm: 2 }, border: '2px solid', borderColor: batchDeleteMode && selectedRecordings.has(rec.id) ? 'error.main' : rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: batchDeleteMode && selectedRecordings.has(rec.id) ? 'rgba(239,68,68,0.05)' : 'background.paper', cursor: batchDeleteMode ? 'pointer' : 'default', transition: 'all 0.2s ease', '&:hover': { borderColor: batchDeleteMode ? 'error.main' : 'rgba(255,255,255,0.15)' } }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                       <Chip label={rec.status} size="small" color={rec.status === 'Completed' ? 'success' : rec.status === 'Recording' ? 'warning' : 'error'} sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
@@ -809,11 +841,11 @@ export default function DeviceDetailPage() {
             </Box>
           )}
         </Box>
-      )}
+      </Box>
 
       <ConfirmModal open={confirmOpen} title={t("devices.delete")} content={`Are you sure you want to delete device "${device.deviceName}"? This action cannot be undone.`} confirmText={t("devices.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={confirmDelete} onCancel={() => setConfirmOpen(false)} />
       <ConfirmModal open={!!confirmScheduleDelete} title={t("scheduling.delete")} content={t("scheduling.deleteConfirm")} confirmText={t("scheduling.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmScheduleDelete) { deleteScheduleMutation.mutate(confirmScheduleDelete); setConfirmScheduleDelete(null); } }} onCancel={() => setConfirmScheduleDelete(null)} />
-      <ConfirmModal open={!!confirmRecordingDelete} title={t("device.deleteRecording")} content={t("recordings.deleteConfirm")} confirmText={t("device.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmRecordingDelete) { deleteRecordingMutation.mutate(confirmRecordingDelete); setConfirmRecordingDelete(null); } }} onCancel={() => setConfirmRecordingDelete(null)} />
+      <ConfirmModal open={!!confirmRecordingDelete} title={confirmRecordingDelete === 'batch' ? `Delete ${selectedRecordings.size} recordings` : t("device.deleteRecording")} content={confirmRecordingDelete === 'batch' ? `Are you sure you want to delete ${selectedRecordings.size} selected recordings? This action cannot be undone.` : t("recordings.deleteConfirm")} confirmText={t("device.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmRecordingDelete === 'batch') { batchDeleteMutation.mutate(Array.from(selectedRecordings)); } else if (confirmRecordingDelete) { deleteRecordingMutation.mutate(confirmRecordingDelete); } setConfirmRecordingDelete(null); }} onCancel={() => setConfirmRecordingDelete(null)} />
     </Box>
   );
 }
