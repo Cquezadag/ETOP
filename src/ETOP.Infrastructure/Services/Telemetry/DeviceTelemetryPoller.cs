@@ -18,18 +18,40 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<DeviceTelemetryPoller> _logger;
 
-    // Adaptive polling intervals
-    private static readonly TimeSpan IdlePollInterval = TimeSpan.FromSeconds(900);    // 15 min - general poll (idle)
-    private static readonly TimeSpan ActiveCallPollInterval = TimeSpan.FromSeconds(5); // 5s - general poll during call
-    private static readonly TimeSpan CsqIdleInterval = TimeSpan.FromSeconds(900);     // 15 min - signal quality (idle)
-    private static readonly TimeSpan CsqActiveInterval = TimeSpan.FromSeconds(5);     // 5s - signal quality during call (max frequency)
-    private static readonly TimeSpan CregInterval = TimeSpan.FromSeconds(1800);       // 30 min - network registration
-    private static readonly TimeSpan CpinInterval = TimeSpan.FromSeconds(3600);       // 60 min - SIM status
-    private static readonly TimeSpan DeviceInfoInterval = TimeSpan.FromSeconds(3600); // 60 min - device info (IMEI, IMSI, etc.)
+    // Default polling intervals (used when no DB config exists)
+    private static readonly TimeSpan IdlePollInterval = TimeSpan.FromSeconds(900);
+    private static readonly TimeSpan ActiveCallPollInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan CsqIdleInterval = TimeSpan.FromSeconds(900);
+    private static readonly TimeSpan CsqActiveInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan CregInterval = TimeSpan.FromSeconds(1800);
+    private static readonly TimeSpan CpinInterval = TimeSpan.FromSeconds(3600);
+    private static readonly TimeSpan DeviceInfoInterval = TimeSpan.FromSeconds(3600);
 
     private readonly ConcurrentDictionary<Guid, DevicePollState> _deviceStates = new();
+    private PollingConfig? _cachedConfig;
+    private DateTime _configLastLoaded = DateTime.MinValue;
 
     public static readonly ConcurrentDictionary<Guid, byte> CommandsInProgress = new();
+
+    private async Task<PollingConfig> GetPollingConfigAsync(IApplicationDbContext context, CancellationToken ct)
+    {
+        // Cache config for 5 minutes
+        if (_cachedConfig != null && (DateTime.UtcNow - _configLastLoaded).TotalMinutes < 5)
+            return _cachedConfig;
+
+        try
+        {
+            _cachedConfig = await context.Set<PollingConfig>().FirstOrDefaultAsync(ct)
+                ?? new PollingConfig(); // Use defaults if no config exists
+            _configLastLoaded = DateTime.UtcNow;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to load polling config, using defaults");
+            _cachedConfig = new PollingConfig();
+        }
+        return _cachedConfig;
+    }
 
     public DeviceTelemetryPoller(
         IServiceScopeFactory scopeFactory,
@@ -149,6 +171,15 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         IApplicationDbContext context,
         CancellationToken cancellationToken)
     {
+        var config = await GetPollingConfigAsync(context, cancellationToken);
+        var idleInterval = TimeSpan.FromSeconds(config.IdlePollSeconds);
+        var activeInterval = TimeSpan.FromSeconds(config.ActiveCallPollSeconds);
+        var csqIdle = TimeSpan.FromSeconds(config.CsqIdleSeconds);
+        var csqActive = TimeSpan.FromSeconds(config.CsqActiveSeconds);
+        var cregInterval = TimeSpan.FromSeconds(config.CregSeconds);
+        var cpinInterval = TimeSpan.FromSeconds(config.CpinSeconds);
+        var deviceInfoInterval = TimeSpan.FromSeconds(config.DeviceInfoSeconds);
+
         var adapterId = device.AdapterId!;
         var adapterInstance = await adapterHost.GetAdapterInstanceAsync(adapterId, cancellationToken);
         if (adapterInstance == null) return;
@@ -204,8 +235,8 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         // CSQ - Signal Quality (adaptive interval: 10s during call, 5min idle)
         // CSQ triggers satellite RF measurement - biggest battery drainer
         var csqDue = state.IsInCall
-            ? state.LastCsqAt + CsqActiveInterval
-            : state.LastCsqAt + CsqIdleInterval;
+            ? state.LastCsqAt + csqActive
+            : state.LastCsqAt + csqIdle;
         if (timestamp >= csqDue)
         {
             var csqResponse = await SendCommand(connection, "CSQ", cancellationToken);
@@ -229,7 +260,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         }
 
         // CREG - Network Registration (only in idle mode, every 15 min)
-        if (!state.IsInCall && timestamp >= state.LastCregAt + CregInterval)
+        if (!state.IsInCall && timestamp >= state.LastCregAt + cregInterval)
         {
             var cregResponse = await SendCommand(connection, "CREG", cancellationToken);
             if (cregResponse != null && cregResponse.Contains("OK"))
@@ -246,7 +277,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         }
 
         // CPIN - SIM Status (only in idle mode, every 30 min)
-        if (!state.IsInCall && timestamp >= state.LastCpinAt + CpinInterval)
+        if (!state.IsInCall && timestamp >= state.LastCpinAt + cpinInterval)
         {
             var cpinResponse = await SendCommand(connection, "CPIN", cancellationToken);
             if (cpinResponse != null && cpinResponse.Contains("OK"))
@@ -260,7 +291,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         }
 
         // Device Info - IMEI, IMSI, Serial, etc. (every 30 min, only in idle mode)
-        if (!state.IsInCall && timestamp >= state.LastDeviceInfoAt + DeviceInfoInterval)
+        if (!state.IsInCall && timestamp >= state.LastDeviceInfoAt + deviceInfoInterval)
         {
             await PollDeviceInfoAsync(device, connection, telemetryRepo, context, timestamp, cancellationToken);
             state.LastDeviceInfoAt = timestamp;
