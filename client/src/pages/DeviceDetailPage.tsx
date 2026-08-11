@@ -382,7 +382,7 @@ export default function DeviceDetailPage() {
   if (!data) return <Box sx={{ p: 3, color: 'text.secondary' }}>Device not found</Box>;
 
   return (
-    <Box sx={{ px: { xs: 0.5, sm: 2 } }}>
+    <Box sx={{ px: { xs: 0.5, sm: 2 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 64px)' }}>
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'center', sm: 'center' }, mb: 2, flexDirection: { xs: 'row', sm: 'row' }, gap: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
@@ -450,7 +450,7 @@ export default function DeviceDetailPage() {
       </Snackbar>
 
       {/* Main Content: Dialpad + KPIs in a row on desktop, stacked on mobile */}
-      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: { xs: 1.5, lg: 2 }, mb: 1.5, alignItems: { lg: 'start' } }}>
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: { xs: 1.5, lg: 2 }, mb: 1.5, alignItems: { lg: 'stretch' }, flex: 1 }}>
 
         {/* Left: Dialpad */}
         <Box sx={{ order: { xs: 2, lg: 1 }, flex: { lg: '0 0 300px' } }}>
@@ -502,13 +502,18 @@ export default function DeviceDetailPage() {
           </Box>
         </Box>
 
-        {/* Right: KPIs - fills remaining space */}
-        <Box sx={{ order: { xs: 1, lg: 2 }, flex: 1, display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 1, sm: 1.5 } }}>
-          <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
-          <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
-          <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
-          <StatCard label="Fail" value={stats.failedCommands} color="#ef4444" icon="❌" />
-          <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
+        {/* Right: KPIs + Map - fills remaining space */}
+        <Box sx={{ order: { xs: 1, lg: 2 }, flex: 1, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 1.5 }, minWidth: 0 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 1, sm: 1.5 } }}>
+            <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
+            <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
+            <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
+            <StatCard label="Fail" value={stats.failedCommands} color="#ef4444" icon="❌" />
+            <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
+          </Box>
+          <Box sx={{ flex: 1, minHeight: 300 }}>
+            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} />
+          </Box>
         </Box>
       </Box>
 
@@ -622,11 +627,6 @@ export default function DeviceDetailPage() {
                 </Box>
               )}
             </Paper>
-          </Box>
-
-          {/* Radar Map */}
-          <Box sx={{ mb: 2 }}>
-            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={300} zoom={12} />
           </Box>
 
           {/* Row 2: Telemetry (full width) */}
