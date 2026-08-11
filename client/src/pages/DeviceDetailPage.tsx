@@ -125,6 +125,7 @@ export default function DeviceDetailPage() {
   const [activeTab, setActiveTab] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState('');
   const canUpdate = hasPermission('device:update');
+  const canCreateSchedule = hasPermission('workflow:create') || hasPermission('device:update');
   const canDelete = hasPermission('device:delete');
 
 
@@ -679,7 +680,7 @@ export default function DeviceDetailPage() {
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
               📅 Scheduled Calls
             </Typography>
-            {canUpdate && <Button variant="contained" size="small" onClick={() => setShowScheduleForm(!showScheduleForm)} sx={{ borderRadius: 2 }}>{showScheduleForm ? 'Cancel' : '+ New Schedule'}</Button>}
+            {canCreateSchedule && <Button variant="contained" size="small" onClick={() => setShowScheduleForm(!showScheduleForm)} sx={{ borderRadius: 2 }}>{showScheduleForm ? 'Cancel' : '+ New Schedule'}</Button>}
           </Box>
           {showScheduleForm && (
             <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
