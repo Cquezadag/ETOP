@@ -25,7 +25,6 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
     private static readonly TimeSpan CsqActiveInterval = TimeSpan.FromSeconds(5);     // 5s - signal quality during call (max frequency)
     private static readonly TimeSpan CregInterval = TimeSpan.FromSeconds(1800);       // 30 min - network registration
     private static readonly TimeSpan CpinInterval = TimeSpan.FromSeconds(3600);       // 60 min - SIM status
-    private static readonly TimeSpan GpsInterval = TimeSpan.FromSeconds(900);         // 15 min - GPS position
     private static readonly TimeSpan DeviceInfoInterval = TimeSpan.FromSeconds(3600); // 60 min - device info (IMEI, IMSI, etc.)
 
     private readonly ConcurrentDictionary<Guid, DevicePollState> _deviceStates = new();
@@ -260,39 +259,6 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             state.LastCpinAt = timestamp;
         }
 
-        // GPS - Position (every 5 min, only in idle mode)
-        if (!state.IsInCall && timestamp >= state.LastGpsAt + GpsInterval)
-        {
-            // Enable GNSS first if not yet enabled (Qualcomm/Quectel chipset)
-            if (!state.GpsEnabled)
-            {
-                var gpsEnableResp = await SendCommand(connection, "QGPS=1", cancellationToken);
-                if (gpsEnableResp != null && gpsEnableResp.Contains("OK"))
-                {
-                    state.GpsEnabled = true;
-                    _logger.LogInformation("GNSS enabled on {DeviceName}", device.DeviceName);
-                }
-            }
-
-            var gpsResponse = await SendCommand(connection, "QGPSLOC=2", cancellationToken);
-            if (gpsResponse != null && gpsResponse.Contains("OK"))
-            {
-                var data = ExtractData(gpsResponse);
-                var coords = ParseQgpsResponse(data);
-                if (coords.HasValue)
-                {
-                    telemetryBatch.Add(new TelemetryStream(
-                        device.Id, "gps", "latitude", coords.Value.Lat, "degrees", timestamp, -90, 90));
-                    telemetryBatch.Add(new TelemetryStream(
-                        device.Id, "gps", "longitude", coords.Value.Lon, "degrees", timestamp, -180, 180));
-                    if (coords.Value.Alt.HasValue)
-                        telemetryBatch.Add(new TelemetryStream(
-                            device.Id, "gps", "altitude", coords.Value.Alt.Value, "meters", timestamp, 0, 50000));
-                }
-            }
-            state.LastGpsAt = timestamp;
-        }
-
         // Device Info - IMEI, IMSI, Serial, etc. (every 30 min, only in idle mode)
         if (!state.IsInCall && timestamp >= state.LastDeviceInfoAt + DeviceInfoInterval)
         {
@@ -368,49 +334,6 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         return null;
     }
 
-    private static (double Lat, double Lon, double? Alt)? ParseQgpsResponse(string data)
-    {
-        // +QGPSLOC: 2748.3674,N,08625.5635,E,01.0,45.2,2,123.45,0.32,0.18,181025,034500.00
-        // Format: DDMM.MMMMM,N/S,DDDMM.MMMMM,E/W,HDOP,Alt,Fix,Cog,SpdKm,SpdKn,Date,Time
-        var colonIdx = data.IndexOf(':');
-        if (colonIdx < 0) return null;
-
-        var coordsStr = data[(colonIdx + 1)..].Trim();
-        var parts = coordsStr.Split(',', StringSplitOptions.RemoveEmptyEntries);
-
-        if (parts.Length < 6) return null;
-
-        // Parse latitude: DDMM.MMMMM
-        if (!double.TryParse(parts[0].Trim(), System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out var rawLat))
-            return null;
-
-        var latDir = parts[1].Trim().ToUpperInvariant();
-        var latDeg = (int)(rawLat / 100);
-        var latMin = rawLat - (latDeg * 100);
-        var lat = latDeg + (latMin / 60.0);
-        if (latDir == "S") lat = -lat;
-
-        // Parse longitude: DDDMM.MMMMM
-        if (!double.TryParse(parts[2].Trim(), System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out var rawLon))
-            return null;
-
-        var lonDir = parts[3].Trim().ToUpperInvariant();
-        var lonDeg = (int)(rawLon / 100);
-        var lonMin = rawLon - (lonDeg * 100);
-        var lon = lonDeg + (lonMin / 60.0);
-        if (lonDir == "W") lon = -lon;
-
-        // Altitude (field index 5)
-        double? alt = null;
-        if (double.TryParse(parts[5].Trim(), System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out var altVal))
-            alt = altVal;
-
-        return (lat, lon, alt);
-    }
-
     private async Task PollDeviceInfoAsync(
         Device device,
         IConnection connection,
@@ -476,8 +399,6 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         public DateTime LastCsqAt { get; set; }
         public DateTime LastCregAt { get; set; }
         public DateTime LastCpinAt { get; set; }
-        public DateTime LastGpsAt { get; set; }
-        public bool GpsEnabled { get; set; }
         public DateTime LastDeviceInfoAt { get; set; }
     }
 }
