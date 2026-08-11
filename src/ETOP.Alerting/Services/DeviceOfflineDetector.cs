@@ -16,7 +16,7 @@ public class DeviceOfflineDetector : BackgroundService
     private readonly IDateTime _clock;
     private readonly ILogger<DeviceOfflineDetector> _logger;
     private readonly TimeSpan _checkInterval = TimeSpan.FromSeconds(60);
-    private readonly TimeSpan _offlineThreshold = TimeSpan.FromMinutes(5);
+    private readonly TimeSpan _offlineThreshold = TimeSpan.FromMinutes(16);
 
     public DeviceOfflineDetector(
         IServiceScopeFactory scopeFactory,

@@ -14,7 +14,7 @@ public class DeviceStatusMonitorService : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<DeviceStatusMonitorService> _logger;
     private readonly TimeSpan _checkInterval = TimeSpan.FromMinutes(1);
-    private readonly TimeSpan _offlineThreshold = TimeSpan.FromMinutes(5);
+    private readonly TimeSpan _offlineThreshold = TimeSpan.FromMinutes(16);
 
     public DeviceStatusMonitorService(
         IServiceScopeFactory scopeFactory,
