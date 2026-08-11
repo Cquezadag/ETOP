@@ -4,8 +4,8 @@ import { Box, Typography, IconButton, CircularProgress, alpha, useTheme, Tooltip
 import SettingsInputAntennaIcon from "@mui/icons-material/SettingsInputAntenna";
 import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
-import HeadsetIcon from "@mui/icons-material/Headset";
-import HeadsetOffIcon from "@mui/icons-material/HeadsetOff";
+import Headset from "@mui/icons-material/Headset";
+import HeadsetOff from "@mui/icons-material/HeadsetOff";
 
 interface SoftphoneProps {
   isRegistered: boolean;
@@ -110,7 +110,7 @@ export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute,
               },
             }}
           >
-            {isListening ? <HeadsetOffIcon sx={{ fontSize: 14 }} /> : <HeadsetIcon sx={{ fontSize: 14 }} />}
+            {isListening ? <HeadsetOff sx={{ fontSize: 14 }} /> : <Headset sx={{ fontSize: 14 }} />}
           </IconButton>
         </Tooltip>
       )}
