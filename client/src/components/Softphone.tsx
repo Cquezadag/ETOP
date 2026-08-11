@@ -89,8 +89,8 @@ export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute,
           : "Softphone Registrado"}
       </Typography>
 
-      {/* Listen button - show when there's an active call but we're not in it */}
-      {hasActiveCall && !isInCall && onToggleListen && (
+      {/* Listen button - show when there's an active call (for ATD backend path audio) */}
+      {hasActiveCall && onToggleListen && (
         <Tooltip title={isListening ? "Dejar de escuchar" : "Escuchar llamada"}>
           <IconButton
             onClick={onToggleListen}
