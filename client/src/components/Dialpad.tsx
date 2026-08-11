@@ -183,7 +183,7 @@ export default function Dialpad({
             {expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
           </IconButton>
         </Box>
-        <Collapse in={expanded} timeout="auto" unmountOnExit>
+        <Collapse in={expanded} timeout="auto">
           <Box sx={{ p: 1.5 }}>
             {dialpadContent}
           </Box>

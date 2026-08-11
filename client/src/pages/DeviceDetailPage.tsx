@@ -406,7 +406,7 @@ export default function DeviceDetailPage() {
                 fontWeight: 700,
                 fontSize: '0.7rem',
                 height: 28,
-                color: rssi.value >= 20 ? 'success.main' : rssi.value >= 10 ? 'warning.main' : 'error.main',
+                color: (rssi.value ?? 0) >= 20 ? 'success.main' : (rssi.value ?? 0) >= 10 ? 'warning.main' : 'error.main',
                 border: '1px solid',
                 borderColor: 'divider',
                 background: 'action.hover',
