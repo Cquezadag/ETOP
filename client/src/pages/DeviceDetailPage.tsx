@@ -12,7 +12,7 @@ import { useAuth } from '../auth/AuthContext';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { useWebRTC } from '../hooks/useWebRTC';
 import { useAudioStream } from '../hooks/useAudioStream';
-import ExecutionHistoryTab from '../components/ExecutionHistoryTab';
+import ExecutionHistory from '../components/ExecutionHistory';
 import { SessionState } from 'sip.js';
 import {
   Box,
@@ -788,10 +788,10 @@ export default function DeviceDetailPage() {
             </Box>
           )}
 
-          {/* Execution History */}
-          {schedules.length > 0 && (
-            <ExecutionHistoryTab schedules={schedules} canView={true} />
-          )}
+          {/* Execution History for each schedule */}
+          {(schedules as any[]).map((s: any) => (
+            <ExecutionHistory key={s.id} scheduleId={s.id} scheduleName={s.name} />
+          ))}
         </Box>
       </Box>
 
