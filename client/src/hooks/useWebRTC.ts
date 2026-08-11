@@ -211,6 +211,7 @@ export function useWebRTC(options: WebRTCOptions) {
           pc.addEventListener('track', (e: any) => {
             if (remoteAudioRef.current && e.streams && e.streams[0]) {
               remoteAudioRef.current.srcObject = e.streams[0];
+              remoteAudioRef.current.volume = 1.5; // Boost volume for satellite audio
               remoteAudioRef.current.play().catch((err: any) => console.error("Error playing audio", err));
             }
           });

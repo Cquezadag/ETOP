@@ -139,7 +139,7 @@ export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute,
         </IconButton>
       )}
 
-      <audio ref={remoteAudioRef} autoPlay playsInline style={{ display: "none" }} />
+      <audio ref={remoteAudioRef} autoPlay playsInline preload="auto" style={{ display: "none" }} />
     </Box>
   );
 }
