@@ -37,6 +37,52 @@ public class DevicesController : ControllerBase
 
     private Guid GetTenantId() => _currentUser.TenantId ?? throw new UnauthorizedAccessException("Tenant not found in token");
 
+    [HttpGet("polling-config")]
+    public async Task<IActionResult> GetPollingConfig()
+    {
+        using var scope = HttpContext.RequestServices.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+        var config = await context.Set<ETOP.Domain.Devices.Entities.PollingConfig>().FirstOrDefaultAsync();
+        return Ok(config ?? new ETOP.Domain.Devices.Entities.PollingConfig());
+    }
+
+    [HttpPut("polling-config")]
+    public async Task<IActionResult> UpdatePollingConfig([FromBody] UpdatePollingConfigRequest request)
+    {
+        using var scope = HttpContext.RequestServices.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+        var config = await context.Set<ETOP.Domain.Devices.Entities.PollingConfig>().FirstOrDefaultAsync();
+
+        if (config == null)
+        {
+            config = new ETOP.Domain.Devices.Entities.PollingConfig
+            {
+                TenantId = GetTenantId(),
+                IdlePollSeconds = request.IdlePollSeconds,
+                ActiveCallPollSeconds = request.ActiveCallPollSeconds,
+                CsqIdleSeconds = request.CsqIdleSeconds,
+                CsqActiveSeconds = request.CsqActiveSeconds,
+                CregSeconds = request.CregSeconds,
+                CpinSeconds = request.CpinSeconds,
+                DeviceInfoSeconds = request.DeviceInfoSeconds
+            };
+            context.Set<ETOP.Domain.Devices.Entities.PollingConfig>().Add(config);
+        }
+        else
+        {
+            config.IdlePollSeconds = request.IdlePollSeconds;
+            config.ActiveCallPollSeconds = request.ActiveCallPollSeconds;
+            config.CsqIdleSeconds = request.CsqIdleSeconds;
+            config.CsqActiveSeconds = request.CsqActiveSeconds;
+            config.CregSeconds = request.CregSeconds;
+            config.CpinSeconds = request.CpinSeconds;
+            config.DeviceInfoSeconds = request.DeviceInfoSeconds;
+        }
+
+        await context.SaveChangesAsync();
+        return Ok(config);
+    }
+
     [HttpGet]
     public async Task<IActionResult> GetDevices(
         [FromQuery] string? search = null,
@@ -298,52 +344,6 @@ public class DevicesController : ControllerBase
             model = device.DeviceModel,
             manufacturer = device.DeviceManufacturer
         });
-    }
-
-    [HttpGet("polling-config")]
-    public async Task<IActionResult> GetPollingConfig()
-    {
-        using var scope = HttpContext.RequestServices.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-        var config = await context.Set<ETOP.Domain.Devices.Entities.PollingConfig>().FirstOrDefaultAsync();
-        return Ok(config ?? new ETOP.Domain.Devices.Entities.PollingConfig());
-    }
-
-    [HttpPut("polling-config")]
-    public async Task<IActionResult> UpdatePollingConfig([FromBody] UpdatePollingConfigRequest request)
-    {
-        using var scope = HttpContext.RequestServices.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-        var config = await context.Set<ETOP.Domain.Devices.Entities.PollingConfig>().FirstOrDefaultAsync();
-
-        if (config == null)
-        {
-            config = new ETOP.Domain.Devices.Entities.PollingConfig
-            {
-                TenantId = GetTenantId(),
-                IdlePollSeconds = request.IdlePollSeconds,
-                ActiveCallPollSeconds = request.ActiveCallPollSeconds,
-                CsqIdleSeconds = request.CsqIdleSeconds,
-                CsqActiveSeconds = request.CsqActiveSeconds,
-                CregSeconds = request.CregSeconds,
-                CpinSeconds = request.CpinSeconds,
-                DeviceInfoSeconds = request.DeviceInfoSeconds
-            };
-            context.Set<ETOP.Domain.Devices.Entities.PollingConfig>().Add(config);
-        }
-        else
-        {
-            config.IdlePollSeconds = request.IdlePollSeconds;
-            config.ActiveCallPollSeconds = request.ActiveCallPollSeconds;
-            config.CsqIdleSeconds = request.CsqIdleSeconds;
-            config.CsqActiveSeconds = request.CsqActiveSeconds;
-            config.CregSeconds = request.CregSeconds;
-            config.CpinSeconds = request.CpinSeconds;
-            config.DeviceInfoSeconds = request.DeviceInfoSeconds;
-        }
-
-        await context.SaveChangesAsync();
-        return Ok(config);
     }
 }
 
