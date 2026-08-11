@@ -56,7 +56,7 @@ export function useAudioStream({ onStateChange, onError }: UseAudioStreamOptions
       });
 
       const gainNode = audioContext.createGain();
-      gainNode.gain.value = 1.5; // Boost volume for satellite audio
+      gainNode.gain.value = 2.0; // Boost volume for satellite audio
       gainNode.connect(audioContext.destination);
       gainNodeRef.current = gainNode;
 
