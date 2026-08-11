@@ -211,9 +211,7 @@ export function useWebRTC(options: WebRTCOptions) {
           pc.addEventListener('track', (e: any) => {
             if (remoteAudioRef.current && e.streams && e.streams[0]) {
               remoteAudioRef.current.srcObject = e.streams[0];
-              remoteAudioRef.current.play().then(() => {
-                remoteAudioRef.current!.volume = 2.0;
-              }).catch((err: any) => console.error("Error playing audio", err));
+              remoteAudioRef.current.play().catch((err: any) => console.error("Error playing audio", err));
             }
           });
         }
