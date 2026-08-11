@@ -19,14 +19,14 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
     private readonly ILogger<DeviceTelemetryPoller> _logger;
 
     // Adaptive polling intervals
-    private static readonly TimeSpan IdlePollInterval = TimeSpan.FromSeconds(300);    // 5 min - general poll
+    private static readonly TimeSpan IdlePollInterval = TimeSpan.FromSeconds(900);    // 15 min - general poll (idle)
     private static readonly TimeSpan ActiveCallPollInterval = TimeSpan.FromSeconds(5); // 5s - general poll during call
-    private static readonly TimeSpan CsqIdleInterval = TimeSpan.FromSeconds(300);      // 5 min - signal quality
-    private static readonly TimeSpan CsqActiveInterval = TimeSpan.FromSeconds(10);     // 10s - signal quality during call
-    private static readonly TimeSpan CregInterval = TimeSpan.FromSeconds(900);         // 15 min - network registration
-    private static readonly TimeSpan CpinInterval = TimeSpan.FromSeconds(1800);        // 30 min - SIM status
-    private static readonly TimeSpan GpsInterval = TimeSpan.FromSeconds(300);          // 5 min - GPS position
-    private static readonly TimeSpan DeviceInfoInterval = TimeSpan.FromSeconds(1800);  // 30 min - device info (IMEI, IMSI, etc.)
+    private static readonly TimeSpan CsqIdleInterval = TimeSpan.FromSeconds(900);     // 15 min - signal quality (idle)
+    private static readonly TimeSpan CsqActiveInterval = TimeSpan.FromSeconds(5);     // 5s - signal quality during call (max frequency)
+    private static readonly TimeSpan CregInterval = TimeSpan.FromSeconds(1800);       // 30 min - network registration
+    private static readonly TimeSpan CpinInterval = TimeSpan.FromSeconds(3600);       // 60 min - SIM status
+    private static readonly TimeSpan GpsInterval = TimeSpan.FromSeconds(900);         // 15 min - GPS position
+    private static readonly TimeSpan DeviceInfoInterval = TimeSpan.FromSeconds(3600); // 60 min - device info (IMEI, IMSI, etc.)
 
     private readonly ConcurrentDictionary<Guid, DevicePollState> _deviceStates = new();
 
