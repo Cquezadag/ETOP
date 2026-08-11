@@ -980,7 +980,8 @@ function TerminalCommandsTab({ deviceId, canExecute = true }: { deviceId: string
             <Button
               key={cmd.type}
               size="small"
-              onClick={() => setInputText(cmd.type)}
+              onClick={() => { setInputText(cmd.type); sendCommandMutation.mutate({ commandType: cmd.type }); }}
+              disabled={sendCommandMutation.isPending}
               sx={{
                 color: '#4ade80',
                 borderColor: '#4ade80',
@@ -1001,7 +1002,7 @@ function TerminalCommandsTab({ deviceId, canExecute = true }: { deviceId: string
       )}
 
       {/* Input area */}
-      <Box component="form" onSubmit={handleSend} sx={{ display: 'flex', alignItems: 'center', zIndex: 1, borderTop: '1px solid #1f2937', pt: 2 }}>
+      <Box component="form" onSubmit={handleSend} sx={{ display: 'flex', alignItems: 'center', gap: 1, zIndex: 1, borderTop: '1px solid #1f2937', pt: 2 }}>
         <Typography sx={{ color: '#60a5fa', fontFamily: 'inherit', mr: 1, fontSize: '0.9rem' }}>root@sat-link:~#</Typography>
         <input 
           autoFocus
@@ -1020,13 +1021,24 @@ function TerminalCommandsTab({ deviceId, canExecute = true }: { deviceId: string
           }}
           placeholder={sendCommandMutation.isPending ? 'TRANSMITTING...' : 'Enter command... (e.g. GET_STATUS)'}
         />
-        {/* Blinking cursor effect on empty input */}
-        <Box sx={{
-          width: 8, height: 16, backgroundColor: '#00ff00', ml: 1,
-          animation: 'blink 1s step-end infinite',
-          '@keyframes blink': { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0 } },
-          display: inputText ? 'none' : 'block'
-        }} />
+        <Button
+          type="submit"
+          size="small"
+          disabled={!canExecute || !inputText.trim() || sendCommandMutation.isPending}
+          sx={{
+            color: '#00ff00',
+            borderColor: '#00ff00',
+            fontFamily: '"Fira Code", "Courier New", monospace',
+            fontSize: '0.75rem',
+            border: '1px solid',
+            backgroundColor: 'rgba(0, 255, 0, 0.1)',
+            minWidth: 60,
+            '&:hover': { backgroundColor: 'rgba(0, 255, 0, 0.3)', boxShadow: '0 0 10px rgba(0, 255, 0, 0.4)' },
+            '&:disabled': { borderColor: '#374151', color: '#374151' }
+          }}
+        >
+          {sendCommandMutation.isPending ? '...' : 'SEND'}
+        </Button>
       </Box>
     </Box>
   );
