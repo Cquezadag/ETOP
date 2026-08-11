@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { useWebRTC } from '../hooks/useWebRTC';
+import { useAudioStream } from '../hooks/useAudioStream';
 import ExecutionHistoryTab from '../components/ExecutionHistoryTab';
 import { SessionState } from 'sip.js';
 import {
@@ -252,6 +253,18 @@ export default function DeviceDetailPage() {
     displayName: user?.displayName || user?.email,
   });
 
+  const audioStream = useAudioStream({});
+
+  const toggleListen = useCallback(() => {
+    const channel = activeCall?.channel;
+    if (!channel) return;
+    if (audioStream.status === 'streaming') {
+      audioStream.disconnect();
+    } else {
+      audioStream.connect(channel);
+    }
+  }, [activeCall?.channel, audioStream.status]);
+
   const { data: gpsData } = useQuery({
     queryKey: ['gps', id],
     queryFn: () => fetch(`/api/devices/${id}/gps`, { headers: { Authorization: `Bearer ${localStorage.getItem('etop_token')}` } }).then(r => r.json()),
@@ -440,6 +453,9 @@ export default function DeviceDetailPage() {
               isMuted={webrtc.isMuted}
               toggleMute={webrtc.toggleMute}
               remoteAudioRef={webrtc.remoteAudioRef}
+              activeChannel={activeCall?.channel ?? undefined}
+              isListening={audioStream.status === 'streaming'}
+              onToggleListen={toggleListen}
             />
           </Box>
         </Box>

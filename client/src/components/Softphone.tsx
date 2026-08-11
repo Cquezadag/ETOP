@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useRef, useCallback, useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Box, Typography, IconButton, CircularProgress, alpha, useTheme } from "@mui/material";
+import { Box, Typography, IconButton, CircularProgress, alpha, useTheme, Tooltip } from "@mui/material";
 import SettingsInputAntennaIcon from "@mui/icons-material/SettingsInputAntenna";
 import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
+import HeadsetIcon from "@mui/icons-material/Headset";
+import HeadsetOffIcon from "@mui/icons-material/HeadsetOff";
 
 interface SoftphoneProps {
   isRegistered: boolean;
@@ -11,17 +13,22 @@ interface SoftphoneProps {
   isMuted: boolean;
   toggleMute: () => void;
   remoteAudioRef: React.RefObject<HTMLAudioElement>;
+  activeChannel?: string;
+  isListening?: boolean;
+  onToggleListen?: () => void;
 }
 
-export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute, remoteAudioRef }: SoftphoneProps) {
+export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute, remoteAudioRef, activeChannel, isListening, onToggleListen }: SoftphoneProps) {
   const { t } = useTranslation();
   const theme = useTheme();
 
   const isConnecting = !isRegistered;
-  const actuallyStreaming = isRegistered && isInCall;
+  const hasActiveCall = !!activeChannel;
 
-  const statusColor = actuallyStreaming
+  const statusColor = isListening
     ? theme.palette.success.main
+    : hasActiveCall
+    ? theme.palette.warning.main
     : isConnecting
     ? theme.palette.info.main
     : theme.palette.text.disabled;
@@ -37,11 +44,15 @@ export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute,
         borderRadius: { xs: '0 0 12px 12px', sm: 2 },
         border: "1px solid",
         borderBottom: { xs: 'none', sm: '1px solid' },
-        borderColor: actuallyStreaming
+        borderColor: isListening
           ? alpha(theme.palette.success.main, 0.3)
+          : hasActiveCall
+          ? alpha(theme.palette.warning.main, 0.3)
           : alpha(theme.palette.divider, 0.5),
-        background: actuallyStreaming
+        background: isListening
           ? alpha(theme.palette.success.main, 0.06)
+          : hasActiveCall
+          ? alpha(theme.palette.warning.main, 0.04)
           : alpha(theme.palette.background.paper, 0.5),
         backdropFilter: "blur(8px)",
         transition: "all 0.3s ease",
@@ -69,14 +80,43 @@ export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute,
           textOverflow: "ellipsis",
         }}
       >
-        {actuallyStreaming
-          ? "Llamada SIP Activa"
+        {isListening
+          ? "Escuchando..."
           : isConnecting
           ? "Registrando SIP..."
+          : hasActiveCall
+          ? "Llamada en curso"
           : "Softphone Registrado"}
       </Typography>
 
-      {actuallyStreaming && (
+      {/* Listen button - show when there's an active call but we're not in it */}
+      {hasActiveCall && !isInCall && onToggleListen && (
+        <Tooltip title={isListening ? "Dejar de escuchar" : "Escuchar llamada"}>
+          <IconButton
+            onClick={onToggleListen}
+            size="small"
+            sx={{
+              width: 28,
+              height: 28,
+              flexShrink: 0,
+              color: isListening ? "success.main" : "warning.main",
+              border: "1px solid",
+              borderColor: isListening ? "success.main" : "warning.main",
+              borderRadius: 1.5,
+              "&:hover": {
+                background: isListening
+                  ? alpha(theme.palette.success.main, 0.1)
+                  : alpha(theme.palette.warning.main, 0.1),
+              },
+            }}
+          >
+            {isListening ? <HeadsetOffIcon sx={{ fontSize: 14 }} /> : <HeadsetIcon sx={{ fontSize: 14 }} />}
+          </IconButton>
+        </Tooltip>
+      )}
+
+      {/* Mute button - show during active SIP call */}
+      {isInCall && (
         <IconButton
           onClick={toggleMute}
           size="small"
