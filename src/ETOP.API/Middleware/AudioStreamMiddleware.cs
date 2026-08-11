@@ -169,9 +169,9 @@ public class AudioStreamMiddleware
                 var sizeStr = sizeCmd.Execute().Trim();
                 if (long.TryParse(sizeStr, out var size) && size > 45)
                 {
-                    // 8000Hz 16-bit mono = 16000 bytes/sec. Start near the end of the file.
-                    // Backtrack 3 seconds (48000 bytes) to skip connection setup noise.
-                    startByte = Math.Max(45, size - 48000); 
+                    // 8000Hz 16-bit mono = 16000 bytes/sec
+                    // Start very close to the end to skip connection setup noise
+                    startByte = Math.Max(45, size - 8000); // 0.5 seconds from end
                 }
             }
             catch (Exception ex)
