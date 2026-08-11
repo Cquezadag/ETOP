@@ -195,7 +195,7 @@ export default function DeviceDetailPage() {
     queryKey: ['recordings', id],
     queryFn: () => api.getRecordings(id || ''),
     enabled: !!id,
-    refetchInterval: 30000, // Refetch every 30s to catch async recording finalization
+    refetchInterval: 10000, // Refetch every 10s to catch recording finalization quickly
   });
 
   const [showScheduleForm, setShowScheduleForm] = useState(false);
