@@ -562,8 +562,8 @@ export default function DeviceDetailPage() {
       <Box sx={{ display: activeTab === 0 ? 'block' : 'none' }}>
         <>
           {/* Row 1: Device Info + Recent Commands */}
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 1.5, sm: 2.5 }, mb: 2 }}>
-            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 1.5, sm: 2.5 }, mb: 2, gridAutoRows: '1fr' }}>
+            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', display: 'flex', flexDirection: 'column' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: { xs: 1, sm: 1.5 } }}>
                 <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                   📋 {t('device.information')}
@@ -614,14 +614,14 @@ export default function DeviceDetailPage() {
               {device.deviceModel && <InfoRow label={t('deviceDetail.phoneModel')} value={device.deviceModel} />}
               {device.deviceManufacturer && <InfoRow label={t('deviceDetail.phoneManufacturer')} value={device.deviceManufacturer} />}
             </Paper>
-            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
+            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', display: 'flex', flexDirection: 'column' }}>
               <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📨 {t('deviceDetail.recentCommands')}
               </Typography>
               {recentCommands.length === 0 ? (
                 <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>{t('deviceDetail.noCommands')}</Typography>
               ) : (
-                <Box sx={{ overflowY: 'auto', maxHeight: 400 }}>
+                <Box sx={{ flex: 1, overflowY: 'auto' }}>
                   {recentCommands.map((cmd: any) => (
                     <Box key={cmd.id} sx={{ py: 1, borderBottom: '1px solid', borderColor: 'divider' }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
