@@ -162,6 +162,11 @@ export default function DashboardPage() {
     { name: t("dashboard.maintenance"), value: summary?.maintenanceDevices ?? 0, color: theme.palette.info.main },
   ];
 
+  // Extract RSSI/BER from latest telemetry for map tooltip
+  const latestRssi = summary?.latestTelemetry?.find((t: any) => t.metricName === 'rssi');
+  const latestBer = summary?.latestTelemetry?.find((t: any) => t.metricName === 'ber');
+  const deviceTelemetry = (latestRssi || latestBer) ? { rssi: latestRssi?.latestValue, ber: latestBer?.latestValue } : undefined;
+
   const devicesWithLoc = Array.isArray(devicesRes) ? devicesRes.map((d: any) => {
     try {
       if (d.location?.latitude !== undefined && d.location?.longitude !== undefined) {
@@ -210,11 +215,11 @@ export default function DashboardPage() {
                   <MapIcon color="primary" sx={{ fontSize: { xs: 18, sm: 24 } }} /> 
                   <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '0.85rem', sm: '1.1rem' } }}>{t('dashboard.satelliteRadar')}</Typography>
                 </Box>
-                <Box sx={{ height: { xs: 200, sm: 300 }, width: '100%', bgcolor: '#0b0f19' }}>
+                <Box sx={{ height: { xs: 200, sm: 300 }, width: '100%', bgcolor: '#0b0f19', borderRadius: '0 0 12px 12px', overflow: 'hidden' }}>
                   {devicesLoading ? (
                     <Skeleton variant="rectangular" width="100%" height="100%" sx={{ bgcolor: 'rgba(255,255,255,0.05)' }} />
                   ) : (
-                    <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={200} center={mapCenter} zoom={mapZoom} />
+                    <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" center={mapCenter} zoom={mapZoom} deviceTelemetry={deviceTelemetry} />
                   )}
                 </Box>
               </CardContent>
