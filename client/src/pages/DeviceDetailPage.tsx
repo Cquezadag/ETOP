@@ -800,7 +800,7 @@ export default function DeviceDetailPage() {
               {(schedules as any[]).map((s: any) => {
                 const isExpanded = expandedSchedule === s.id;
                 return (
-                  <Paper key={s.id} elevation={0} sx={{ border: '1px solid', borderColor: s.isEnabled ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: s.isEnabled ? 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)' : 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)', transition: 'all 0.2s ease', overflow: 'hidden', '&:hover': { borderColor: s.isEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(255,255,255,0.15)' } }}>
+                  <Paper key={s.id} elevation={0} sx={{ border: '1px solid', borderColor: s.isEnabled ? 'rgba(34,197,94,0.3)' : 'divider', borderRadius: 3, background: s.isEnabled ? 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)' : 'background.paper', transition: 'all 0.2s ease', overflow: 'hidden', '&:hover': { borderColor: s.isEnabled ? 'rgba(34,197,94,0.5)' : 'action.hover' } }}>
                     {/* Header - clickable to expand */}
                     <Box onClick={() => setExpandedSchedule(isExpanded ? null : s.id)} sx={{ p: { xs: 1.5, sm: 2 }, cursor: 'pointer' }}>
                       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
