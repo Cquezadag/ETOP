@@ -3,8 +3,13 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
 const en = {
+    common: {
+      edit: "Edit",
+      delete: "Delete"
+    },
     notifications: {
       title: "Notification Preferences",
+      subtitle: "Configure how you receive alerts",
       newPreference: "+ New Preference",
       create: "Create Preference",
       edit: "Edit Preference",
@@ -32,6 +37,7 @@ const en = {
     },
     devices: {
       title: "Devices",
+      subtitle: "Manage your satellite devices",
       newDevice: "New Device",
       search: "Search devices...",
       status: "Status",
@@ -53,6 +59,7 @@ const en = {
     },
     users: {
       title: "Users",
+      subtitle: "Manage user accounts",
       newUser: "New User",
       search: "Search users...",
       role: "Role",
@@ -69,6 +76,8 @@ const en = {
     },
   dashboard: {
     title: "NOC Dashboard",
+    welcomeMsg: "Welcome back!",
+    delete: "Delete",
     satelliteRadar: "Satellite Radar",
     totalDevices: "Devices",
     online: "Online",
@@ -102,6 +111,7 @@ const en = {
   },
   rules: {
     title: "Alert Rules",
+    subtitle: "Configure alert conditions and thresholds",
     newRule: "+ New Rule",
     createRule: "Create Rule",
     editRule: "Edit Rule",
@@ -140,12 +150,15 @@ const en = {
   },
   roles: {
     title: "Roles & Permissions",
+    subtitle: "Manage user roles and permissions",
     create: "Create Role",
     edit: "Edit Role",
     name: "Role Name",
     description: "Description",
     permissions: "Permissions",
     noRoles: "No roles found.",
+    selectRole: "Select a role",
+    noDescription: "No description",
     cancel: "Cancel",
     save: "Save",
     search: "Search roles...",
@@ -299,12 +312,40 @@ const en = {
     date: "Date",
     ber: "BER",
     actions: "Actions"
+  },
+  reports: {
+    title: "Reports",
+    subtitle: "Analytics and insights",
+    export: "Export",
+    totalDevices: "Total Devices",
+    totalAlerts: "Total Alerts",
+    totalCalls: "Total Calls",
+    totalMinutes: "Total Minutes",
+    weeklyCallTrend: "Weekly Call Trend",
+    calls: "Calls",
+    minutes: "Minutes",
+    deviceStatus: "Device Status",
+    alertsBySeverity: "Alerts by Severity",
+    scheduledCallsReport: "Scheduled Calls Report",
+    noSchedules: "No schedules found",
+    scheduleName: "Schedule",
+    phone: "Phone",
+    status: "Status",
+    totalCallsCol: "Total Calls",
+    totalMinutesCol: "Total Minutes",
+    lastCall: "Last Call",
+    deviceInventory: "Device Inventory"
   }
 };
 
 const es = {
+    common: {
+      edit: "Editar",
+      delete: "Eliminar"
+    },
     notifications: {
       title: "Preferencias de Notificación",
+      subtitle: "Configura cómo recibir alertas",
       newPreference: "+ Nueva Preferencia",
       create: "Crear Preferencia",
       edit: "Editar Preferencia",
@@ -332,6 +373,7 @@ const es = {
     },
     devices: {
       title: "Dispositivos",
+      subtitle: "Gestiona tus dispositivos satelitales",
       newDevice: "Nuevo Dispositivo",
       search: "Buscar dispositivos...",
       status: "Estado",
@@ -353,6 +395,7 @@ const es = {
     },
     users: {
       title: "Usuarios",
+      subtitle: "Gestiona cuentas de usuario",
       newUser: "Nuevo Usuario",
       search: "Buscar usuarios...",
       role: "Rol",
@@ -369,6 +412,8 @@ const es = {
     },
   dashboard: {
     title: "Panel NOC",
+    welcomeMsg: "¡Bienvenido de vuelta!",
+    delete: "Eliminar",
     satelliteRadar: "Radar Satelital",
     totalDevices: "Dispositivos",
     online: "En Línea",
@@ -402,6 +447,7 @@ const es = {
   },
   rules: {
     title: "Reglas de Alerta",
+    subtitle: "Configura condiciones y umbrales de alerta",
     newRule: "+ Nueva Regla",
     createRule: "Crear Regla",
     editRule: "Editar Regla",
@@ -440,12 +486,15 @@ const es = {
   },
   roles: {
     title: "Roles y Permisos",
+    subtitle: "Gestiona roles y permisos de usuario",
     create: "Crear Rol",
     edit: "Editar Rol",
     name: "Nombre del Rol",
     description: "Descripción",
     permissions: "Permisos",
     noRoles: "No se encontraron roles.",
+    selectRole: "Seleccionar un rol",
+    noDescription: "Sin descripción",
     cancel: "Cancelar",
     save: "Guardar",
     search: "Buscar roles...",
@@ -599,12 +648,40 @@ const es = {
     date: "Fecha",
     ber: "BER",
     actions: "Acciones"
+  },
+  reports: {
+    title: "Reportes",
+    subtitle: "Análisis e información",
+    export: "Exportar",
+    totalDevices: "Total Dispositivos",
+    totalAlerts: "Total Alertas",
+    totalCalls: "Total Llamadas",
+    totalMinutes: "Total Minutos",
+    weeklyCallTrend: "Tendencia Semanal de Llamadas",
+    calls: "Llamadas",
+    minutes: "Minutos",
+    deviceStatus: "Estado de Dispositivos",
+    alertsBySeverity: "Alertas por Severidad",
+    scheduledCallsReport: "Reporte de Llamadas Programadas",
+    noSchedules: "No se encontraron horarios",
+    scheduleName: "Horario",
+    phone: "Teléfono",
+    status: "Estado",
+    totalCallsCol: "Total Llamadas",
+    totalMinutesCol: "Total Minutos",
+    lastCall: "Última Llamada",
+    deviceInventory: "Inventario de Dispositivos"
   }
 };
 
 const fr = {
+    common: {
+      edit: "Modifier",
+      delete: "Supprimer"
+    },
     notifications: {
       title: "Préférences de Notification",
+      subtitle: "Configurez comment recevoir les alertes",
       newPreference: "+ Nouvelle Préférence",
       create: "Créer une Préférence",
       edit: "Modifier la Préférence",
@@ -632,6 +709,7 @@ const fr = {
     },
     devices: {
       title: "Appareils",
+      subtitle: "Gérez vos appareils satellitaires",
       newDevice: "Nouvel Appareil",
       search: "Rechercher des appareils...",
       status: "Statut",
@@ -653,6 +731,7 @@ const fr = {
     },
     users: {
       title: "Utilisateurs",
+      subtitle: "Gérer les comptes utilisateurs",
       newUser: "Nouvel Utilisateur",
       search: "Rechercher des utilisateurs...",
       role: "Rôle",
@@ -669,6 +748,8 @@ const fr = {
     },
   dashboard: {
     title: "Tableau de Bord NOC",
+    welcomeMsg: "Bon retour!",
+    delete: "Supprimer",
     satelliteRadar: "Radar Satellite",
     totalDevices: "Appareils",
     online: "En Ligne",
@@ -700,6 +781,7 @@ const fr = {
   },
   rules: {
     title: "Règles d'Alerte",
+    subtitle: "Configurez les conditions et seuils d'alerte",
     newRule: "+ Nouvelle Règle",
     createRule: "Créer une Règle",
     editRule: "Modifier la Règle",
@@ -737,12 +819,15 @@ const fr = {
   },
   roles: {
     title: "Rôles et Permissions",
+    subtitle: "Gérer les rôles et permissions utilisateur",
     create: "Créer un Rôle",
     edit: "Modifier le Rôle",
     name: "Nom du Rôle",
     description: "Description",
     permissions: "Permissions",
     noRoles: "Aucun rôle trouvé.",
+    selectRole: "Sélectionner un rôle",
+    noDescription: "Pas de description",
     cancel: "Annuler",
     save: "Enregistrer",
     search: "Rechercher des rôles...",
@@ -866,12 +951,40 @@ const fr = {
     registeringSip: "Enregistrement SIP...",
     stopListening: "Arrêter d'écouter",
     listenCall: "Écouter l'appel"
+  },
+  reports: {
+    title: "Rapports",
+    subtitle: "Analyses et informations",
+    export: "Exporter",
+    totalDevices: "Total Appareils",
+    totalAlerts: "Total Alertes",
+    totalCalls: "Total Appels",
+    totalMinutes: "Total Minutes",
+    weeklyCallTrend: "Tendance Hebdomadaire des Appels",
+    calls: "Appels",
+    minutes: "Minutes",
+    deviceStatus: "État des Appareils",
+    alertsBySeverity: "Alertes par Gravité",
+    scheduledCallsReport: "Rapport des Appels Planifiés",
+    noSchedules: "Aucun horaire trouvé",
+    scheduleName: "Horaire",
+    phone: "Téléphone",
+    status: "Statut",
+    totalCallsCol: "Total Appels",
+    totalMinutesCol: "Total Minutes",
+    lastCall: "Dernier Appel",
+    deviceInventory: "Inventaire des Appareils"
   }
 };
 
 const id = {
+    common: {
+      edit: "Edit",
+      delete: "Hapus"
+    },
     notifications: {
       title: "Preferensi Notifikasi",
+      subtitle: "Konfigurasi cara menerima peringatan",
       newPreference: "+ Preferensi Baru",
       create: "Buat Preferensi",
       edit: "Edit Preferensi",
@@ -899,6 +1012,7 @@ const id = {
     },
     devices: {
       title: "Perangkat",
+      subtitle: "Kelola perangkat satelit Anda",
       newDevice: "Perangkat Baru",
       search: "Cari perangkat...",
       status: "Status",
@@ -920,6 +1034,7 @@ const id = {
     },
     users: {
       title: "Pengguna",
+      subtitle: "Kelola akun pengguna",
       newUser: "Pengguna Baru",
       search: "Cari pengguna...",
       role: "Peran",
@@ -936,6 +1051,8 @@ const id = {
     },
   dashboard: {
     title: "Dasbor NOC",
+    welcomeMsg: "Selamat datang kembali!",
+    delete: "Hapus",
     totalDevices: "Perangkat",
     online: "Daring",
     warning: "Peringatan",
@@ -966,6 +1083,7 @@ const id = {
   },
   rules: {
     title: "Aturan Peringatan",
+    subtitle: "Konfigurasi kondisi dan ambang peringatan",
     newRule: "+ Aturan Baru",
     createRule: "Buat Aturan",
     editRule: "Edit Aturan",
@@ -1002,12 +1120,15 @@ const id = {
   },
   roles: {
     title: "Peran & Izin",
+    subtitle: "Kelola peran dan izin pengguna",
     create: "Buat Peran",
     edit: "Edit Peran",
     name: "Nama Peran",
     description: "Deskripsi",
     permissions: "Izin",
     noRoles: "Tidak ada peran ditemukan.",
+    selectRole: "Pilih peran",
+    noDescription: "Tidak ada deskripsi",
     cancel: "Batal",
     save: "Simpan",
     search: "Cari peran...",
@@ -1131,12 +1252,40 @@ const id = {
     registeringSip: "Mendaftarkan SIP...",
     stopListening: "Berhenti mendengarkan",
     listenCall: "Dengarkan panggilan"
+  },
+  reports: {
+    title: "Laporan",
+    subtitle: "Analitik dan wawasan",
+    export: "Ekspor",
+    totalDevices: "Total Perangkat",
+    totalAlerts: "Total Peringatan",
+    totalCalls: "Total Panggilan",
+    totalMinutes: "Total Menit",
+    weeklyCallTrend: "Tren Panggilan Mingguan",
+    calls: "Panggilan",
+    minutes: "Menit",
+    deviceStatus: "Status Perangkat",
+    alertsBySeverity: "Peringatan berdasarkan Keparahan",
+    scheduledCallsReport: "Laporan Panggilan Terjadwal",
+    noSchedules: "Tidak ada jadwal ditemukan",
+    scheduleName: "Jadwal",
+    phone: "Telepon",
+    status: "Status",
+    totalCallsCol: "Total Panggilan",
+    totalMinutesCol: "Total Menit",
+    lastCall: "Panggilan Terakhir",
+    deviceInventory: "Inventaris Perangkat"
   }
 };
 
 const it = {
+    common: {
+      edit: "Modifica",
+      delete: "Elimina"
+    },
     notifications: {
       title: "Preferenze di Notifica",
+      subtitle: "Configura come ricevere le notifiche",
       newPreference: "+ Nuova Preferenza",
       create: "Crea Preferenza",
       edit: "Modifica Preferenza",
@@ -1164,6 +1313,7 @@ const it = {
     },
     devices: {
       title: "Dispositivi",
+      subtitle: "Gestisci i tuoi dispositivi satellitari",
       newDevice: "Nuovo Dispositivo",
       search: "Cerca dispositivi...",
       status: "Stato",
@@ -1185,6 +1335,7 @@ const it = {
     },
     users: {
       title: "Utenti",
+      subtitle: "Gestisci account utente",
       newUser: "Nuovo Utente",
       search: "Cerca utenti...",
       role: "Ruolo",
@@ -1201,6 +1352,8 @@ const it = {
     },
   dashboard: {
     title: "Dashboard NOC",
+    welcomeMsg: "Bentornato!",
+    delete: "Elimina",
     satelliteRadar: "Radar Satellitare",
     totalDevices: "Dispositivi",
     online: "In Linea",
@@ -1232,6 +1385,7 @@ const it = {
   },
   rules: {
     title: "Regole di Allarme",
+    subtitle: "Configura le condizioni e le soglie di allarme",
     newRule: "+ Nuova Regola",
     createRule: "Crea Regola",
     editRule: "Modifica Regola",
@@ -1269,12 +1423,15 @@ const it = {
   },
   roles: {
     title: "Ruoli e Permessi",
+    subtitle: "Gestisci ruoli e permessi utente",
     create: "Crea Ruolo",
     edit: "Modifica Ruolo",
     name: "Nome del Ruolo",
     description: "Descrizione",
     permissions: "Permessi",
     noRoles: "Nessun ruolo trovato.",
+    selectRole: "Seleziona un ruolo",
+    noDescription: "Nessuna descrizione",
     cancel: "Annulla",
     save: "Salva",
     search: "Cerca ruoli...",
@@ -1398,6 +1555,29 @@ const it = {
     registeringSip: "Registrazione SIP...",
     stopListening: "Smetti di ascoltare",
     listenCall: "Ascolta la chiamata"
+  },
+  reports: {
+    title: "Report",
+    subtitle: "Analisi e informazioni",
+    export: "Esporta",
+    totalDevices: "Totale Dispositivi",
+    totalAlerts: "Totale Allarmi",
+    totalCalls: "Totale Chiamate",
+    totalMinutes: "Totale Minuti",
+    weeklyCallTrend: "Tendenza Settimanale Chiamate",
+    calls: "Chiamate",
+    minutes: "Minuti",
+    deviceStatus: "Stato Dispositivi",
+    alertsBySeverity: "Allarmi per Gravità",
+    scheduledCallsReport: "Report Chiamate Programmata",
+    noSchedules: "Nessun programma trovato",
+    scheduleName: "Programma",
+    phone: "Telefono",
+    status: "Stato",
+    totalCallsCol: "Totale Chiamate",
+    totalMinutesCol: "Totale Minuti",
+    lastCall: "Ultima Chiamata",
+    deviceInventory: "Inventario Dispositivi"
   }
 };
 
