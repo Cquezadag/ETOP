@@ -70,7 +70,7 @@ const en = {
   dashboard: {
     title: "NOC Dashboard",
     satelliteRadar: "Satellite Radar",
-    totalDevices: "Total Devices",
+    totalDevices: "Devices",
     online: "Online",
     warning: "Warning",
     offline: "Offline",
@@ -370,7 +370,7 @@ const es = {
   dashboard: {
     title: "Panel NOC",
     satelliteRadar: "Radar Satelital",
-    totalDevices: "Total de Dispositivos",
+    totalDevices: "Dispositivos",
     online: "En Línea",
     warning: "Advertencia",
     offline: "Desconectado",
@@ -670,7 +670,7 @@ const fr = {
   dashboard: {
     title: "Tableau de Bord NOC",
     satelliteRadar: "Radar Satellite",
-    totalDevices: "Total des Appareils",
+    totalDevices: "Appareils",
     online: "En Ligne",
     warning: "Avertissement",
     offline: "Hors Ligne",
@@ -936,7 +936,7 @@ const id = {
     },
   dashboard: {
     title: "Dasbor NOC",
-    totalDevices: "Total Perangkat",
+    totalDevices: "Perangkat",
     online: "Daring",
     warning: "Peringatan",
     offline: "Luring",
@@ -1202,7 +1202,7 @@ const it = {
   dashboard: {
     title: "Dashboard NOC",
     satelliteRadar: "Radar Satellitare",
-    totalDevices: "Dispositivi Totali",
+    totalDevices: "Dispositivi",
     online: "In Linea",
     warning: "Avviso",
     offline: "Non in Linea",
