@@ -91,6 +91,15 @@ public class TelemetryRepository : ITelemetryRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<TelemetryStream>> GetRecentAsync(DateTime from, DateTime to, int limit, CancellationToken cancellationToken = default)
+    {
+        return await _context.Set<TelemetryStream>()
+            .Where(t => t.Timestamp >= from && t.Timestamp <= to)
+            .OrderByDescending(t => t.Timestamp)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<int> GetCountAsync(Guid deviceId, DateTime? from = null, DateTime? to = null, CancellationToken cancellationToken = default)
     {
         var query = _context.Set<TelemetryStream>()

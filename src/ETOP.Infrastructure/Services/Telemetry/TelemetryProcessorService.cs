@@ -61,9 +61,8 @@ public class TelemetryProcessorService : BackgroundService, ITelemetryProcessorS
         var notificationService = scope.ServiceProvider.GetRequiredService<INotificationService>();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-        var cutoff = DateTime.UtcNow.AddMinutes(-1);
-        var recentTelemetry = await repository.GetByDeviceIdAsync(
-            Guid.Empty, cutoff, DateTime.UtcNow, 100, cancellationToken);
+        var cutoff = DateTime.UtcNow.AddMinutes(-2);
+        var recentTelemetry = await repository.GetRecentAsync(cutoff, DateTime.UtcNow, 100, cancellationToken);
 
         foreach (var telemetry in recentTelemetry)
         {
