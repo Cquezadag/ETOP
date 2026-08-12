@@ -209,10 +209,31 @@ export default function DeviceDetailPage() {
   const [showScheduleForm, setShowScheduleForm] = useState(false);
   const [expandedSchedule, setExpandedSchedule] = useState<string | null>(null);
   const [recordingsPage, setRecordingsPage] = useState(0);
+  const [dateFilter, setDateFilter] = useState<'all' | 'today' | '7days' | '30days' | 'custom'>('all');
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
   const RECORDINGS_PER_PAGE = 15;
   const allRecordings = recordings as any[];
-  const recordingsTotalPages = Math.ceil(allRecordings.length / RECORDINGS_PER_PAGE);
-  const pagedRecordings = allRecordings.slice(recordingsPage * RECORDINGS_PER_PAGE, (recordingsPage + 1) * RECORDINGS_PER_PAGE);
+  const filteredRecordings = allRecordings.filter((rec: any) => {
+    if (dateFilter === 'all') return true;
+    const recDate = new Date(rec.startedAt + (rec.startedAt.includes('Z') ? '' : 'Z'));
+    const now = new Date();
+    if (dateFilter === 'today') {
+      return recDate.toDateString() === now.toDateString();
+    } else if (dateFilter === '7days') {
+      return recDate >= new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    } else if (dateFilter === '30days') {
+      return recDate >= new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    } else if (dateFilter === 'custom' && customStartDate && customEndDate) {
+      const start = new Date(customStartDate);
+      const end = new Date(customEndDate);
+      end.setHours(23, 59, 59);
+      return recDate >= start && recDate <= end;
+    }
+    return true;
+  });
+  const recordingsTotalPages = Math.ceil(filteredRecordings.length / RECORDINGS_PER_PAGE);
+  const pagedRecordings = filteredRecordings.slice(recordingsPage * RECORDINGS_PER_PAGE, (recordingsPage + 1) * RECORDINGS_PER_PAGE);
   const [scheduleForm, setScheduleForm] = useState<{
     name: string; phoneNumber: string; startDate: string; endDate: string;
     callDurationSeconds: number | string; restDurationSeconds: number | string;
@@ -833,12 +854,12 @@ export default function DeviceDetailPage() {
 
       <Box sx={{ display: activeTab === 3 ? 'block' : 'none' }}>
         <Box sx={{ width: '100%' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
               🎙️ {t('deviceDetail.callRecordings')}
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-              <Typography variant="caption" color="text.secondary">{(recordings as any[]).length} {t('deviceDetail.recordings')}</Typography>
+              <Typography variant="caption" color="text.secondary">{filteredRecordings.length} {t('deviceDetail.recordings')}</Typography>
               {canDelete && (recordings as any[]).length > 0 && (
                 batchDeleteMode ? (
                   <Box sx={{ display: 'flex', gap: 0.5 }}>
@@ -853,6 +874,29 @@ export default function DeviceDetailPage() {
               )}
             </Box>
           </Box>
+          {/* Date Filters */}
+          {allRecordings.length > 0 && (
+            <Box sx={{ mb: 2, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1, alignItems: { sm: 'center' } }}>
+              <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                {[
+                  { key: 'all' as const, label: 'All' },
+                  { key: 'today' as const, label: 'Today' },
+                  { key: '7days' as const, label: '7 days' },
+                  { key: '30days' as const, label: '30 days' },
+                  { key: 'custom' as const, label: 'Custom' },
+                ].map(f => (
+                  <Chip key={f.key} label={f.label} size="small" onClick={() => { setDateFilter(f.key); setRecordingsPage(0); }} color={dateFilter === f.key ? 'primary' : 'default'} variant={dateFilter === f.key ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem', cursor: 'pointer' }} />
+                ))}
+              </Box>
+              {dateFilter === 'custom' && (
+                <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+                  <TextField type="date" size="small" value={customStartDate} onChange={e => setCustomStartDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
+                  <Typography variant="caption" color="text.secondary">→</Typography>
+                  <TextField type="date" size="small" value={customEndDate} onChange={e => setCustomEndDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
+                </Box>
+              )}
+            </Box>
+          )}
           {isRecordingsLoading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4, border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
               <CircularProgress size={24} />
