@@ -12,6 +12,7 @@ interface RadarMapProps {
   height?: number | string;
   zoom?: number;
   center?: [number, number];
+  deviceTelemetry?: { rssi?: number; ber?: number };
 }
 
 const formatDuration = (seconds: number) => {
@@ -33,7 +34,7 @@ function MapUpdater({ activeCall, devices, defaultCenter, defaultZoom }: any) {
         if (lastActiveCallRef.current !== activeCall.deviceId) {
           const callDevice = devices.find((d: any) => d.id === activeCall.deviceId);
           if (callDevice && typeof callDevice.lat === 'number' && typeof callDevice.lng === 'number' && !isNaN(callDevice.lat) && !isNaN(callDevice.lng) && callDevice.lat !== 0 && callDevice.lng !== 0) {
-            map.flyTo([callDevice.lat, callDevice.lng], 6, { animate: true, duration: 1.5 });
+            map.flyTo([callDevice.lat, callDevice.lng], 12, { animate: true, duration: 1.5 });
             lastActiveCallRef.current = activeCall.deviceId;
             hasInitializedRef.current = true;
           }
@@ -66,7 +67,7 @@ function MapUpdater({ activeCall, devices, defaultCenter, defaultZoom }: any) {
   return null;
 }
 
-export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, center = [0, 0] }: RadarMapProps) {
+export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, center = [0, 0], deviceTelemetry }: RadarMapProps) {
   const [elapsed, setElapsed] = useState(activeCall?.elapsedSeconds || 0);
 
   useEffect(() => {
@@ -136,17 +137,46 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
           return (
             <Marker key={d.id} position={[d.lat, d.lng]} icon={getCustomIcon(d.status, isCalling)}>
               <Tooltip direction="top" offset={[0, -15]} opacity={1} className="premium-tooltip">
-                <Box sx={{ minWidth: 150 }}>
+                <Box sx={{ minWidth: 200 }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>{d.deviceName}</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{d.status}</Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{d.status}</Typography>
                   
-                  {isCalling && (
+                  {/* Device Identity */}
+                  {(d.phoneImei || d.phoneImsi || d.networkOperator) && (
+                    <Box sx={{ mt: 1, mb: 1, p: 0.5, bgcolor: 'rgba(255,255,255,0.05)', borderRadius: 1 }}>
+                      {d.phoneImei && <Typography variant="caption" sx={{ display: 'block', fontSize: '0.65rem' }}>IMEI: {d.phoneImei}</Typography>}
+                      {d.phoneImsi && <Typography variant="caption" sx={{ display: 'block', fontSize: '0.65rem' }}>IMSI: {d.phoneImsi}</Typography>}
+                      {d.networkOperator && <Typography variant="caption" sx={{ display: 'block', fontSize: '0.65rem' }}>Red: {d.networkOperator}</Typography>}
+                    </Box>
+                  )}
+
+                  {/* Signal Metrics */}
+                  {deviceTelemetry && (
+                    <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
+                      {deviceTelemetry.rssi !== undefined && (
+                        <Typography variant="caption" sx={{ fontSize: '0.65rem', color: deviceTelemetry.rssi >= 15 ? '#22c55e' : deviceTelemetry.rssi >= 5 ? '#f59e0b' : '#ef4444' }}>
+                          📶 RSSI: {deviceTelemetry.rssi}
+                        </Typography>
+                      )}
+                      {deviceTelemetry.ber !== undefined && (
+                        <Typography variant="caption" sx={{ fontSize: '0.65rem', color: deviceTelemetry.ber === 0 ? '#22c55e' : deviceTelemetry.ber < 5 ? '#f59e0b' : '#ef4444' }}>
+                          📊 BER: {deviceTelemetry.ber}%
+                        </Typography>
+                      )}
+                    </Box>
+                  )}
+
+                  {/* Active Call Info */}
+                  {isCalling && activeCall && (
                     <Box sx={{ mt: 1, p: 1, bgcolor: 'rgba(217, 70, 239, 0.1)', border: '1px solid #d946ef', borderRadius: 1 }}>
                       <Typography variant="caption" sx={{ color: '#d946ef', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 0.5 }}>
                         <PhoneInTalkIcon sx={{ fontSize: 14 }} /> LLAMADA ACTIVA
                       </Typography>
-                      <Typography variant="caption" sx={{ color: '#d946ef', display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <AccessTimeIcon sx={{ fontSize: 14 }} /> {formatDuration(elapsed)}
+                      <Typography variant="caption" sx={{ color: '#d946ef', display: 'block', fontSize: '0.65rem' }}>
+                        📞 {activeCall.phoneNumber || 'Desconocido'}
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: '#d946ef', display: 'flex', alignItems: 'center', gap: 0.5, fontSize: '0.65rem' }}>
+                        <AccessTimeIcon sx={{ fontSize: 12 }} /> {formatDuration(elapsed)}
                       </Typography>
                     </Box>
                   )}

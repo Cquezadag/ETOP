@@ -521,7 +521,7 @@ export default function DeviceDetailPage() {
             <StatCard label={t('stats.alerts')} value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
           <Box sx={{ flex: 1, minHeight: 300, display: { xs: 'none', lg: 'block' } }}>
-            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} />
+            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} deviceTelemetry={{ rssi: rssi?.value, ber: ber?.value }} />
           </Box>
         </Box>
       </Box>
@@ -919,7 +919,7 @@ export default function DeviceDetailPage() {
 
       {/* Mobile: Map at the bottom */}
       <Box sx={{ mb: 2, mt: 1, display: { xs: 'block', lg: 'none' } }}>
-        <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={250} zoom={12} />
+        <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={250} zoom={12} deviceTelemetry={{ rssi: rssi?.value, ber: ber?.value }} />
       </Box>
 
       <ConfirmModal open={confirmOpen} title={t("devices.delete")} content={`Are you sure you want to delete device "${device.deviceName}"? This action cannot be undone.`} confirmText={t("devices.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={confirmDelete} onCancel={() => setConfirmOpen(false)} />
