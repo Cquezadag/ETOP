@@ -142,11 +142,10 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
                   <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>{d.status}</Typography>
                   
                   {/* Device Identity */}
-                  {(d.phoneImei || d.phoneImsi || d.networkOperator) && (
+                  {(d.phoneImei || d.phoneImsi) && (
                     <Box sx={{ mt: 1, mb: 1, p: 0.5, bgcolor: 'rgba(255,255,255,0.05)', borderRadius: 1 }}>
                       {d.phoneImei && <Typography variant="caption" sx={{ display: 'block', fontSize: '0.65rem' }}>IMEI: {d.phoneImei}</Typography>}
                       {d.phoneImsi && <Typography variant="caption" sx={{ display: 'block', fontSize: '0.65rem' }}>IMSI: {d.phoneImsi}</Typography>}
-                      {d.networkOperator && <Typography variant="caption" sx={{ display: 'block', fontSize: '0.65rem' }}>Red: {d.networkOperator}</Typography>}
                     </Box>
                   )}
 
