@@ -372,17 +372,20 @@ export default function DashboardPage() {
                     <List sx={{ p: 0 }}>
                       {summary.latestTelemetry
                         .filter((t: any) => t.metricName === 'rssi')
-                        .map((t: any, index: number, arr: any) => (
+                        .map((t: any, index: number, arr: any) => {
+                          const device = Array.isArray(devicesRes) ? devicesRes.find((d: any) => d.id === t.deviceId) : null;
+                          return (
                           <React.Fragment key={`${t.deviceId}-${t.streamName}`}>
                             <ListItem sx={{ px: 0, py: 1.5, display: 'flex', justifyContent: 'space-between' }}>
                               <Button variant="text" size="small" onClick={() => navigate(`/devices/${t.deviceId}`)} sx={{ minWidth: 'auto', p: 0, textTransform: 'none', fontWeight: 600 }}>
-                                {t.deviceId.substring(0, 8)}...
+                                {device?.deviceName || t.deviceId.substring(0, 8) + '...'}
                               </Button>
                               <Box sx={{ width: '60%' }}><SignalBar rssi={t.latestValue} /></Box>
                             </ListItem>
                             {index < arr.length - 1 && <Divider component="li" sx={{ opacity: 0.5 }} />}
                           </React.Fragment>
-                        ))}
+                          );
+                        })}
                     </List>
                   ) : (
                     <Box sx={{ textAlign: 'center', py: 4, opacity: 0.6 }}>
