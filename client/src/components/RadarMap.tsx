@@ -54,7 +54,7 @@ function MapUpdater({ activeCall, devices, defaultCenter, defaultZoom }: any) {
         } 
         // 4. Default initialization center (if no call and not single device)
         else if (!hasInitializedRef.current && defaultCenter && Array.isArray(defaultCenter) && defaultCenter.length === 2 && !isNaN(defaultCenter[0]) && !isNaN(defaultCenter[1])) {
-          map.setView(defaultCenter, defaultZoom || 2);
+          map.setView(defaultCenter as [number, number], defaultZoom || 2);
           hasInitializedRef.current = true;
         }
       }
