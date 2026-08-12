@@ -210,6 +210,9 @@ export default function DeviceDetailPage() {
   const [expandedSchedule, setExpandedSchedule] = useState<string | null>(null);
   const [recordingsPage, setRecordingsPage] = useState(0);
   const RECORDINGS_PER_PAGE = 15;
+  const allRecordings = recordings as any[];
+  const recordingsTotalPages = Math.ceil(allRecordings.length / RECORDINGS_PER_PAGE);
+  const pagedRecordings = allRecordings.slice(recordingsPage * RECORDINGS_PER_PAGE, (recordingsPage + 1) * RECORDINGS_PER_PAGE);
   const [scheduleForm, setScheduleForm] = useState<{
     name: string; phoneNumber: string; startDate: string; endDate: string;
     callDurationSeconds: number | string; restDurationSeconds: number | string;
@@ -859,11 +862,7 @@ export default function DeviceDetailPage() {
             <Paper elevation={0} sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
               <Typography variant="body2" color="text.secondary">{t('deviceDetail.noRecordings')}</Typography>
             </Paper>
-          ) : (() => {
-            const allRecordings = recordings as any[];
-            const totalPages = Math.ceil(allRecordings.length / RECORDINGS_PER_PAGE);
-            const pagedRecordings = allRecordings.slice(recordingsPage * RECORDINGS_PER_PAGE, (recordingsPage + 1) * RECORDINGS_PER_PAGE);
-            return (
+          ) : (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Typography variant="caption" color="text.secondary">
@@ -871,17 +870,17 @@ export default function DeviceDetailPage() {
                 </Typography>
                 <Box sx={{ display: 'flex', gap: 0.5 }}>
                   <Button size="small" disabled={recordingsPage === 0} onClick={() => setRecordingsPage(p => p - 1)} sx={{ fontSize: '0.7rem' }}>←</Button>
-                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                    const startPage = Math.max(0, Math.min(recordingsPage - 2, totalPages - 5));
+                  {Array.from({ length: Math.min(recordingsTotalPages, 5) }, (_, i) => {
+                    const startPage = Math.max(0, Math.min(recordingsPage - 2, recordingsTotalPages - 5));
                     const page = startPage + i;
-                    if (page >= totalPages) return null;
+                    if (page >= recordingsTotalPages) return null;
                     return (
                       <Button key={page} size="small" variant={page === recordingsPage ? 'contained' : 'outlined'} onClick={() => setRecordingsPage(page)} sx={{ fontSize: '0.7rem', minWidth: 28 }}>
                         {page + 1}
                       </Button>
                     );
                   })}
-                  <Button size="small" disabled={recordingsPage >= totalPages - 1} onClick={() => setRecordingsPage(p => p + 1)} sx={{ fontSize: '0.7rem' }}>→</Button>
+                  <Button size="small" disabled={recordingsPage >= recordingsTotalPages - 1} onClick={() => setRecordingsPage(p => p + 1)} sx={{ fontSize: '0.7rem' }}>→</Button>
                 </Box>
               </Box>
               {pagedRecordings.map((rec: any) => (
@@ -937,10 +936,8 @@ export default function DeviceDetailPage() {
                   </Box>
                 </Paper>
               ))}
-              </Box>
             </Box>
-            );
-          })()}
+          )}
         </Box>
       </Box>
 
