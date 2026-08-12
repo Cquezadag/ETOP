@@ -827,23 +827,23 @@ export default function DeviceDetailPage() {
       </Box>
 
       <Box sx={{ display: activeTab === 3 ? 'block' : 'none' }}>
-        <Box sx={{ maxWidth: 800 }}>
+        <Box sx={{ width: '100%' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
-              🎙️ Call Recordings
+              🎙️ {t('deviceDetail.callRecordings')}
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-              <Typography variant="caption" color="text.secondary">{(recordings as any[]).length} recordings</Typography>
+              <Typography variant="caption" color="text.secondary">{(recordings as any[]).length} {t('deviceDetail.recordings')}</Typography>
               {canDelete && (recordings as any[]).length > 0 && (
                 batchDeleteMode ? (
                   <Box sx={{ display: 'flex', gap: 0.5 }}>
                     <Button size="small" variant="contained" color="error" disabled={selectedRecordings.size === 0 || batchDeleteMutation.isPending} onClick={() => setConfirmRecordingDelete('batch')} sx={{ fontSize: '0.7rem' }}>
-                      Delete ({selectedRecordings.size})
+                      {t('deviceDetail.delete')} ({selectedRecordings.size})
                     </Button>
-                    <Button size="small" variant="outlined" onClick={() => { setBatchDeleteMode(false); setSelectedRecordings(new Set()); }} sx={{ fontSize: '0.7rem' }}>Cancel</Button>
+                    <Button size="small" variant="outlined" onClick={() => { setBatchDeleteMode(false); setSelectedRecordings(new Set()); }} sx={{ fontSize: '0.7rem' }}>{t('deviceDetail.cancel')}</Button>
                   </Box>
                 ) : (
-                  <Button size="small" variant="outlined" color="error" onClick={() => setBatchDeleteMode(true)} sx={{ fontSize: '0.7rem' }}>Batch Delete</Button>
+                  <Button size="small" variant="outlined" color="error" onClick={() => setBatchDeleteMode(true)} sx={{ fontSize: '0.7rem' }}>{t('deviceDetail.batchDelete')}</Button>
                 )
               )}
             </Box>
@@ -851,48 +851,64 @@ export default function DeviceDetailPage() {
           {isRecordingsLoading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: 4, border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
               <CircularProgress size={24} />
-              <Typography variant="body2" sx={{ ml: 2, color: 'text.secondary' }}>Loading recordings...</Typography>
+              <Typography variant="body2" sx={{ ml: 2, color: 'text.secondary' }}>{t('deviceDetail.loadingRecordings')}</Typography>
             </Box>
           ) : (recordings as any[]).length === 0 ? (
             <Paper elevation={0} sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
-              <Typography variant="body2" color="text.secondary">No recordings yet. Configure MixMonitor on Asterisk to enable automatic recording.</Typography>
+              <Typography variant="body2" color="text.secondary">{t('deviceDetail.noRecordings')}</Typography>
             </Paper>
           ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
               {(recordings as any[]).map((rec: any) => (
-                <Paper key={rec.id} elevation={0} onClick={() => batchDeleteMode && setSelectedRecordings(p => { const n = new Set(p); n.has(rec.id) ? n.delete(rec.id) : n.add(rec.id); return n; })} sx={{ p: { xs: 1.5, sm: 2 }, border: '2px solid', borderColor: batchDeleteMode && selectedRecordings.has(rec.id) ? 'error.main' : rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: batchDeleteMode && selectedRecordings.has(rec.id) ? 'rgba(239,68,68,0.05)' : 'background.paper', cursor: batchDeleteMode ? 'pointer' : 'default', transition: 'all 0.2s ease', '&:hover': { borderColor: batchDeleteMode ? 'error.main' : 'rgba(255,255,255,0.15)' } }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                      <Chip label={rec.status} size="small" color={rec.status === 'Completed' ? 'success' : rec.status === 'Recording' ? 'warning' : 'error'} sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
-                      <Typography variant="body2" sx={{ fontWeight: 600, fontSize: { xs: '0.8rem', sm: '0.875rem' } }}>{rec.phoneNumber}</Typography>
-                      <Typography variant="caption" color="text.secondary">{rec.direction}</Typography>
-                      {rec.maxBer !== undefined && rec.maxBer !== null && (
+                <Paper key={rec.id} elevation={0} onClick={() => batchDeleteMode && setSelectedRecordings(p => { const n = new Set(p); n.has(rec.id) ? n.delete(rec.id) : n.add(rec.id); return n; })} sx={{ border: '1px solid', borderColor: batchDeleteMode && selectedRecordings.has(rec.id) ? 'error.main' : rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: batchDeleteMode && selectedRecordings.has(rec.id) ? 'rgba(239,68,68,0.05)' : rec.status === 'Completed' ? 'linear-gradient(135deg, rgba(34,197,94,0.05) 0%, rgba(34,197,94,0.02) 100%)' : 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)', cursor: batchDeleteMode ? 'pointer' : 'default', transition: 'all 0.2s ease', overflow: 'hidden', '&:hover': { borderColor: batchDeleteMode ? 'error.main' : 'rgba(255,255,255,0.15)' } }}>
+                  <Box sx={{ p: { xs: 1.5, sm: 2 } }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                        <Chip label={rec.status} size="small" color={rec.status === 'Completed' ? 'success' : rec.status === 'Recording' ? 'warning' : 'error'} sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
+                        <Typography variant="body1" sx={{ fontWeight: 600 }}>{rec.phoneNumber}</Typography>
+                        <Typography variant="caption" color="text.secondary">{rec.direction}</Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+                        {rec.status === 'Completed' && (
+                          <IconButton size="small" color="primary" href={api.getRecordingDownloadUrl(rec.id)} download title={t('deviceDetail.recordingsDownload')}>
+                            <DownloadIcon fontSize="small" />
+                          </IconButton>
+                        )}
+                        {canDelete && (
+                          <IconButton size="small" color="error" onClick={() => setConfirmRecordingDelete(rec.id)} disabled={deleteRecordingMutation.isPending}>
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        )}
+                      </Box>
+                    </Box>
+                    {rec.status === 'Completed' && (
+                      <Box sx={{ mb: 1.5 }}>
+                        <AudioPlayerWithControls src={api.getRecordingAudioUrl(rec.id)} />
+                      </Box>
+                    )}
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr' }, gap: 1 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Typography variant="caption" color="text.secondary">📅</Typography>
+                        <Typography variant="caption" color="text.secondary">{new Date(rec.startedAt + (rec.startedAt.includes('Z') ? '' : 'Z')).toLocaleString()}</Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Typography variant="caption" color="text.secondary">⏱️</Typography>
+                        <Typography variant="caption" color="text.secondary">{rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Typography variant="caption" color="text.secondary">💾</Typography>
+                        <Typography variant="caption" color="text.secondary">{rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                        <Typography variant="caption" color="text.secondary">📡</Typography>
+                        <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: '0.65rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.asteriskChannel || '-'}</Typography>
+                      </Box>
+                    </Box>
+                    {rec.maxBer !== undefined && rec.maxBer !== null && (
+                      <Box sx={{ mt: 1 }}>
                         <Chip label={`Max BER: ${rec.maxBer}`} size="small" color={rec.maxBer === 0 ? 'success' : rec.maxBer < 5 ? 'warning' : 'error'} sx={{ fontWeight: 700, fontSize: '0.7rem' }} />
-                      )}
-                    </Box>
-                    <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap' }}>
-                      {rec.status === 'Completed' && (
-                        <IconButton size="small" color="primary" href={api.getRecordingDownloadUrl(rec.id)} download title={t('devices.recordingsDownload') || 'Download'}>
-                          <DownloadIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                      {canDelete && (
-                        <IconButton size="small" color="error" onClick={() => setConfirmRecordingDelete(rec.id)} disabled={deleteRecordingMutation.isPending}>
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                    </Box>
-                  </Box>
-                  {rec.status === 'Completed' && (
-                    <Box sx={{ mb: 1 }}>
-                      <AudioPlayerWithControls src={api.getRecordingAudioUrl(rec.id)} />
-                    </Box>
-                  )}
-                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 0.5, mt: 0.5 }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Date: {new Date(rec.startedAt + (rec.startedAt.includes('Z') ? '' : 'Z')).toLocaleString()}</Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Duration: {rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>Size: {rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: '0.65rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Channel: {rec.asteriskChannel || '-'}</Typography>
+                      </Box>
+                    )}
                   </Box>
                 </Paper>
               ))}
