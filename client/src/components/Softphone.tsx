@@ -81,17 +81,17 @@ export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute,
         }}
       >
         {isListening
-          ? "Escuchando..."
+          ? t('softphone.monitoringAudio')
           : isConnecting
-          ? "Registrando SIP..."
+          ? t('softphone.registeringSip')
           : hasActiveCall
-          ? "Llamada en curso"
-          : "Softphone Registrado"}
+          ? t('dialer.inCall')
+          : t('softphone.registered')}
       </Typography>
 
       {/* Listen button - show when there's an active call (for ATD backend path audio) */}
       {hasActiveCall && onToggleListen && (
-        <Tooltip title={isListening ? "Dejar de escuchar" : "Escuchar llamada"}>
+        <Tooltip title={isListening ? t('softphone.stopListening') : t('softphone.listenCall')}>
           <IconButton
             onClick={onToggleListen}
             size="small"

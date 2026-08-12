@@ -377,9 +377,9 @@ export default function DeviceDetailPage() {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  if (isLoading) return <Box sx={{ p: 3, color: 'text.secondary' }}>Loading device details...</Box>;
-  if (error) return <Box sx={{ p: 3, color: 'error.main' }}>Error loading device details</Box>;
-  if (!data) return <Box sx={{ p: 3, color: 'text.secondary' }}>Device not found</Box>;
+  if (isLoading) return <Box sx={{ p: 3, color: 'text.secondary' }}>{t('deviceDetail.loading')}</Box>;
+  if (error) return <Box sx={{ p: 3, color: 'error.main' }}>{t('deviceDetail.errorLoading')}</Box>;
+  if (!data) return <Box sx={{ p: 3, color: 'text.secondary' }}>{t('deviceDetail.notFound')}</Box>;
 
   return (
     <Box sx={{ px: { xs: 0.5, sm: 2 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 64px)' }}>
@@ -505,11 +505,11 @@ export default function DeviceDetailPage() {
         {/* Right: KPIs + Map - fills remaining space */}
         <Box sx={{ order: { xs: 1, lg: 2 }, flex: 1, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 1.5 }, minWidth: 0 }}>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 1, sm: 1.5 } }}>
-            <StatCard label="Total" value={stats.totalCommands} color="#60a5fa" icon="📊" />
-            <StatCard label="24h" value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
-            <StatCard label="OK" value={stats.successfulCommands} color="#22c55e" icon="✅" />
-            <StatCard label="Fail" value={stats.failedCommands} color="#ef4444" icon="❌" />
-            <StatCard label="Alerts" value={stats.activeIncidents} color="#f97316" icon="⚠️" />
+            <StatCard label={t('stats.total')} value={stats.totalCommands} color="#60a5fa" icon="📊" />
+            <StatCard label={t('stats.last24h')} value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
+            <StatCard label={t('stats.ok')} value={stats.successfulCommands} color="#22c55e" icon="✅" />
+            <StatCard label={t('stats.fail')} value={stats.failedCommands} color="#ef4444" icon="❌" />
+            <StatCard label={t('stats.alerts')} value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
           <Box sx={{ flex: 1, minHeight: 300 }}>
             <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} />
@@ -541,10 +541,10 @@ export default function DeviceDetailPage() {
             },
           }}
         >
-          <Tab label="Overview" />
-          <Tab label="Commands" />
-          <Tab label="Schedule" />
-          <Tab label="Recordings" />
+          <Tab label={t('device.overview')} />
+          <Tab label={t('device.commands')} />
+          <Tab label={t('device.schedule')} />
+          <Tab label={t('device.recordings')} />
         </Tabs>
       </Box>
 
@@ -582,34 +582,34 @@ export default function DeviceDetailPage() {
                     await fetch('/api/devices/' + id + '/refresh-info', { method: 'POST', headers });
       queryClient.invalidateQueries({ queryKey: ['devices', 'details', id] });
                   }} sx={{ fontSize: '0.7rem' }}>
-                    Refresh Info
+                    {t('deviceDetail.refreshInfo')}
                   </Button>
                 )}
               </Box>
-              <InfoRow label="Device Name" value={device.deviceName} />
-              <InfoRow label="Serial Number" value={device.serialNumber} />
-              <InfoRow label="Model" value={device.model} />
-              <InfoRow label="Manufacturer" value={device.manufacturer} />
-              <InfoRow label="Firmware Version" value={device.firmwareVersion} />
-              <InfoRow label="Device Type" value={device.deviceTypeId} />
-              <InfoRow label="Description" value={device.description} />
-              <InfoRow label="Location" value={device.deviceLocation} />
-              <InfoRow label="Adapter" value={device.adapterId} />
+              <InfoRow label={t('deviceDetail.deviceName')} value={device.deviceName} />
+              <InfoRow label={t('deviceDetail.serialNumber')} value={device.serialNumber} />
+              <InfoRow label={t('deviceDetail.model')} value={device.model} />
+              <InfoRow label={t('deviceDetail.manufacturer')} value={device.manufacturer} />
+              <InfoRow label={t('deviceDetail.firmwareVersion')} value={device.firmwareVersion} />
+              <InfoRow label={t('deviceDetail.deviceType')} value={device.deviceTypeId} />
+              <InfoRow label={t('deviceDetail.description')} value={device.description} />
+              <InfoRow label={t('deviceDetail.location')} value={device.deviceLocation} />
+              <InfoRow label={t('deviceDetail.adapter')} value={device.adapterId} />
               <InfoRow label="Last Seen" value={device.lastSeenAt ? new Date(device.lastSeenAt + (device.lastSeenAt.includes('Z') ? '' : 'Z')).toLocaleString() : null} />
               <InfoRow label="Created At" value={new Date(device.createdAt + (device.createdAt.includes('Z') ? '' : 'Z')).toLocaleString()} />
               {/* Auto-detected device identity */}
-              {device.phoneImei && <InfoRow label="IMEI (Phone)" value={device.phoneImei} />}
-              {device.phoneImsi && <InfoRow label="IMSI" value={device.phoneImsi} />}
-              {device.networkOperator && <InfoRow label="Network" value={device.networkOperator} />}
-              {device.deviceModel && <InfoRow label="Phone Model" value={device.deviceModel} />}
-              {device.deviceManufacturer && <InfoRow label="Phone Manufacturer" value={device.deviceManufacturer} />}
+              {device.phoneImei &&               <InfoRow label={t('deviceDetail.imei')} value={device.phoneImei} />}
+              {device.phoneImsi && <InfoRow label={t('deviceDetail.imsi')} value={device.phoneImsi} />}
+              {device.networkOperator && <InfoRow label={t('deviceDetail.network')} value={device.networkOperator} />}
+              {device.deviceModel && <InfoRow label={t('deviceDetail.phoneModel')} value={device.deviceModel} />}
+              {device.deviceManufacturer && <InfoRow label={t('deviceDetail.phoneManufacturer')} value={device.deviceManufacturer} />}
             </Paper>
             <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
               <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
-                📨 {t('device.recentCommands')}
+                📨 {t('deviceDetail.recentCommands')}
               </Typography>
               {recentCommands.length === 0 ? (
-                <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>No commands sent yet.</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>{t('deviceDetail.noCommands')}</Typography>
               ) : (
                 <Box sx={{ maxHeight: 350, overflowY: 'auto' }}>
                   {recentCommands.map((cmd: any) => (
@@ -632,10 +632,10 @@ export default function DeviceDetailPage() {
           {/* Row 2: Telemetry (full width) */}
           <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', mb: 2 }}>
             <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
-              📡 {t('device.recentTelemetry')}
+              📡 {t('deviceDetail.recentTelemetry')}
             </Typography>
             {recentTelemetry.length === 0 ? (
-              <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>No telemetry data yet.</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 2 }}>{t('deviceDetail.noTelemetry')}</Typography>
             ) : (
               <Box sx={{ maxHeight: 400, overflowY: 'auto' }}>
                 <TableContainer>
@@ -666,7 +666,7 @@ export default function DeviceDetailPage() {
           {activeIncidents.length > 0 && (
             <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
               <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
-                🔔 Active Incidents
+                🔔 {t('deviceDetail.activeIncidents')}
               </Typography>
               <Box sx={{ maxHeight: 200, overflowY: 'auto' }}>
                 {activeIncidents.map((inc: any) => (
@@ -693,9 +693,9 @@ export default function DeviceDetailPage() {
         <Box sx={{ maxWidth: 800 }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
-              📅 Scheduled Calls
+              📅 {t('deviceDetail.scheduledCalls')}
             </Typography>
-            {canCreateSchedule && <Button variant="contained" size="small" onClick={() => setShowScheduleForm(!showScheduleForm)} sx={{ borderRadius: 2 }}>{showScheduleForm ? 'Cancel' : '+ New Schedule'}</Button>}
+            {canCreateSchedule && <Button variant="contained" size="small" onClick={() => setShowScheduleForm(!showScheduleForm)} sx={{ borderRadius: 2 }}>{showScheduleForm ? t('deviceDetail.cancel') : t('deviceDetail.newSchedule')}</Button>}
           </Box>
           {showScheduleForm && (
             <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
