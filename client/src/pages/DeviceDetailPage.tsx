@@ -208,6 +208,8 @@ export default function DeviceDetailPage() {
 
   const [showScheduleForm, setShowScheduleForm] = useState(false);
   const [expandedSchedule, setExpandedSchedule] = useState<string | null>(null);
+  const [recordingsPage, setRecordingsPage] = useState(0);
+  const RECORDINGS_PER_PAGE = 15;
   const [scheduleForm, setScheduleForm] = useState<{
     name: string; phoneNumber: string; startDate: string; endDate: string;
     callDurationSeconds: number | string; restDurationSeconds: number | string;
@@ -857,9 +859,32 @@ export default function DeviceDetailPage() {
             <Paper elevation={0} sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
               <Typography variant="body2" color="text.secondary">{t('deviceDetail.noRecordings')}</Typography>
             </Paper>
-          ) : (
+          ) : (() => {
+            const allRecordings = recordings as any[];
+            const totalPages = Math.ceil(allRecordings.length / RECORDINGS_PER_PAGE);
+            const pagedRecordings = allRecordings.slice(recordingsPage * RECORDINGS_PER_PAGE, (recordingsPage + 1) * RECORDINGS_PER_PAGE);
+            return (
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {(recordings as any[]).map((rec: any) => (
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant="caption" color="text.secondary">
+                  {recordingsPage * RECORDINGS_PER_PAGE + 1}-{Math.min((recordingsPage + 1) * RECORDINGS_PER_PAGE, allRecordings.length)} de {allRecordings.length}
+                </Typography>
+                <Box sx={{ display: 'flex', gap: 0.5 }}>
+                  <Button size="small" disabled={recordingsPage === 0} onClick={() => setRecordingsPage(p => p - 1)} sx={{ fontSize: '0.7rem' }}>←</Button>
+                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                    const startPage = Math.max(0, Math.min(recordingsPage - 2, totalPages - 5));
+                    const page = startPage + i;
+                    if (page >= totalPages) return null;
+                    return (
+                      <Button key={page} size="small" variant={page === recordingsPage ? 'contained' : 'outlined'} onClick={() => setRecordingsPage(page)} sx={{ fontSize: '0.7rem', minWidth: 28 }}>
+                        {page + 1}
+                      </Button>
+                    );
+                  })}
+                  <Button size="small" disabled={recordingsPage >= totalPages - 1} onClick={() => setRecordingsPage(p => p + 1)} sx={{ fontSize: '0.7rem' }}>→</Button>
+                </Box>
+              </Box>
+              {pagedRecordings.map((rec: any) => (
                 <Paper key={rec.id} elevation={0} onClick={() => batchDeleteMode && setSelectedRecordings(p => { const n = new Set(p); n.has(rec.id) ? n.delete(rec.id) : n.add(rec.id); return n; })} sx={{ border: '1px solid', borderColor: batchDeleteMode && selectedRecordings.has(rec.id) ? 'error.main' : rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: batchDeleteMode && selectedRecordings.has(rec.id) ? 'rgba(239,68,68,0.05)' : rec.status === 'Completed' ? 'linear-gradient(135deg, rgba(34,197,94,0.05) 0%, rgba(34,197,94,0.02) 100%)' : 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)', cursor: batchDeleteMode ? 'pointer' : 'default', transition: 'all 0.2s ease', overflow: 'hidden', '&:hover': { borderColor: batchDeleteMode ? 'error.main' : 'rgba(255,255,255,0.15)' } }}>
                   <Box sx={{ p: { xs: 1.5, sm: 2 } }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
@@ -912,15 +937,19 @@ export default function DeviceDetailPage() {
                   </Box>
                 </Paper>
               ))}
+              </Box>
             </Box>
-          )}
+            );
+          })()}
         </Box>
       </Box>
 
-      {/* Mobile: Map at the bottom */}
-      <Box sx={{ mb: 2, mt: 1, display: { xs: 'block', lg: 'none' } }}>
-        <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={250} zoom={12} deviceTelemetry={{ rssi: rssi?.value, ber: ber?.value }} />
-      </Box>
+      {/* Mobile: Map at the bottom - only in Overview tab */}
+      {activeTab === 0 && (
+        <Box sx={{ mb: 2, mt: 1, display: { xs: 'block', lg: 'none' } }}>
+          <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={250} zoom={12} deviceTelemetry={{ rssi: rssi?.value, ber: ber?.value }} />
+        </Box>
+      )}
 
       <ConfirmModal open={confirmOpen} title={t("devices.delete")} content={`Are you sure you want to delete device "${device.deviceName}"? This action cannot be undone.`} confirmText={t("devices.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={confirmDelete} onCancel={() => setConfirmOpen(false)} />
       <ConfirmModal open={!!confirmScheduleDelete} title={t("scheduling.delete")} content={t("scheduling.deleteConfirm")} confirmText={t("scheduling.delete")} cancelText={t("rules.cancel")} confirmColor="error" onConfirm={() => { if (confirmScheduleDelete) { deleteScheduleMutation.mutate(confirmScheduleDelete); setConfirmScheduleDelete(null); } }} onCancel={() => setConfirmScheduleDelete(null)} />
