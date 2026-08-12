@@ -40,10 +40,10 @@ export default function ExecutionHistory({ scheduleId, scheduleName }: Execution
   });
 
   return (
-    <Paper elevation={0} sx={{ p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', mt: 2 }}>
+    <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: '0.9rem' }}>
-          📊 {scheduleName}
+          📊 Execution History
         </Typography>
         <Button size="small" onClick={() => setShowStats(!showStats)} sx={{ fontSize: '0.7rem' }}>
           {showStats ? 'Hide Stats' : 'Show Stats'}
@@ -122,6 +122,6 @@ export default function ExecutionHistory({ scheduleId, scheduleName }: Execution
           )}
         </>
       )}
-    </Paper>
+    </Box>
   );
 }
