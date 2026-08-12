@@ -125,9 +125,12 @@ function getSeverityColor(severity: string): any {
 const generateTrendData = () => {
   const data = [];
   let val = 50;
-  for (let i = 1; i <= 24; i++) {
+  const now = new Date();
+  for (let i = 23; i >= 0; i--) {
+    const d = new Date();
+    d.setHours(d.getHours() - i);
     val = Math.max(10, Math.min(100, val + (Math.random() * 40 - 20)));
-    data.push({ time: `${i}:00`, activity: Math.round(val) });
+    data.push({ time: `${d.getHours().toString().padStart(2, '0')}:00`, activity: Math.round(val) });
   }
   return data;
 };
@@ -236,7 +239,7 @@ export default function DashboardPage() {
                 <Box sx={{ height: { xs: 150, sm: 250 }, width: '100%' }}>
                   {summaryLoading ? <Skeleton variant="rectangular" width="100%" height="100%" /> : (
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={hourlyActivity && hourlyActivity.length > 0 ? hourlyActivity.map((h: any) => ({ time: h.Hour, activity: h.Count })) : fallbackTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <AreaChart data={hourlyActivity && hourlyActivity.length > 0 ? hourlyActivity.map((h: any) => { const [hh] = h.Hour.split(':'); const localHour = new Date(); localHour.setUTCHours(parseInt(hh), 0, 0, 0); return { time: localHour.getHours().toString().padStart(2, '0') + ':00', activity: h.Count }; }) : fallbackTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
                           <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor={theme.palette.primary.main} stopOpacity={0.4}/>
