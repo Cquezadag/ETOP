@@ -694,7 +694,7 @@ export default function DeviceDetailPage() {
       </Box>
 
       <Box sx={{ display: activeTab === 2 ? 'block' : 'none' }}>
-        <Box sx={{ maxWidth: 800 }}>
+        <Box sx={{ width: '100%' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
             <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
               📅 {t('deviceDetail.scheduledCalls')}
@@ -702,7 +702,7 @@ export default function DeviceDetailPage() {
             {canCreateSchedule && <Button variant="contained" size="small" onClick={() => setShowScheduleForm(!showScheduleForm)} sx={{ borderRadius: 2 }}>{showScheduleForm ? t('deviceDetail.cancel') : t('deviceDetail.newSchedule')}</Button>}
           </Box>
           {showScheduleForm && (
-            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
+            <Paper elevation={0} sx={{ p: { xs: 2, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', mb: 2 }}>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📅 Scheduled Calls
               </Typography>
@@ -759,11 +759,11 @@ export default function DeviceDetailPage() {
             </Paper>
           )}
           {schedules.length === 0 ? (
-            <Paper sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'divider' }}>
+            <Paper sx={{ p: 4, textAlign: 'center', border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
               <Typography variant="body2" color="text.secondary">No schedules configured. Create one to automate calls.</Typography>
             </Paper>
           ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
               {(schedules as any[]).map((s: any) => (
                 <Paper key={s.id} elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: s.isEnabled ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: s.isEnabled ? 'linear-gradient(135deg, rgba(34,197,94,0.05) 0%, rgba(34,197,94,0.02) 100%)' : 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)', transition: 'all 0.2s ease', '&:hover': { borderColor: s.isEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(255,255,255,0.15)' } }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: 1 }}>
