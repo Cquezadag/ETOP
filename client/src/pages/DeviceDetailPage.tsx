@@ -858,7 +858,7 @@ export default function DeviceDetailPage() {
               <Typography variant="body2" color="text.secondary">{t('deviceDetail.noRecordings')}</Typography>
             </Paper>
           ) : (
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               {(recordings as any[]).map((rec: any) => (
                 <Paper key={rec.id} elevation={0} onClick={() => batchDeleteMode && setSelectedRecordings(p => { const n = new Set(p); n.has(rec.id) ? n.delete(rec.id) : n.add(rec.id); return n; })} sx={{ border: '1px solid', borderColor: batchDeleteMode && selectedRecordings.has(rec.id) ? 'error.main' : rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: batchDeleteMode && selectedRecordings.has(rec.id) ? 'rgba(239,68,68,0.05)' : rec.status === 'Completed' ? 'linear-gradient(135deg, rgba(34,197,94,0.05) 0%, rgba(34,197,94,0.02) 100%)' : 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)', cursor: batchDeleteMode ? 'pointer' : 'default', transition: 'all 0.2s ease', overflow: 'hidden', '&:hover': { borderColor: batchDeleteMode ? 'error.main' : 'rgba(255,255,255,0.15)' } }}>
                   <Box sx={{ p: { xs: 1.5, sm: 2 } }}>
