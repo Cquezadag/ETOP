@@ -455,7 +455,7 @@ export default function DeviceDetailPage() {
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: { xs: 1.5, lg: 2 }, mb: 1.5, alignItems: { lg: 'stretch' }, flex: 1 }}>
 
         {/* Left: Dialpad */}
-        <Box sx={{ order: { xs: 1, lg: 1 }, flex: { lg: '0 0 300px' } }}>
+        <Box sx={{ order: { xs: 2, lg: 1 }, flex: { lg: '0 0 300px' } }}>
           <Dialpad
             phoneNumber={phoneNumber}
             setPhoneNumber={setPhoneNumber}
@@ -504,8 +504,8 @@ export default function DeviceDetailPage() {
           </Box>
         </Box>
 
-        {/* Right: KPIs + Map - fills remaining space */}
-        <Box sx={{ order: { xs: 3, lg: 2 }, flex: 1, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 1.5 }, minWidth: 0 }}>
+        {/* Right: KPIs - fills remaining space */}
+        <Box sx={{ order: { xs: 1, lg: 2 }, flex: 1, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 1.5 }, minWidth: 0 }}>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(5, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 0.5, sm: 1.5 } }}>
             <StatCard label={t('stats.total')} value={stats.totalCommands} color="#60a5fa" icon="📊" />
             <StatCard label={t('stats.last24h')} value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
@@ -513,10 +513,16 @@ export default function DeviceDetailPage() {
             <StatCard label={t('stats.fail')} value={stats.failedCommands} color="#ef4444" icon="❌" />
             <StatCard label={t('stats.alerts')} value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
-          <Box sx={{ height: { xs: 250, sm: 300 }, minHeight: { xs: 250, sm: 300 } }}>
-            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={250} zoom={12} />
+          {/* Desktop: map next to dialpad */}
+          <Box sx={{ flex: 1, minHeight: 300, display: { xs: 'none', lg: 'block' } }}>
+            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} />
           </Box>
         </Box>
+      </Box>
+
+      {/* Mobile: Map below dialpad, above tabs */}
+      <Box sx={{ display: { xs: 'block', lg: 'none' }, mb: 2 }}>
+        <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={250} zoom={12} />
       </Box>
 
       {/* Tabs */}
