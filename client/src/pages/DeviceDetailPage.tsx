@@ -78,7 +78,7 @@ function StatCard({ label, value, color, icon }: { label: string; value: number 
     <Paper
       elevation={0}
       sx={{
-        p: { xs: '2px 4px', sm: 1 },
+        p: { xs: 0.5, sm: 1 },
         textAlign: 'center',
         border: '1px solid',
         borderColor: `${color}30`,
@@ -95,9 +95,9 @@ function StatCard({ label, value, color, icon }: { label: string; value: number 
         },
       }}
     >
-      {icon && <Typography sx={{ fontSize: { xs: '0.6rem', sm: '1rem' }, mb: 0, display: { xs: 'none', sm: 'block' } }}>{icon}</Typography>}
-      <Typography variant="body1" sx={{ fontWeight: 800, color, fontSize: { xs: '0.75rem', sm: '1.1rem' }, lineHeight: 1.2 }}>{value}</Typography>
-      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.4rem', sm: '0.6rem' }, fontWeight: 500, textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</Typography>
+      {icon && <Typography sx={{ fontSize: { xs: '0.85rem', sm: '1rem' }, mb: 0 }}>{icon}</Typography>}
+      <Typography variant="body1" sx={{ fontWeight: 800, color, fontSize: { xs: '1rem', sm: '1.1rem' }, lineHeight: 1.2 }}>{value}</Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.55rem', sm: '0.6rem' }, fontWeight: 500, textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</Typography>
     </Paper>
   );
 }
@@ -513,8 +513,8 @@ export default function DeviceDetailPage() {
             <StatCard label={t('stats.fail')} value={stats.failedCommands} color="#ef4444" icon="❌" />
             <StatCard label={t('stats.alerts')} value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
-          <Box sx={{ flex: 1, minHeight: { xs: 200, lg: 300 } }}>
-            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} />
+          <Box sx={{ height: { xs: 250, sm: 300 }, minHeight: { xs: 250, sm: 300 } }}>
+            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={250} zoom={12} />
           </Box>
         </Box>
       </Box>
