@@ -53,7 +53,7 @@ export default function ExecutionHistory({ scheduleId, scheduleName }: Execution
       {/* Stats */}
       <Collapse in={showStats}>
         {stats && (
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 2, mb: 2, p: 1.5, bgcolor: 'action.hover', borderRadius: 2 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)' }, gap: 2, mb: 2, p: 1.5, bgcolor: 'action.hover', borderRadius: 2 }}>
             <Box sx={{ textAlign: 'center' }}>
               <Typography variant="h6" sx={{ fontWeight: 700, color: 'primary.main' }}>{stats.totalExecutions}</Typography>
               <Typography variant="caption" color="text.secondary">Total</Typography>

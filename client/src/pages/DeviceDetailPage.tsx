@@ -767,29 +767,22 @@ export default function DeviceDetailPage() {
               <Typography variant="body2" color="text.secondary">No schedules configured. Create one to automate calls.</Typography>
             </Paper>
           ) : (
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
               {(schedules as any[]).map((s: any) => {
                 const isExpanded = expandedSchedule === s.id;
                 return (
                   <Paper key={s.id} elevation={0} sx={{ border: '1px solid', borderColor: s.isEnabled ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: s.isEnabled ? 'linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(34,197,94,0.02) 100%)' : 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)', transition: 'all 0.2s ease', overflow: 'hidden', '&:hover': { borderColor: s.isEnabled ? 'rgba(34,197,94,0.5)' : 'rgba(255,255,255,0.15)' } }}>
                     {/* Header - clickable to expand */}
                     <Box onClick={() => setExpandedSchedule(isExpanded ? null : s.id)} sx={{ p: { xs: 1.5, sm: 2 }, cursor: 'pointer' }}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                           <Chip label={s.isEnabled ? 'ACTIVE' : 'PAUSED'} size="small" color={s.isEnabled ? 'success' : 'default'} sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
                           <Typography variant="body1" sx={{ fontWeight: 600 }}>{s.name}</Typography>
-                          <Typography variant="caption" color="text.secondary">{s.phoneNumber}</Typography>
                         </Box>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Box sx={{ display: 'flex', gap: 0.5 }} onClick={(e) => e.stopPropagation()}>
-                            <Button size="small" variant="outlined" onClick={() => { setEditingSchedule(s); setEditForm({ name: s.name, phoneNumber: s.phoneNumber, callDurationSeconds: s.callDurationSeconds, restDurationSeconds: s.restDurationSeconds, activeDays: s.activeDays?.split(',') || ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], dayStartTime: s.dayStartTime || '', dayEndTime: s.dayEndTime || '' }); }} sx={{ fontSize: '0.7rem' }}>Edit</Button>
-                            <Button size="small" variant="outlined" color={s.isEnabled ? 'warning' : 'success'} onClick={() => toggleScheduleMutation.mutate(s.id)} sx={{ fontSize: '0.7rem' }}>{s.isEnabled ? 'Pause' : 'Resume'}</Button>
-                            {canDelete && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmScheduleDelete(s.id)} sx={{ fontSize: '0.7rem' }}>Delete</Button>}
-                          </Box>
-                          <IconButton size="small">{isExpanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}</IconButton>
-                        </Box>
+                        <IconButton size="small" sx={{ flexShrink: 0 }}>{isExpanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}</IconButton>
                       </Box>
-                      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 1 }}>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>{s.phoneNumber}</Typography>
+                      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(2, 1fr)' }, gap: 1, mb: 1 }}>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                           <Typography variant="caption" color="text.secondary">📅</Typography>
                           <Typography variant="caption" color="text.secondary">{s.startDate?.split('T')[0]} → {s.endDate?.split('T')[0]}</Typography>
@@ -807,9 +800,14 @@ export default function DeviceDetailPage() {
                           <Typography variant="caption" color="text.secondary">{s.dayStartTime && s.dayEndTime ? `${s.dayStartTime} - ${s.dayEndTime}` : 'All day'}</Typography>
                         </Box>
                       </Box>
-                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1, fontSize: '0.7rem' }}>
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5, fontSize: '0.7rem' }}>
                         Days: {s.activeDays} {s.nextCallAt && `| Next: ${new Date(s.nextCallAt).toLocaleString()}`}
                       </Typography>
+                      <Box sx={{ display: 'flex', gap: 0.5 }} onClick={(e) => e.stopPropagation()}>
+                        <Button size="small" variant="outlined" onClick={() => { setEditingSchedule(s); setEditForm({ name: s.name, phoneNumber: s.phoneNumber, callDurationSeconds: s.callDurationSeconds, restDurationSeconds: s.restDurationSeconds, activeDays: s.activeDays?.split(',') || ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], dayStartTime: s.dayStartTime || '', dayEndTime: s.dayEndTime || '' }); }} sx={{ fontSize: '0.7rem' }}>Edit</Button>
+                        <Button size="small" variant="outlined" color={s.isEnabled ? 'warning' : 'success'} onClick={() => toggleScheduleMutation.mutate(s.id)} sx={{ fontSize: '0.7rem' }}>{s.isEnabled ? 'Pause' : 'Resume'}</Button>
+                        {canDelete && <Button size="small" variant="outlined" color="error" onClick={() => setConfirmScheduleDelete(s.id)} sx={{ fontSize: '0.7rem' }}>Delete</Button>}
+                      </Box>
                     </Box>
                     {/* Execution History - expandable */}
                     <Collapse in={isExpanded} timeout="auto">
