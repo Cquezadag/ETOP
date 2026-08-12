@@ -78,7 +78,7 @@ function StatCard({ label, value, color, icon }: { label: string; value: number 
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 0.5, sm: 1 },
+        p: { xs: '2px 4px', sm: 1 },
         textAlign: 'center',
         border: '1px solid',
         borderColor: `${color}30`,
@@ -86,6 +86,8 @@ function StatCard({ label, value, color, icon }: { label: string; value: number 
         background: `linear-gradient(135deg, ${color}08 0%, ${color}03 100%)`,
         transition: 'all 0.2s ease-in-out',
         cursor: 'pointer',
+        minWidth: 0,
+        overflow: 'hidden',
         '&:hover': {
           transform: 'translateY(-1px)',
           boxShadow: `0 4px 12px ${color}20`,
@@ -93,9 +95,9 @@ function StatCard({ label, value, color, icon }: { label: string; value: number 
         },
       }}
     >
-      {icon && <Typography sx={{ fontSize: { xs: '0.75rem', sm: '1rem' }, mb: 0 }}>{icon}</Typography>}
-      <Typography variant="body1" sx={{ fontWeight: 800, color, fontSize: { xs: '0.85rem', sm: '1.1rem' } }}>{value}</Typography>
-      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.5rem', sm: '0.6rem' }, fontWeight: 500, textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</Typography>
+      {icon && <Typography sx={{ fontSize: { xs: '0.6rem', sm: '1rem' }, mb: 0, display: { xs: 'none', sm: 'block' } }}>{icon}</Typography>}
+      <Typography variant="body1" sx={{ fontWeight: 800, color, fontSize: { xs: '0.75rem', sm: '1.1rem' }, lineHeight: 1.2 }}>{value}</Typography>
+      <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.4rem', sm: '0.6rem' }, fontWeight: 500, textTransform: 'uppercase', letterSpacing: 0.3 }}>{label}</Typography>
     </Paper>
   );
 }
@@ -453,7 +455,7 @@ export default function DeviceDetailPage() {
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: { xs: 1.5, lg: 2 }, mb: 1.5, alignItems: { lg: 'stretch' }, flex: 1 }}>
 
         {/* Left: Dialpad */}
-        <Box sx={{ order: { xs: 2, lg: 1 }, flex: { lg: '0 0 300px' } }}>
+        <Box sx={{ order: { xs: 1, lg: 1 }, flex: { lg: '0 0 300px' } }}>
           <Dialpad
             phoneNumber={phoneNumber}
             setPhoneNumber={setPhoneNumber}
@@ -503,15 +505,15 @@ export default function DeviceDetailPage() {
         </Box>
 
         {/* Right: KPIs + Map - fills remaining space */}
-        <Box sx={{ order: { xs: 1, lg: 2 }, flex: 1, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 1.5 }, minWidth: 0 }}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 1, sm: 1.5 } }}>
+        <Box sx={{ order: { xs: 3, lg: 2 }, flex: 1, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 1.5 }, minWidth: 0 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(5, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 0.5, sm: 1.5 } }}>
             <StatCard label={t('stats.total')} value={stats.totalCommands} color="#60a5fa" icon="📊" />
             <StatCard label={t('stats.last24h')} value={stats.commandsLast24h} color="#a78bfa" icon="⏱️" />
             <StatCard label={t('stats.ok')} value={stats.successfulCommands} color="#22c55e" icon="✅" />
             <StatCard label={t('stats.fail')} value={stats.failedCommands} color="#ef4444" icon="❌" />
             <StatCard label={t('stats.alerts')} value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
-          <Box sx={{ flex: 1, minHeight: 300 }}>
+          <Box sx={{ flex: 1, minHeight: { xs: 200, lg: 300 } }}>
             <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} />
           </Box>
         </Box>
