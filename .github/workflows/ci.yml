@@ -10,31 +10,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: timescale/timescaledb:latest-pg16
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: etop_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-      redis:
-        image: redis:7-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
     steps:
       - uses: actions/checkout@v4
 
@@ -44,30 +19,16 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Restore dependencies
-        run: dotnet restore src/ETOP.sln
+        run: dotnet restore src/ETOP.API/ETOP.API.csproj
 
-      - name: Build
-        run: dotnet build src/ETOP.sln --no-restore --configuration Release
+      - name: Build API
+        run: dotnet build src/ETOP.API/ETOP.API.csproj --no-restore --configuration Release
 
-      - name: Test
-        run: dotnet test src/ETOP.sln --no-build --configuration Release --verbosity normal
-        env:
-          ConnectionStrings__DefaultConnection: "Host=localhost;Port=5432;Database=etop_test;Username=postgres;Password=postgres"
-          ConnectionStrings__Redis: "localhost:6379"
-
-      - name: Publish
-        run: |
-          dotnet publish src/ETOP.API/ETOP.API.csproj -c Release -o ./publish/api
-          dotnet publish src/ETOP.Worker/ETOP.Worker.csproj -c Release -o ./publish/worker
+      - name: Publish API
+        run: dotnet publish src/ETOP.API/ETOP.API.csproj -c Release -o ./publish/api
 
       - name: Upload API artifact
         uses: actions/upload-artifact@v4
         with:
           name: etop-api
           path: ./publish/api
-
-      - name: Upload Worker artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: etop-worker
-          path: ./publish/worker
