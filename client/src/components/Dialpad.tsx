@@ -69,21 +69,19 @@ export default function Dialpad({
 
   const dialpadContent = (
     <Box sx={{ animation: 'slide-up 0.2s ease' }}>
-      {/* Active call indicator */}
-      {isInCall && (
-        <Box sx={{ textAlign: 'center', mb: 2 }}>
-          <Chip
-            icon={<FiberManualRecordIcon sx={{ color: 'success.main', animation: 'pulse-glow 2s ease-in-out infinite' }} />}
-            label={`${t('dialer.inCall')}${currentPhoneNumber ? ` ${currentPhoneNumber}` : ''}`}
-            color="success"
-            variant="outlined"
-            sx={{ fontWeight: 600, px: 1 }}
-          />
-          <Typography variant="h5" sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'success.main', mt: 1 }}>
-            {formatDuration(callDuration)}
-          </Typography>
-        </Box>
-      )}
+      {/* Active call indicator - always reserved space */}
+      <Box sx={{ textAlign: 'center', mb: 2, height: 72, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: isInCall ? 1 : 0, transition: 'opacity 0.3s ease' }}>
+        <Chip
+          icon={<FiberManualRecordIcon sx={{ color: 'success.main', animation: isInCall ? 'pulse-glow 2s ease-in-out infinite' : 'none' }} />}
+          label={`${t('dialer.inCall')}${currentPhoneNumber ? ` ${currentPhoneNumber}` : ''}`}
+          color="success"
+          variant="outlined"
+          sx={{ fontWeight: 600, px: 1 }}
+        />
+        <Typography variant="h5" sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'success.main', mt: 1 }}>
+          {isInCall ? formatDuration(callDuration) : '00:00'}
+        </Typography>
+      </Box>
 
       {/* Phone number display */}
       <Paper variant="outlined" sx={{ p: 1.5, mb: 2, textAlign: 'right', minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', borderRadius: 3, borderColor: 'rgba(255,255,255,0.1)', background: 'rgba(255,255,255,0.03)' }}>
