@@ -35,6 +35,14 @@ export function useDeviceDetails(id: string) {
   });
 }
 
+export function useHourlyActivity() {
+  return useQuery({
+    queryKey: ['dashboard', 'activity'],
+    queryFn: () => api.getHourlyActivity(),
+    refetchInterval: 60000,
+  });
+}
+
 export function useAlerts() {
   return useQuery({
     queryKey: ['alerts', 'active'],

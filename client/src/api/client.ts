@@ -57,6 +57,9 @@ export const api = {
   getActiveIncidents: () =>
     fetchJson<Incident[]>('/dashboard/incidents'),
 
+  getHourlyActivity: () =>
+    fetchJson<{ Hour: string; Count: number }[]>('/dashboard/activity'),
+
   getDeviceTelemetrySummary: (deviceId: string) =>
     fetchJson<any[]>(`/dashboard/telemetry/${deviceId}`),
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../auth/AuthContext';
-import { useDashboardSummary, useAlerts, useAlertStats, useAcknowledgeAlert } from '../hooks/useDashboard';
+import { useDashboardSummary, useAlerts, useAlertStats, useAcknowledgeAlert, useHourlyActivity } from '../hooks/useDashboard';
 import { useDevices, useGlobalActiveCall } from '../hooks/useDevices';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, AreaChart, Area, XAxis, YAxis, CartesianGrid } from 'recharts';
 import RadarMap from '../components/RadarMap';
@@ -131,7 +131,7 @@ const generateTrendData = () => {
   }
   return data;
 };
-const trendData = generateTrendData();
+const fallbackTrendData = generateTrendData();
 
 export default function DashboardPage() {
   const { t } = useTranslation();
@@ -144,6 +144,7 @@ export default function DashboardPage() {
   const { data: stats } = useAlertStats();
   const { data: devicesRes, isLoading: devicesLoading } = useDevices();
   const { data: activeCall } = useGlobalActiveCall();
+  const { data: hourlyActivity } = useHourlyActivity();
   const acknowledgeAlert = useAcknowledgeAlert();
 
   const [welcomeOpen, setWelcomeOpen] = React.useState(() => !sessionStorage.getItem('welcomed'));
@@ -235,7 +236,7 @@ export default function DashboardPage() {
                 <Box sx={{ height: { xs: 150, sm: 250 }, width: '100%' }}>
                   {summaryLoading ? <Skeleton variant="rectangular" width="100%" height="100%" /> : (
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={summary?.totalDevices === 0 ? trendData.map(d => ({...d, activity: 0})) : trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <AreaChart data={hourlyActivity && hourlyActivity.length > 0 ? hourlyActivity.map((h: any) => ({ time: h.Hour, activity: h.Count })) : fallbackTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
                           <linearGradient id="colorActivity" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor={theme.palette.primary.main} stopOpacity={0.4}/>
@@ -260,8 +261,11 @@ export default function DashboardPage() {
               <CardContent>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: { xs: 1, sm: 3 } }}>
                   <Typography variant="h6" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1, fontSize: { xs: '0.85rem', sm: '1.1rem' } }}>
-                    <NotificationsActiveIcon color="warning" sx={{ fontSize: { xs: 18, sm: 24 } }} /> {t("dashboard.activeAlerts")}
+                    <TrendingUpIcon color="primary" sx={{ fontSize: { xs: 18, sm: 24 } }} /> {t('dashboard.networkActivity')}
                   </Typography>
+                  {(!hourlyActivity || hourlyActivity.length === 0) && (
+                    <Typography variant="caption" color="text.secondary" sx={{ fontStyle: 'italic' }}>Demo Data</Typography>
+                  )}
                   {stats && (
                     <Chip label={`${stats.totalActive} ${t("dashboard.active")}`} color="error" variant="outlined" sx={{ fontWeight: 700 }} />
                   )}
