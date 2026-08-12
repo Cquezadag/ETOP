@@ -92,6 +92,8 @@ const en = {
       poor: "Poor",
       noSignal: "No Signal"
     },
+    networkActivity: "Network Activity Trend",
+    deviceDistribution: "Device Distribution",
     actions: {
       device: "Device",
       ack: "Ack",
@@ -390,6 +392,8 @@ const es = {
       poor: "Mala",
       noSignal: "Sin Señal"
     },
+    networkActivity: "Actividad de Red",
+    deviceDistribution: "Distribución de Dispositivos",
     actions: {
       device: "Dispositivo",
       ack: "Reconocer",

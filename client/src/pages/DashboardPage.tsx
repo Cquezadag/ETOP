@@ -75,19 +75,19 @@ const GlassCard = ({ children, sx = {}, onClick }: any) => {
 function DeviceStatusCard({ label, value, color, gradient, icon, onClick, loading }: any) {
   return (
     <GlassCard onClick={onClick}>
-      <CardContent sx={{ position: 'relative', overflow: 'hidden', p: { xs: 1, sm: 2 }, '&:last-child': { pb: { xs: 1, sm: 2 } } }}>
+      <CardContent sx={{ position: 'relative', overflow: 'hidden', p: { xs: '4px 8px', sm: 2 }, '&:last-child': { pb: { xs: '4px 8px', sm: 2 } } }}>
         <Box sx={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 0.5 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: { xs: '0.6rem', sm: '0.7rem' } }}>{label}</Typography>
-            <Box sx={{ color: color, display: 'flex', opacity: 0.8, transform: 'scale(0.85)', transformOrigin: 'top right' }}>{icon}</Box>
+            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: { xs: '0.55rem', sm: '0.7rem' } }}>{label}</Typography>
+            <Box sx={{ color: color, display: 'flex', opacity: 0.8, transform: 'scale(0.7)', transformOrigin: 'top right' }}>{icon}</Box>
           </Box>
           {loading ? (
-            <Skeleton variant="text" width={60} height={40} />
+            <Skeleton variant="text" width={60} height={30} />
           ) : (
-            <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1, fontSize: { xs: '1.25rem', sm: '2.125rem' } }}>{value}</Typography>
+            <Typography variant="h4" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1, fontSize: { xs: '1.1rem', sm: '2.125rem' } }}>{value}</Typography>
           )}
         </Box>
-        <Box sx={{ position: 'absolute', right: { xs: -40, sm: -20 }, bottom: { xs: -40, sm: -20 }, width: { xs: 60, sm: 80 }, height: { xs: 60, sm: 80 }, borderRadius: '50%', background: gradient, opacity: 0.15, filter: 'blur(15px)', zIndex: 0 }} />
+        <Box sx={{ position: 'absolute', right: { xs: -30, sm: -20 }, bottom: { xs: -30, sm: -20 }, width: { xs: 50, sm: 80 }, height: { xs: 50, sm: 80 }, borderRadius: '50%', background: gradient, opacity: 0.15, filter: 'blur(15px)', zIndex: 0 }} />
       </CardContent>
     </GlassCard>
   );
@@ -190,7 +190,7 @@ export default function DashboardPage() {
         </Alert>
       </Snackbar>
 
-      <Box component={motion.div} variants={itemVariants} sx={{ display: 'grid', gap: { xs: 1, sm: 3 }, gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: { xs: 2, sm: 5 }, mt: { xs: 1, sm: 0 } }}>
+      <Box component={motion.div} variants={itemVariants} sx={{ display: 'grid', gap: { xs: 0.5, sm: 3 }, gridTemplateColumns: { xs: 'repeat(5, 1fr)', sm: '1fr 1fr', lg: 'repeat(5, 1fr)' }, mb: { xs: 1, sm: 5 }, mt: { xs: 1, sm: 0 } }}>
         <DeviceStatusCard loading={summaryLoading} label={t("dashboard.totalDevices")} value={summary?.totalDevices ?? 0} color={theme.palette.primary.main} gradient="linear-gradient(135deg, #60a5fa, #a78bfa)" icon={<RouterIcon />} onClick={() => navigate('/devices')} />
         <DeviceStatusCard loading={summaryLoading} label={t("dashboard.online")} value={summary?.onlineDevices ?? 0} color={theme.palette.success.main} gradient="linear-gradient(135deg, #34d399, #10b981)" icon={<CheckCircleIcon />} onClick={() => navigate('/devices?status=Online')} />
         <DeviceStatusCard loading={summaryLoading} label={t("dashboard.warning")} value={summary?.warningDevices ?? 0} color={theme.palette.warning.main} gradient="linear-gradient(135deg, #fbbf24, #f59e0b)" icon={<WarningIcon />} onClick={() => navigate('/devices?status=Degraded')} />
@@ -198,20 +198,20 @@ export default function DashboardPage() {
         <DeviceStatusCard loading={summaryLoading} label={t("dashboard.maintenance")} value={summary?.maintenanceDevices ?? 0} color={theme.palette.info.main} gradient="linear-gradient(135deg, #38bdf8, #0ea5e9)" icon={<BuildIcon />} onClick={() => navigate('/devices?status=Maintenance')} />
       </Box>
 
-      <Box sx={{ display: 'grid', gap: 3, gridTemplateColumns: { xs: '1fr', lg: '2fr 1fr' }, mb: 4 }}>
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <Box sx={{ display: 'grid', gap: { xs: 1.5, sm: 3 }, gridTemplateColumns: { xs: '1fr', lg: '2fr 1fr' }, mb: { xs: 2, sm: 4 } }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, sm: 3 } }}>
           <motion.div variants={itemVariants}>
             <GlassCard>
               <CardContent sx={{ p: 0, '&:last-child': { pb: 0 } }}>
-                <Box sx={{ p: 2, pb: 1, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <MapIcon color="primary" /> 
-                  <Typography variant="h6" sx={{ fontWeight: 700 }}>{t('dashboard.satelliteRadar')}</Typography>
+                <Box sx={{ p: { xs: 1, sm: 2 }, pb: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <MapIcon color="primary" sx={{ fontSize: { xs: 18, sm: 24 } }} /> 
+                  <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '0.85rem', sm: '1.1rem' } }}>{t('dashboard.satelliteRadar')}</Typography>
                 </Box>
-                <Box sx={{ height: 300, width: '100%', bgcolor: '#0b0f19' }}>
+                <Box sx={{ height: { xs: 200, sm: 300 }, width: '100%', bgcolor: '#0b0f19' }}>
                   {devicesLoading ? (
                     <Skeleton variant="rectangular" width="100%" height="100%" sx={{ bgcolor: 'rgba(255,255,255,0.05)' }} />
                   ) : (
-                    <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={300} center={mapCenter} zoom={mapZoom} />
+                    <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={200} center={mapCenter} zoom={mapZoom} />
                   )}
                 </Box>
               </CardContent>
@@ -221,10 +221,10 @@ export default function DashboardPage() {
           <motion.div variants={itemVariants}>
             <GlassCard>
               <CardContent>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 3, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <TrendingUpIcon color="primary" /> Network Activity Trend
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: { xs: 1, sm: 3 }, display: 'flex', alignItems: 'center', gap: 1, fontSize: { xs: '0.85rem', sm: '1.1rem' } }}>
+                  <TrendingUpIcon color="primary" sx={{ fontSize: { xs: 18, sm: 24 } }} /> {t('dashboard.networkActivity')}
                 </Typography>
-                <Box sx={{ height: 250, width: '100%' }}>
+                <Box sx={{ height: { xs: 150, sm: 250 }, width: '100%' }}>
                   {summaryLoading ? <Skeleton variant="rectangular" width="100%" height="100%" /> : (
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={summary?.totalDevices === 0 ? trendData.map(d => ({...d, activity: 0})) : trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -250,9 +250,9 @@ export default function DashboardPage() {
           <motion.div variants={itemVariants}>
             <GlassCard>
               <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <NotificationsActiveIcon color="warning" /> {t("dashboard.activeAlerts")}
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: { xs: 1, sm: 3 } }}>
+                  <Typography variant="h6" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1, fontSize: { xs: '0.85rem', sm: '1.1rem' } }}>
+                    <NotificationsActiveIcon color="warning" sx={{ fontSize: { xs: 18, sm: 24 } }} /> {t("dashboard.activeAlerts")}
                   </Typography>
                   {stats && (
                     <Chip label={`${stats.totalActive} ${t("dashboard.active")}`} color="error" variant="outlined" sx={{ fontWeight: 700 }} />
@@ -307,14 +307,14 @@ export default function DashboardPage() {
           </motion.div>
         </Box>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 1.5, sm: 3 } }}>
           <motion.div variants={itemVariants}>
             <GlassCard>
               <CardContent>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <PieChartIcon color="primary" /> Device Distribution
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: { xs: 1, sm: 2 }, display: 'flex', alignItems: 'center', gap: 1, fontSize: { xs: '0.85rem', sm: '1.1rem' } }}>
+                  <PieChartIcon color="primary" sx={{ fontSize: { xs: 18, sm: 24 } }} /> {t('dashboard.deviceDistribution')}
                 </Typography>
-                <Box sx={{ height: 220, position: 'relative' }}>
+                <Box sx={{ height: { xs: 150, sm: 220 }, position: 'relative' }}>
                   {summaryLoading ? <Skeleton variant="circular" width={200} height={200} sx={{ mx: 'auto' }} /> : (
                     deviceData.every(d => d.value === 0) ? (
                       <Box sx={{ display: 'flex', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
@@ -345,8 +345,8 @@ export default function DashboardPage() {
           <motion.div variants={itemVariants}>
             <GlassCard>
               <CardContent>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                  <SignalCellularAltIcon color="primary" /> {t("dashboard.signalQuality")}
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: { xs: 1, sm: 2 }, display: 'flex', alignItems: 'center', gap: 1, fontSize: { xs: '0.85rem', sm: '1.1rem' } }}>
+                  <SignalCellularAltIcon color="primary" sx={{ fontSize: { xs: 18, sm: 24 } }} /> {t("dashboard.signalQuality")}
                 </Typography>
                 {summaryLoading ? (
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
