@@ -27,34 +27,39 @@ function MapUpdater({ activeCall, devices, defaultCenter, defaultZoom }: any) {
   const hasInitializedRef = useRef(false);
 
   useEffect(() => {
-    // 1. If there's an active call and we haven't centered on it yet
-    if (activeCall?.isActive && activeCall?.deviceId) {
-      if (lastActiveCallRef.current !== activeCall.deviceId) {
-        const callDevice = devices.find((d: any) => d.id === activeCall.deviceId);
-        if (callDevice && callDevice.lat && callDevice.lng) {
-          map.flyTo([callDevice.lat, callDevice.lng], 6, { animate: true, duration: 1.5 });
-          lastActiveCallRef.current = activeCall.deviceId;
-          hasInitializedRef.current = true;
-        }
-      }
-    } 
-    // 2. If call ends, clear the ref
-    else {
-      lastActiveCallRef.current = null;
-      
-      // 3. If there is exactly one device, center on it once
-      if (devices.length === 1 && devices[0].lat && devices[0].lng) {
-        if (lastSingleDeviceRef.current !== devices[0].id) {
-          map.setView([devices[0].lat, devices[0].lng], defaultZoom || 10);
-          lastSingleDeviceRef.current = devices[0].id;
-          hasInitializedRef.current = true;
+    try {
+      // 1. If there's an active call and we haven't centered on it yet
+      if (activeCall?.isActive && activeCall?.deviceId) {
+        if (lastActiveCallRef.current !== activeCall.deviceId) {
+          const callDevice = devices.find((d: any) => d.id === activeCall.deviceId);
+          if (callDevice && typeof callDevice.lat === 'number' && typeof callDevice.lng === 'number' && !isNaN(callDevice.lat) && !isNaN(callDevice.lng) && callDevice.lat !== 0 && callDevice.lng !== 0) {
+            map.flyTo([callDevice.lat, callDevice.lng], 6, { animate: true, duration: 1.5 });
+            lastActiveCallRef.current = activeCall.deviceId;
+            hasInitializedRef.current = true;
+          }
         }
       } 
-      // 4. Default initialization center (if no call and not single device)
-      else if (!hasInitializedRef.current && defaultCenter) {
-        map.setView(defaultCenter, defaultZoom || 2);
-        hasInitializedRef.current = true;
+      // 2. If call ends, clear the ref
+      else {
+        lastActiveCallRef.current = null;
+        
+        // 3. If there is exactly one device, center on it once
+        const validDevice = devices.find((d: any) => typeof d.lat === 'number' && typeof d.lng === 'number' && !isNaN(d.lat) && !isNaN(d.lng) && d.lat !== 0 && d.lng !== 0);
+        if (validDevice) {
+          if (lastSingleDeviceRef.current !== validDevice.id) {
+            map.setView([validDevice.lat, validDevice.lng], defaultZoom || 10);
+            lastSingleDeviceRef.current = validDevice.id;
+            hasInitializedRef.current = true;
+          }
+        } 
+        // 4. Default initialization center (if no call and not single device)
+        else if (!hasInitializedRef.current && defaultCenter && Array.isArray(defaultCenter) && defaultCenter.length === 2 && !isNaN(defaultCenter[0]) && !isNaN(defaultCenter[1])) {
+          map.setView(defaultCenter, defaultZoom || 2);
+          hasInitializedRef.current = true;
+        }
       }
+    } catch (e) {
+      // Silently ignore Leaflet LatLng errors
     }
   }, [activeCall?.isActive, activeCall?.deviceId, devices, map, defaultCenter, defaultZoom]);
 
@@ -125,7 +130,7 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
         />
         <MapUpdater activeCall={activeCall} devices={devices} defaultCenter={center} defaultZoom={zoom} />
         
-        {devices.filter((d: any) => d.lat != null && d.lng != null && !isNaN(d.lat) && !isNaN(d.lng)).map((d: any) => {
+        {devices.filter((d: any) => d.lat != null && d.lng != null && typeof d.lat === 'number' && typeof d.lng === 'number' && !isNaN(d.lat) && !isNaN(d.lng) && d.lat !== 0 && d.lng !== 0).map((d: any) => {
           const isCalling = activeCall?.isActive && activeCall?.deviceId === d.id;
           
           return (
