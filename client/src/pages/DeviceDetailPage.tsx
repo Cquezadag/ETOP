@@ -168,14 +168,16 @@ export default function DeviceDetailPage() {
       queryClient.invalidateQueries({ queryKey: ['devices', 'details', id] });
       queryClient.invalidateQueries({ queryKey: ['recordings', id] });
       if (variables.commandType === 'ATH') {
-        // After hangup, poll activeCall several times quickly to catch state change
-        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['activeCall', id] }), 500);
-        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['activeCall', id] }), 1500);
-        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['activeCall', id] }), 3000);
-        // Recording finalization may be async, poll recordings after delay
-        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['recordings', id] }), 3000);
-        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['recordings', id] }), 6000);
-        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['recordings', id] }), 10000);
+        // After hangup, batch invalidations at key intervals
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ['activeCall', id] });
+          queryClient.invalidateQueries({ queryKey: ['devices', 'details', id] });
+        }, 1500);
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ['activeCall', id] });
+          queryClient.invalidateQueries({ queryKey: ['recordings', id] });
+          queryClient.invalidateQueries({ queryKey: ['devices', 'details', id] });
+        }, 5000);
       } else {
         setTimeout(() => queryClient.invalidateQueries({ queryKey: ['devices', 'details', id] }), 2000);
       }
