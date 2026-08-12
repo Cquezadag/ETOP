@@ -163,7 +163,7 @@ export default function DeviceDetailPage() {
       api.sendCommand(id || '', commandType, parameters),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['activeCall', id] });
-      queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] });
+      queryClient.invalidateQueries({ queryKey: ['devices', 'details', id] });
       queryClient.invalidateQueries({ queryKey: ['recordings', id] });
       if (variables.commandType === 'ATH') {
         // After hangup, poll activeCall several times quickly to catch state change
@@ -175,7 +175,7 @@ export default function DeviceDetailPage() {
         setTimeout(() => queryClient.invalidateQueries({ queryKey: ['recordings', id] }), 6000);
         setTimeout(() => queryClient.invalidateQueries({ queryKey: ['recordings', id] }), 10000);
       } else {
-        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] }), 2000);
+        setTimeout(() => queryClient.invalidateQueries({ queryKey: ['devices', 'details', id] }), 2000);
       }
     },
     onError: (err: any, variables) => {
@@ -366,7 +366,7 @@ export default function DeviceDetailPage() {
           method: 'POST',
           headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
         }).then(() => {
-          queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] });
+          queryClient.invalidateQueries({ queryKey: ['devices', 'details', id] });
         }).catch(() => {});
       }
     }
@@ -580,7 +580,7 @@ export default function DeviceDetailPage() {
                     const operator_ = opMatch ? opMatch[1] : '';
                     // Save to device via refresh-info endpoint (will handle DB save)
                     await fetch('/api/devices/' + id + '/refresh-info', { method: 'POST', headers });
-                    queryClient.invalidateQueries({ queryKey: ['deviceDetails', id] });
+      queryClient.invalidateQueries({ queryKey: ['devices', 'details', id] });
                   }} sx={{ fontSize: '0.7rem' }}>
                     Refresh Info
                   </Button>
