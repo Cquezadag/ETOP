@@ -506,7 +506,7 @@ export default function DeviceDetailPage() {
           </Box>
         </Box>
 
-        {/* Right: KPIs - fills remaining space */}
+        {/* Right: KPIs + Map (desktop) - fills remaining space */}
         <Box sx={{ order: { xs: 1, lg: 2 }, flex: 1, display: 'flex', flexDirection: 'column', gap: { xs: 1, sm: 1.5 }, minWidth: 0 }}>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(5, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: { xs: 0.5, sm: 1.5 } }}>
             <StatCard label={t('stats.total')} value={stats.totalCommands} color="#60a5fa" icon="📊" />
@@ -514,6 +514,9 @@ export default function DeviceDetailPage() {
             <StatCard label={t('stats.ok')} value={stats.successfulCommands} color="#22c55e" icon="✅" />
             <StatCard label={t('stats.fail')} value={stats.failedCommands} color="#ef4444" icon="❌" />
             <StatCard label={t('stats.alerts')} value={stats.activeIncidents} color="#f97316" icon="⚠️" />
+          </Box>
+          <Box sx={{ flex: 1, minHeight: 300, display: { xs: 'none', lg: 'block' } }}>
+            <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} />
           </Box>
         </Box>
       </Box>
@@ -554,7 +557,7 @@ export default function DeviceDetailPage() {
         <>
           {/* Row 1: Device Info + Recent Commands */}
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 1.5, sm: 2.5 }, mb: 2, alignItems: 'start' }}>
-            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
+            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', alignSelf: 'start' }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: { xs: 1, sm: 1.5 } }}>
                 <Typography variant="h6" sx={{ fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                   📋 {t('device.information')}
@@ -605,7 +608,7 @@ export default function DeviceDetailPage() {
               {device.deviceModel && <InfoRow label={t('deviceDetail.phoneModel')} value={device.deviceModel} />}
               {device.deviceManufacturer && <InfoRow label={t('deviceDetail.phoneManufacturer')} value={device.deviceManufacturer} />}
             </Paper>
-            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper' }}>
+            <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, background: 'background.paper', alignSelf: 'start' }}>
               <Typography variant="h6" sx={{ mb: { xs: 1, sm: 1.5 }, fontWeight: 600, fontSize: { xs: '0.85rem', sm: '1.05rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📨 {t('deviceDetail.recentCommands')}
               </Typography>
@@ -871,8 +874,8 @@ export default function DeviceDetailPage() {
         </Box>
       </Box>
 
-      {/* Map - always at the bottom */}
-      <Box sx={{ mb: 2, mt: 1 }}>
+      {/* Mobile: Map at the bottom */}
+      <Box sx={{ mb: 2, mt: 1, display: { xs: 'block', lg: 'none' } }}>
         <RadarMap devices={devicesWithLoc} activeCall={activeCall} height={250} zoom={12} />
       </Box>
 
