@@ -89,55 +89,51 @@ export default function Softphone({ isRegistered, isInCall, isMuted, toggleMute,
           : t('softphone.registered')}
       </Typography>
 
-      {/* Listen button - show when there's an active call (for ATD backend path audio) */}
-      {hasActiveCall && onToggleListen && (
-        <Tooltip title={isListening ? t('softphone.stopListening') : t('softphone.listenCall')}>
-          <IconButton
-            onClick={onToggleListen}
-            size="small"
-            sx={{
-              width: 28,
-              height: 28,
-              flexShrink: 0,
-              color: isListening ? "success.main" : "warning.main",
-              border: "1px solid",
-              borderColor: isListening ? "success.main" : "warning.main",
-              borderRadius: 1.5,
-              "&:hover": {
-                background: isListening
-                  ? alpha(theme.palette.success.main, 0.1)
-                  : alpha(theme.palette.warning.main, 0.1),
-              },
-            }}
-          >
-            {isListening ? <HeadsetOff sx={{ fontSize: 14 }} /> : <Headset sx={{ fontSize: 14 }} />}
-          </IconButton>
-        </Tooltip>
-      )}
-
-      {/* Mute button - show during active SIP call */}
-      {isInCall && (
+      {/* Listen button - always reserve space */}
+      <Tooltip title={isListening ? t('softphone.stopListening') : t('softphone.listenCall')}>
         <IconButton
-          onClick={toggleMute}
+          onClick={onToggleListen}
           size="small"
           sx={{
             width: 28,
             height: 28,
             flexShrink: 0,
-            color: isMuted ? "error.main" : "success.main",
+            color: hasActiveCall && onToggleListen ? (isListening ? "success.main" : "warning.main") : "text.disabled",
             border: "1px solid",
-            borderColor: isMuted ? "error.main" : "success.main",
+            borderColor: hasActiveCall && onToggleListen ? (isListening ? "success.main" : "warning.main") : "divider",
             borderRadius: 1.5,
+            opacity: hasActiveCall && onToggleListen ? 1 : 0.3,
+            pointerEvents: hasActiveCall && onToggleListen ? 'auto' : 'none',
             "&:hover": {
-              background: isMuted
-                ? alpha(theme.palette.error.main, 0.1)
-                : alpha(theme.palette.success.main, 0.1),
+              background: hasActiveCall && onToggleListen ? (isListening ? alpha(theme.palette.success.main, 0.1) : alpha(theme.palette.warning.main, 0.1)) : 'transparent',
             },
           }}
         >
-          {isMuted ? <MicOffIcon sx={{ fontSize: 14 }} /> : <MicIcon sx={{ fontSize: 14 }} />}
+          {isListening ? <HeadsetOff sx={{ fontSize: 14 }} /> : <Headset sx={{ fontSize: 14 }} />}
         </IconButton>
-      )}
+      </Tooltip>
+
+      {/* Mute button - always reserve space */}
+      <IconButton
+        onClick={toggleMute}
+        size="small"
+        sx={{
+          width: 28,
+          height: 28,
+          flexShrink: 0,
+          color: isInCall ? (isMuted ? "error.main" : "success.main") : "text.disabled",
+          border: "1px solid",
+          borderColor: isInCall ? (isMuted ? "error.main" : "success.main") : "divider",
+          borderRadius: 1.5,
+          opacity: isInCall ? 1 : 0.3,
+          pointerEvents: isInCall ? 'auto' : 'none',
+          "&:hover": {
+            background: isInCall ? (isMuted ? alpha(theme.palette.error.main, 0.1) : alpha(theme.palette.success.main, 0.1)) : 'transparent',
+          },
+        }}
+      >
+        {isMuted ? <MicOffIcon sx={{ fontSize: 14 }} /> : <MicIcon sx={{ fontSize: 14 }} />}
+      </IconButton>
 
       <audio ref={remoteAudioRef} autoPlay playsInline style={{ display: "none" }} />
     </Box>
