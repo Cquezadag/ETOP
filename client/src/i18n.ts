@@ -925,6 +925,10 @@ const fr = {
   dialer: {
     enterNumber: "Entrer le numéro",
     call: "Appeler",
+    hangUp: "Raccrocher",
+    hanging: "Raccrochage...",
+    calling: "Appel...",
+    inCall: "Appel en cours",
     clear: "Effacer",
     freeInmarsat: "Inmarsat Gratuit",
     voicemail: "Messagerie vocale",
@@ -947,10 +951,12 @@ const fr = {
     saveConfig: "Sauvegarder la Config",
     autoMonitor: "Surveillance automatique en cours...",
     waiting: "En attente d'un appel actif...",
+    monitoringAudio: "Écoute active...",
     registered: "Softphone Enregistré",
     registeringSip: "Enregistrement SIP...",
     stopListening: "Arrêter d'écouter",
-    listenCall: "Écouter l'appel"
+    listenCall: "Écouter l'appel",
+    clickToUnmute: "Cliquez sur le haut-parleur pour activer l'audio"
   },
   reports: {
     title: "Rapports",
@@ -1226,6 +1232,10 @@ const id = {
   dialer: {
     enterNumber: "Masukkan nomor",
     call: "Panggil",
+    hangUp: "Tutup",
+    hanging: "Menutup...",
+    calling: "Memanggil...",
+    inCall: "Panggilan aktif",
     clear: "Hapus",
     freeInmarsat: "Inmarsat Gratis",
     voicemail: "Pesan Suara",
@@ -1248,10 +1258,12 @@ const id = {
     saveConfig: "Simpan Konfigurasi",
     autoMonitor: "Pemantauan otomatis aktif...",
     waiting: "Menunggu panggilan aktif...",
+    monitoringAudio: "Mendengarkan...",
     registered: "Softphone Terdaftar",
     registeringSip: "Mendaftarkan SIP...",
     stopListening: "Berhenti mendengarkan",
-    listenCall: "Dengarkan panggilan"
+    listenCall: "Dengarkan panggilan",
+    clickToUnmute: "Klik speaker untuk mengaktifkan audio"
   },
   reports: {
     title: "Laporan",
@@ -1529,6 +1541,10 @@ const it = {
   dialer: {
     enterNumber: "Inserisci numero",
     call: "Chiama",
+    hangUp: "Riagganciare",
+    hanging: "Riagganciamento...",
+    calling: "Chiamata...",
+    inCall: "Chiamata in corso",
     clear: "Pulisci",
     freeInmarsat: "Inmarsat Gratuito",
     voicemail: "Segreteria Telefonica",
@@ -1551,10 +1567,12 @@ const it = {
     saveConfig: "Salva Config",
     autoMonitor: "Monitoraggio automatico in corso...",
     waiting: "In attesa di una chiamata attiva...",
+    monitoringAudio: "Ascolto attivo...",
     registered: "Softphone Registrato",
     registeringSip: "Registrazione SIP...",
     stopListening: "Smetti di ascoltare",
-    listenCall: "Ascolta la chiamata"
+    listenCall: "Ascolta la chiamata",
+    clickToUnmute: "Clicca sull'altoparlante per attivare l'audio"
   },
   reports: {
     title: "Report",

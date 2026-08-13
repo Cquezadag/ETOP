@@ -60,23 +60,23 @@ export default function Dialpad({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
-  // Auto-expand when in call
+  // Auto-expand when in call (only on desktop, not mobile to prevent keyboard/layout shift)
   useEffect(() => {
-    if (isInCall) setExpanded(true);
-  }, [isInCall]);
+    if (isInCall && !isMobile) setExpanded(true);
+  }, [isInCall, isMobile]);
 
   const keys = ['1','2','3','4','5','6','7','8','9','*','0','#'];
 
   const dialpadContent = (
     <Box sx={{ animation: 'slide-up 0.2s ease' }}>
       {/* Active call indicator - always reserved space */}
-      <Box sx={{ textAlign: 'center', mb: 1, height: 60, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: isInCall ? 1 : 0, transition: 'opacity 0.3s ease' }}>
+      <Box sx={{ textAlign: 'center', mb: 1, height: 60, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', opacity: isInCall ? 1 : 0, transition: 'opacity 0.3s ease', overflow: 'hidden' }}>
         <Chip
           icon={<FiberManualRecordIcon sx={{ color: 'success.main', animation: isInCall ? 'pulse-glow 2s ease-in-out infinite' : 'none' }} />}
           label={`${t('dialer.inCall')}${currentPhoneNumber ? ` ${currentPhoneNumber}` : ''}`}
           color="success"
           variant="outlined"
-          sx={{ fontWeight: 600, px: 1, fontSize: '0.7rem' }}
+          sx={{ fontWeight: 600, px: 1, fontSize: '0.7rem', maxWidth: '100%' }}
         />
         <Typography variant="h6" sx={{ fontFamily: 'monospace', fontWeight: 800, color: 'success.main', mt: 0.5 }}>
           {isInCall ? formatDuration(callDuration) : '00:00'}
@@ -168,12 +168,13 @@ export default function Dialpad({
             alignItems: 'center', 
             cursor: 'pointer',
             borderBottom: expanded ? '1px solid' : 'none',
-            borderColor: 'divider'
+            borderColor: 'divider',
+            minHeight: 48,
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <PhoneIcon color={isInCall ? "success" : "primary"} fontSize="small" />
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, flex: 1 }}>
+            <PhoneIcon color={isInCall ? "success" : "primary"} fontSize="small" sx={{ flexShrink: 0 }} />
+            <Typography variant="body2" sx={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {isInCall ? t('dialer.inCall') : "Dialpad"}
             </Typography>
           </Box>
