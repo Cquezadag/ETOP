@@ -8,7 +8,11 @@
 ! 
 ! Physical Connections:
 !   FXO Port 0/0 ← RJ11 ← IsatDock RJ11/POTS
-!   LAN0 ← Ethernet → Network
+!   LAN0 ← Ethernet → Network (with Internet)
+!
+! NOTE: This device is behind NAT. It registers
+!       HACIAS el servidor Asterisk via Internet.
+!       No necesita IP pública.
 !
 ! ============================================
 
@@ -46,10 +50,10 @@ dial-peer voice 0 pots
 ! Dial Peer Configuration (VoIP)
 ! ============================================
 
-! VoIP Dial Peer - Routes to Central Asterisk
+! VoIP Dial Peer - Routes to Central Asterisk via Internet
 dial-peer voice 1000 voip
  destination-pattern .T       ! Match any number
- session target ipv4:ASTERISK_SERVER_IP  ! Asterisk server IP
+ session target dns:isat.telredsat.top  ! Domain del servidor
  session protocol sip          ! Use SIP protocol
  codec g711alaw               ! G.711 A-law codec
  voice-class codec 1000       ! Codec class
@@ -60,23 +64,38 @@ dial-peer voice 1000 voip
 ! ============================================
 ! SIP User Agent Configuration
 ! ============================================
+! El AP200D se registra HACIAS Asterisk via Internet
+! Asterisk sabe dónde enviar llamadas por el registro
+!
 
 sip-ua
  user-register                ! Enable registration
- sip-server ipv4:ASTERISK_SERVER_IP  ! Asterisk SIP server
+ sip-server dns:isat.telredsat.top  ! Domain del servidor (resuelve a IP del tunnel)
  sip-username addpac_isatdock ! SIP username for registration
- sip-password YOUR_SIP_PASSWORD  ! SIP password
- retry-counter 3              ! Registration retries
+ sip-password TU_PASSWORD_SIP  ! SIP password
+ retry-counter 5              ! Registration retries
 !
 
 ! ============================================
 ! Network Configuration
 ! ============================================
 
-! Ethernet Interface
+! Ethernet Interface (IP local de la oficina remota)
 interface eth0
- ip address 192.168.10.22 255.255.255.0
+ ip address 192.168.1.100 255.255.255.0   ! IP local del AP200D
  no shutdown
+!
+
+! ============================================
+! NAT Configuration (Importante!)
+! ============================================
+! El AP200D está detrás de NAT
+! Necesita enviar su IP pública en los headers SIP
+!
+
+voice service voip
+ nat symmetrical static
+ nat mapping-force
 !
 
 ! ============================================
