@@ -132,7 +132,7 @@ export default function Dialpad({
         <Button variant="outlined" onClick={() => setPhoneNumber(p => p.slice(0, -1))} disabled={isInCall || !phoneNumber} sx={{ flex: 1, fontSize: '0.7rem', py: 0.6, borderRadius: 2, borderColor: 'divider', '&:hover': { borderColor: 'error.main' } }}>
           &#9003; {t('dialer.del')}
         </Button>
-        <Button variant="contained" color={isInCall || (isPending && pendingCommand === 'ATH') ? 'error' : 'primary'} onClick={isInCall ? onHangup : onDial} disabled={(!isInCall && !phoneNumber) || isPending} sx={{ flex: 2, fontSize: { xs: '0.8rem', sm: '0.875rem' }, fontWeight: 700, py: 0.6, borderRadius: 2, whiteSpace: 'nowrap', minWidth: 100, transition: 'all 0.2s ease', '&:hover': { transform: 'translateY(-1px)' }, '&:active': { transform: 'scale(0.98)' } }}>
+        <Button variant="contained" color={isInCall || (isPending && pendingCommand === 'ATH') ? 'error' : 'primary'} onClick={isInCall ? onHangup : onDial} disabled={(!isInCall && !phoneNumber) || isPending} sx={{ flex: 2, fontSize: { xs: '0.8rem', sm: '0.875rem' }, fontWeight: 700, py: 0.6, borderRadius: 2, whiteSpace: 'nowrap', minWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', '&:hover': { transform: 'translateY(-1px)', transition: 'transform 0.15s ease' }, '&:active': { transform: 'scale(0.98)' } }}>
           {isPending ? (pendingCommand === 'ATH' ? t('dialer.hanging') : t('dialer.calling')) : (isInCall ? t('dialer.hangUp') : t('dialer.call'))}
         </Button>
         <Button variant="outlined" onClick={() => setPhoneNumber('')} disabled={isInCall || !phoneNumber} sx={{ flex: 1, fontSize: '0.7rem', py: 0.6, borderRadius: 2, borderColor: 'divider', '&:hover': { borderColor: 'primary.main' } }}>
