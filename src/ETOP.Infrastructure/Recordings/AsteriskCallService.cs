@@ -106,8 +106,9 @@ public class AsteriskCallService : IAsteriskCallService
 
             if (!callActive) return;
 
-            // Grace period: allow 30 seconds for the channel to fully establish before we consider it dead
-            if (callStarted.HasValue && (DateTime.UtcNow - callStarted.Value).TotalSeconds < 30)
+            // Grace period: allow 60 seconds for the channel to fully establish before we consider it dead
+            // Satellite links can take time to establish, and channels may be recreated during setup
+            if (callStarted.HasValue && (DateTime.UtcNow - callStarted.Value).TotalSeconds < 60)
             {
                 return;
             }
@@ -216,34 +217,52 @@ public class AsteriskCallService : IAsteriskCallService
 
             if (foundExternal && !string.IsNullOrEmpty(externalChannel))
             {
-                if (!IsCallActive || ActiveChannel != externalChannel)
+                lock (_stateLock)
                 {
-                    _logger.LogInformation("Detected external call on {Channel} with number {PhoneNumber} (not originated by ETOP)", externalChannel, ActivePhoneNumber);
+                    // If ETOP already has an active call and the channel changed,
+                    // update the active channel instead of treating it as new external
+                    if (IsCallActive && ActiveChannel != externalChannel)
+                    {
+                        _logger.LogInformation("Channel changed from {Old} to {New} during active call, updating", ActiveChannel, externalChannel);
+                        ActiveChannel = externalChannel;
+                        return;
+                    }
+                    
+                    // If ETOP has an active call on the same channel, skip
+                    if (IsCallActive && ActiveChannel == externalChannel)
+                    {
+                        return;
+                    }
+                }
+                
+                _logger.LogInformation("Detected external call on {Channel} with number {PhoneNumber} (not originated by ETOP)", externalChannel, ActivePhoneNumber);
+                lock (_stateLock)
+                {
                     ActiveChannel = externalChannel;
                     CallStartedAt = DateTime.UtcNow;
                     IsCallActive = true;
+                }
+                
+                // Start MixMonitor and save recording for external call
+                using var scope = _scopeFactory.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+                var device = db.Set<Device>().FirstOrDefault(d => d.Status != DeviceStatus.Decommissioned && !string.IsNullOrEmpty(d.AdapterId));
+                if (device != null)
+                {
+                    ActiveDeviceId = device.Id;
+                    var safeFilename = externalChannel.Replace("/", "_").Replace("-", "_");
+                    var filename = $"etop_{safeFilename}_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
+                    ActiveMixMonitorFile = $"/var/spool/asterisk/monitor/{filename}.wav";
                     
-                    // Start MixMonitor and save recording for external call
-                    using var scope = _scopeFactory.CreateScope();
-                    var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-                    var device = db.Set<Device>().FirstOrDefault(d => d.Status != DeviceStatus.Decommissioned && !string.IsNullOrEmpty(d.AdapterId));
-                    if (device != null)
-                    {
-                        ActiveDeviceId = device.Id;
-                        var safeFilename = externalChannel.Replace("/", "_").Replace("-", "_");
-                        var filename = $"etop_{safeFilename}_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
-                        ActiveMixMonitorFile = $"/var/spool/asterisk/monitor/{filename}.wav";
-                        
-                        _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} \"/var/spool/asterisk/monitor/{filename}.wav\"", CancellationToken.None);
-                        
-                        var recordingService = scope.ServiceProvider.GetRequiredService<ICallRecordingService>();
-                        _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber ?? "(External Call)", externalChannel, filename, CancellationToken.None);
-                    }
-                    else
-                    {
-                        ActiveMixMonitorFile = $"call_webrtc_{DateTime.UtcNow:yyyyMMdd_HHmmss}.wav";
-                        _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} {ActiveMixMonitorFile}", CancellationToken.None);
-                    }
+                    _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} \"/var/spool/asterisk/monitor/{filename}.wav\"", CancellationToken.None);
+                    
+                    var recordingService = scope.ServiceProvider.GetRequiredService<ICallRecordingService>();
+                    _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber ?? "(External Call)", externalChannel, filename, CancellationToken.None);
+                }
+                else
+                {
+                    ActiveMixMonitorFile = $"call_webrtc_{DateTime.UtcNow:yyyyMMdd_HHmmss}.wav";
+                    _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} {ActiveMixMonitorFile}", CancellationToken.None);
                 }
             }
         }
