@@ -103,7 +103,7 @@ export default function ExecutionHistory({ scheduleId, scheduleName }: Execution
                       {exec.scheduledAt ? new Date(exec.scheduledAt + 'Z').toLocaleString() : '-'}
                     </TableCell>
                     <TableCell sx={{ fontSize: '0.75rem', display: { xs: 'none', sm: 'table-cell' } }}>
-                      {exec.durationSeconds != null ? `${exec.durationSeconds}s` : '-'}
+                      {exec.durationSeconds != null ? `${Math.floor(exec.durationSeconds / 60)}m ${exec.durationSeconds % 60}s` : '-'}
                     </TableCell>
                     <TableCell sx={{ fontSize: '0.65rem', fontFamily: 'monospace', display: { xs: 'none', md: 'table-cell' }, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {exec.asteriskChannel || '-'}
