@@ -93,7 +93,11 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             {
                 if (TimeOnly.TryParse(schedule.DayStartTime, out var startTime) && TimeOnly.TryParse(schedule.DayEndTime, out var endTime))
                 {
-                    inTimeWindow = currentTime >= startTime && currentTime <= endTime;
+                    // Handle wrap-around midnight: if endTime < startTime, the window crosses midnight
+                    if (endTime > startTime)
+                        inTimeWindow = currentTime >= startTime && currentTime <= endTime;
+                    else
+                        inTimeWindow = currentTime >= startTime || currentTime <= endTime;
                 }
             }
 
@@ -106,10 +110,18 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 if (schedule.NextCallAt.HasValue && schedule.NextCallAt > now)
                     continue;
 
-                // Don't start if outside time window
+                // Don't start if outside time window - but update NextCallAt to show next valid window
                 if (!inTimeWindow)
                 {
                     _logger.LogDebug("Schedule {Id}: Outside time window, skipping", schedule.Id);
+                    // Calculate next valid window start time for display
+                    if (TimeOnly.TryParse(schedule.DayStartTime, out var startTime))
+                    {
+                        var nextWindowStart = now.Date.Add(startTime.ToTimeSpan());
+                        if (nextWindowStart <= now)
+                            nextWindowStart = nextWindowStart.AddDays(1);
+                        schedule.NextCallAt = nextWindowStart;
+                    }
                     continue;
                 }
 
@@ -176,7 +188,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             {
                 _logger.LogWarning("Schedule {Id}: Call failed ({Error}), scheduling retry after rest", schedule.Id, result.Error);
                 await executionService.UpdateExecutionStatusAsync(execution.Id, "Failed", error: result.Error, ct: ct);
-                schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
+                schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.CallDurationSeconds + schedule.RestDurationSeconds);
                 schedule.FailedCalls++;
             }
             else
@@ -199,7 +211,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Schedule {Id}: Failed to initiate call", schedule.Id);
-            schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
+            schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.CallDurationSeconds + schedule.RestDurationSeconds);
             schedule.FailedCalls++;
         }
         finally
@@ -264,7 +276,8 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         var actualDuration = (int)(DateTime.UtcNow - session.StartedAt).TotalSeconds;
         var totalMinutes = actualDuration / 60;
         schedule.TotalCallMinutes += (int)totalMinutes;
-        schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.RestDurationSeconds);
+        // Use actual call duration + rest for next call time
+        schedule.NextCallAt = DateTime.UtcNow.AddSeconds(actualDuration + schedule.RestDurationSeconds);
 
         // Finalize execution record with actual duration
         if (session.ExecutionId.HasValue)
