@@ -489,7 +489,7 @@ export default function DeviceDetailPage() {
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: { xs: 1.5, lg: 2 }, mb: 1.5, alignItems: { lg: 'stretch' }, flex: 1 }}>
 
         {/* Left: Dialpad */}
-        <Box sx={{ order: { xs: 2, lg: 1 }, flex: { lg: '0 0 240px', xl: '0 0 280px' } }}>
+        <Box sx={{ order: { xs: 2, lg: 1 }, flex: { lg: '0 0 220px', xl: '0 0 260px' } }}>
           <Dialpad
             phoneNumber={phoneNumber}
             setPhoneNumber={setPhoneNumber}
@@ -547,7 +547,7 @@ export default function DeviceDetailPage() {
             <StatCard label={t('stats.fail')} value={stats.failedCommands} color="#ef4444" icon="❌" />
             <StatCard label={t('stats.alerts')} value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
-          <Box sx={{ flex: 1, minHeight: { lg: 180, xl: 220 }, display: { xs: 'none', lg: 'block' } }}>
+          <Box sx={{ flex: 1, minHeight: { lg: 180, xl: 200 }, display: { xs: 'none', lg: 'block' } }}>
             <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} deviceTelemetry={{ rssi: rssi?.value, ber: ber?.value }} />
           </Box>
         </Box>

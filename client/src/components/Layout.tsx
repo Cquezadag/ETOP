@@ -363,8 +363,8 @@ export default function Layout() {
         {drawerContent}
       </Drawer>
 
-      <Box component="main" sx={{ flexGrow: 1, p: { xs: 0.5, sm: 3 }, backgroundColor: 'background.default' }}>
-        <Container maxWidth="xl" disableGutters>
+      <Box component="main" sx={{ flexGrow: 1, p: { xs: 0.5, sm: 1.5, md: 2, lg: 3 }, backgroundColor: 'background.default' }}>
+        <Container maxWidth="lg" disableGutters>
           <Outlet />
         </Container>
         
