@@ -123,10 +123,15 @@ html {
   }
 }
 
-/* HD laptops 13"-15" (1280x720 - 1366x768) */
+/* HD laptops 13"-15" (1280x720 - 1366x768) - most compact */
 @media (min-width: 769px) and (max-width: 1024px) {
   html {
     font-size: 12px;
+  }
+  #root {
+    transform: scale(0.88);
+    transform-origin: top left;
+    width: 113.6%;
   }
 }
 
