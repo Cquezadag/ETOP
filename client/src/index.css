@@ -115,3 +115,24 @@ html {
     font-size: 14px;
   }
 }
+
+/* Small laptops (13"-15") - scale down slightly */
+@media (min-width: 601px) and (max-width: 1024px) {
+  html {
+    font-size: 13px;
+  }
+}
+
+/* Medium laptops (15"-17") */
+@media (min-width: 1025px) and (max-width: 1366px) {
+  html {
+    font-size: 14px;
+  }
+}
+
+/* Large monitors (18"+) - default */
+@media (min-width: 1367px) {
+  html {
+    font-size: 15px;
+  }
+}

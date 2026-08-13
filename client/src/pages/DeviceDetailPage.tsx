@@ -418,7 +418,7 @@ export default function DeviceDetailPage() {
   if (!data) return <Box sx={{ p: 3, color: 'text.secondary' }}>{t('deviceDetail.notFound')}</Box>;
 
   return (
-    <Box sx={{ px: { xs: 0.5, sm: 2 } }}>
+      <Box sx={{ px: { xs: 0.5, sm: 1, lg: 2 } }}>
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'center', sm: 'center' }, mb: 2, flexDirection: { xs: 'row', sm: 'row' }, gap: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
@@ -489,7 +489,7 @@ export default function DeviceDetailPage() {
       <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: { xs: 1.5, lg: 2 }, mb: 1.5, alignItems: { lg: 'stretch' }, flex: 1 }}>
 
         {/* Left: Dialpad */}
-        <Box sx={{ order: { xs: 2, lg: 1 }, flex: { lg: '0 0 280px' } }}>
+        <Box sx={{ order: { xs: 2, lg: 1 }, flex: { lg: '0 0 260px', xl: '0 0 280px' } }}>
           <Dialpad
             phoneNumber={phoneNumber}
             setPhoneNumber={setPhoneNumber}
@@ -547,7 +547,7 @@ export default function DeviceDetailPage() {
             <StatCard label={t('stats.fail')} value={stats.failedCommands} color="#ef4444" icon="❌" />
             <StatCard label={t('stats.alerts')} value={stats.activeIncidents} color="#f97316" icon="⚠️" />
           </Box>
-          <Box sx={{ flex: 1, minHeight: 250, display: { xs: 'none', lg: 'block' } }}>
+          <Box sx={{ flex: 1, minHeight: { lg: 200, xl: 250 }, display: { xs: 'none', lg: 'block' } }}>
             <RadarMap devices={devicesWithLoc} activeCall={activeCall} height="100%" zoom={12} deviceTelemetry={{ rssi: rssi?.value, ber: ber?.value }} />
           </Box>
         </Box>
