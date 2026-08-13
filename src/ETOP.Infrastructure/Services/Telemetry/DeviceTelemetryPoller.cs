@@ -185,7 +185,10 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 
                     // When call ends, poll once more immediately to capture idle RSSI/BER
                     if (!state.IsInCall)
+                    {
                         state.NextPollAt = now;
+                        state.LastCsqAt = DateTime.MinValue;
+                    }
                 }
             }
             catch (Exception ex)
