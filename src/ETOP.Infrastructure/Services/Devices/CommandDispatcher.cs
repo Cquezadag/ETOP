@@ -173,8 +173,38 @@ public class CommandDispatcher : ICommandDispatcher
 
                 _diagnostics.LogCommandCompleted(adapterId, command.Id, duration2, true);
 
-                _logger.LogInformation("Command {CommandId} dispatched successfully in {Duration}ms",
-                    command.Id, duration2.TotalMilliseconds);
+                _logger.LogInformation("Command {CommandId} dispatched successfully in {Duration}ms. Response: {Response}",
+                    command.Id, duration2.TotalMilliseconds, output2.Trim());
+
+                // After ATH, wait for satellite link to release before allowing new calls
+                if (isHangup)
+                {
+                    var releaseDelay = TimeSpan.FromSeconds(3);
+                    _logger.LogInformation("Post-ATH cooldown: waiting {Delay}s for satellite link release", releaseDelay.TotalSeconds);
+                    await Task.Delay(releaseDelay, cts.Token);
+
+                    // Verify device is idle by polling CPAS
+                    try
+                    {
+                        var cpasBytes = System.Text.Encoding.UTF8.GetBytes("AT+CPAS");
+                        var cpasResp = await connection.SendAndReceiveAsync(cpasBytes, TimeSpan.FromSeconds(5), cts.Token);
+                        var cpasStr = System.Text.Encoding.UTF8.GetString(cpasResp).Trim();
+                        _logger.LogInformation("Post-ATH CPAS check: {Response}", cpasStr);
+
+                        if (cpasStr.Contains("0"))
+                        {
+                            _logger.LogInformation("Satellite link confirmed released (device idle)");
+                        }
+                        else
+                        {
+                            _logger.LogWarning("Device still busy after post-ATH delay: {Response}", cpasStr);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Failed to verify device idle state after ATH");
+                    }
+                }
 
                 return CommandResult.Succeeded(output2, duration2);
             }

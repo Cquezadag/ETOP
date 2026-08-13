@@ -1,0 +1,86 @@
+! ============================================
+! ADDPAC AP200D Configuration for IsatDock
+! FXO Gateway - Connects IsatDock audio to SIP
+! ============================================
+!
+! Console: 9600 baud, 8N1
+! Default IP: 192.168.101.1
+! 
+! Physical Connections:
+!   FXO Port 0/0 ← RJ11 ← IsatDock RJ11/POTS
+!   LAN0 ← Ethernet → Network
+!
+! ============================================
+
+! Enable voice service
+voice service voip
+ fax protocol bypass
+ fax rate 9600
+ h323 call start fast
+!
+
+! ============================================
+! Voice Port Configuration (FXO)
+! ============================================
+
+! FXO Port 0/0 - Connected to IsatDock
+voice-port 0/0
+ connection plar 1000         ! Auto-dial extension 1000 on incoming call
+ impedance complex1          ! Match impedance for IsatDock
+ high-dtmf-gain -7           ! Reduce DTMF gain for satellite
+ caller-id enable            ! Enable caller ID detection
+!
+
+! ============================================
+! Dial Peer Configuration (POTS)
+! ============================================
+
+! POTS Dial Peer for FXO Port 0/0
+dial-peer voice 0 pots
+ destination-pattern .T       ! Match any number
+ port 0/0                    ! Use FXO port 0/0
+ preference 1                 ! Priority order
+!
+
+! ============================================
+! Dial Peer Configuration (VoIP)
+! ============================================
+
+! VoIP Dial Peer - Routes to Central Asterisk
+dial-peer voice 1000 voip
+ destination-pattern .T       ! Match any number
+ session target ipv4:ASTERISK_SERVER_IP  ! Asterisk server IP
+ session protocol sip          ! Use SIP protocol
+ codec g711alaw               ! G.711 A-law codec
+ voice-class codec 1000       ! Codec class
+ dtmf-relay rtp-2833          ! DTMF via RFC 2833
+ no vad                       ! Disable voice activity detection
+!
+
+! ============================================
+! SIP User Agent Configuration
+! ============================================
+
+sip-ua
+ user-register                ! Enable registration
+ sip-server ipv4:ASTERISK_SERVER_IP  ! Asterisk SIP server
+ sip-username addpac_isatdock ! SIP username for registration
+ sip-password YOUR_SIP_PASSWORD  ! SIP password
+ retry-counter 3              ! Registration retries
+!
+
+! ============================================
+! Network Configuration
+! ============================================
+
+! Ethernet Interface
+interface eth0
+ ip address 192.168.10.22 255.255.255.0
+ no shutdown
+!
+
+! ============================================
+! Save Configuration
+! ============================================
+
+write memory
