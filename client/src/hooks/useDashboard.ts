@@ -1,20 +1,20 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
 
-export function useDashboardSummary() {
+export function useDashboardSummary(refetchMs?: number) {
   return useQuery({
     queryKey: ['dashboard', 'summary'],
     queryFn: () => api.getDashboardSummary(),
-    refetchInterval: 10000,
+    refetchInterval: refetchMs ?? 10000,
   });
 }
 
-export function useTelemetry(deviceId: string) {
+export function useTelemetry(deviceId: string, refetchMs?: number) {
   return useQuery({
     queryKey: ['telemetry', deviceId],
     queryFn: () => api.getLatestTelemetry(deviceId),
     enabled: !!deviceId,
-    refetchInterval: 15000,
+    refetchInterval: refetchMs ?? 15000,
   });
 }
 
@@ -26,12 +26,12 @@ export function useActiveIncidents() {
   });
 }
 
-export function useDeviceDetails(id: string) {
+export function useDeviceDetails(id: string, refetchMs?: number) {
   return useQuery({
     queryKey: ['devices', 'details', id],
     queryFn: () => api.getDeviceDetails(id),
     enabled: !!id,
-    refetchInterval: 5000,
+    refetchInterval: refetchMs ?? 5000,
   });
 }
 

@@ -142,11 +142,13 @@ export default function DashboardPage() {
   const theme = useTheme();
   const { user } = useAuth();
   
-  const { data: summary, isLoading: summaryLoading } = useDashboardSummary();
+  const { data: activeCall } = useGlobalActiveCall();
+  const isInCall = !!activeCall?.isActive;
+  const summaryRefetchMs = isInCall ? 3000 : 10000;
+  const { data: summary, isLoading: summaryLoading } = useDashboardSummary(summaryRefetchMs);
   const { data: alerts, isLoading: alertsLoading } = useAlerts();
   const { data: stats } = useAlertStats();
   const { data: devicesRes, isLoading: devicesLoading } = useDevices();
-  const { data: activeCall } = useGlobalActiveCall();
   const { data: hourlyActivity } = useHourlyActivity();
   const acknowledgeAlert = useAcknowledgeAlert();
 
