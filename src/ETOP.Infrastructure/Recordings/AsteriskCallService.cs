@@ -287,60 +287,10 @@ public class AsteriskCallService : IAsteriskCallService
 
     private async Task CleanupStaleTrunkChannelsAsync()
     {
-        try
-        {
-            // If the backend already thinks a call is active, force-hangup
-            // that channel so Asterisk releases the ADDPAC trunk.
-            if (IsCallActive && !string.IsNullOrEmpty(ActiveChannel))
-            {
-                _logger.LogInformation("Cleanup: force-hanging up stale active channel {Channel}", ActiveChannel);
-                await _amiClient.HangupChannelAsync(ActiveChannel, CancellationToken.None);
-                IsCallActive = false; ActiveDeviceId = null;
-                LastCallEndedAt = DateTime.UtcNow;
-                ActiveChannel = null;
-                ActivePhoneNumber = null;
-                CallStartedAt = null;
-                ActiveMixMonitorFile = null;
-            }
-
-            // Hangup ALL PJSIP/addpac_isatdock-* channels using a direct
-            // "core show channels" query (no filter) and parse for addpac
-            var result = await _amiClient.ExecuteCliCommandAsync(
-                "core show channels", CancellationToken.None);
-            if (string.IsNullOrEmpty(result))
-            {
-                _logger.LogDebug("Cleanup: core show channels returned no output");
-                return;
-            }
-
-            _logger.LogDebug("Cleanup: core show channels result: {Result}", result.Substring(0, Math.Min(200, result.Length)));
-
-            foreach (var raw in result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
-            {
-                var line = raw.Trim();
-                // Look for actual PJSIP channels with the addpac_isatdock trunk name
-                // Pattern: PJSIP/addpac_isatdock-000000b2 (with 6-8 hex chars suffix)
-                if (System.Text.RegularExpressions.Regex.IsMatch(line, @"PJSIP/addpac_isatdock-[0-9a-f]{6,8}\b"))
-                {
-                    var channelName = line.Split(' ', 2)[0];
-                    // Skip the header line that contains "Channel"
-                    if (channelName.Contains("Channel")) continue;
-                    _logger.LogInformation("Cleanup: hanging up stale trunk channel {Channel}", channelName);
-                    try
-                    {
-                        await _amiClient.HangupChannelAsync(channelName, CancellationToken.None);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogWarning(ex, "Cleanup: failed to hangup {Channel}", channelName);
-                    }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Error during stale trunk channel cleanup");
-        }
+        // DISABLED: This was killing channels before they fully established,
+        // causing "busy" on subsequent calls. Let the scheduler handle hangup.
+        _logger.LogDebug("Cleanup: skipped (disabled to prevent false positives)");
+        return;
     }
 
     private void HandleAmiEvent(AsteriskEvent evt)
