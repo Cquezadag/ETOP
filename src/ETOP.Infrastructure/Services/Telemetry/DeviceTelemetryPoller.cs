@@ -103,7 +103,22 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 
                 var delay = nextDue - DateTime.UtcNow;
                 if (delay > TimeSpan.Zero)
-                    await Task.Delay(delay, stoppingToken);
+                {
+                    // Sleep in 5-second increments so we detect active calls quickly
+                    var maxCheckInterval = TimeSpan.FromSeconds(5);
+                    while (delay > TimeSpan.Zero)
+                    {
+                        var sleepTime = delay < maxCheckInterval ? delay : maxCheckInterval;
+                        await Task.Delay(sleepTime, stoppingToken);
+                        delay = nextDue - DateTime.UtcNow;
+
+                        // Re-check for active calls to break out of long idle waits
+                        using var recheckScope = _scopeFactory.CreateScope();
+                        var recheckCallService = recheckScope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
+                        if (recheckCallService?.IsCallActive == true)
+                            break;
+                    }
+                }
             }
             catch (OperationCanceledException)
             {
