@@ -171,6 +171,12 @@ public class AsteriskCallService : IAsteriskCallService
         if ((DateTime.UtcNow - _lastExternalDetect).TotalSeconds < 3) return;
         _lastExternalDetect = DateTime.UtcNow;
 
+        // Skip if ETOP already has an active call (prevents race condition with DialAsync)
+        lock (_stateLock)
+        {
+            if (IsCallActive) return;
+        }
+
         try
         {
             var result = await _amiClient.ExecuteCliCommandAsync("core show channels concise", CancellationToken.None);
@@ -366,6 +372,18 @@ public class AsteriskCallService : IAsteriskCallService
         // If we dial too quickly after a hangup, the gateway will return '486 Busy Here'.
         await Task.Delay(2000, ct);
 
+        // Set IsCallActive BEFORE originating to prevent DetectExternalCallsAsync()
+        // from racing and marking this ETOP-originated call as "external".
+        // This ensures ForceHangupActiveCallAsync() properly tracks and kills
+        // the channel when the user hangs up.
+        lock (_stateLock)
+        {
+            IsCallActive = true;
+            ActiveDeviceId = deviceId;
+            ActivePhoneNumber = phoneNumber;
+            CallStartedAt = DateTime.UtcNow;
+        }
+
         var startTime = DateTime.UtcNow;
 
         var digitsOnly = new string(phoneNumber.Where(char.IsDigit).ToArray());
@@ -499,10 +517,9 @@ public class AsteriskCallService : IAsteriskCallService
                 capturedChannel = $"PJSIP/{_config.SipTrunk}-{fullNumber}";
 
             ActiveChannel = capturedChannel;
-            IsCallActive = true;
-            ActiveDeviceId = deviceId;
-            ActivePhoneNumber = phoneNumber;
-            CallStartedAt = DateTime.UtcNow;
+            // IsCallActive, ActiveDeviceId, ActivePhoneNumber, CallStartedAt
+            // are already set above before Originate to prevent race with
+            // DetectExternalCallsAsync(). Only update ActiveChannel here.
 
             _logger.LogInformation("Call initiated via Asterisk: {Originate} -> Trunk: {Trunk}",
                 originateChannel, capturedChannel);
