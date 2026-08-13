@@ -12,19 +12,18 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_URLS=http://+:5000
-      - IsatPhonePort=/dev/ttyUSB0
+      - IsatPhonePort=/dev/ttyModemData00
       - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=etop;Username=postgres;Password=postgres
       - ConnectionStrings__Redis=redis:6379
-      - Adapters__IsatPhone__ComPort=/dev/ttyACM0
+      - Adapters__IsatPhone__ComPort=/dev/ttyModemData00
       - AsteriskCall__LocalRecordingPath=/app/recordings
     depends_on:
       - postgres
       - redis
     devices:
       # Map the physical USB to Serial device from the host into the container
-      # Adjust /dev/ttyUSB0 if Proxmox assigns a different name like /dev/ttyACM0
-      - /dev/ttyACM0:/dev/ttyACM0
-      - /dev/ttyACM1:/dev/ttyACM1
+      - /dev/ttyModemData00:/dev/ttyModemData00
+      - /dev/ttyModemData02:/dev/ttyModemData02
     privileged: true
 
   etop-client:
