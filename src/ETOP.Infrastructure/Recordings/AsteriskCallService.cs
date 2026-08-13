@@ -106,9 +106,8 @@ public class AsteriskCallService : IAsteriskCallService
 
             if (!callActive) return;
 
-            // Grace period: allow 60 seconds for the channel to fully establish before we consider it dead
-            // Satellite links can take time to establish, and channels may be recreated during setup
-            if (callStarted.HasValue && (DateTime.UtcNow - callStarted.Value).TotalSeconds < 60)
+            // Grace period: allow 30 seconds for the channel to fully establish before we consider it dead
+            if (callStarted.HasValue && (DateTime.UtcNow - callStarted.Value).TotalSeconds < 30)
             {
                 return;
             }
@@ -172,12 +171,6 @@ public class AsteriskCallService : IAsteriskCallService
         if ((DateTime.UtcNow - _lastExternalDetect).TotalSeconds < 3) return;
         _lastExternalDetect = DateTime.UtcNow;
 
-        // Skip if ETOP already has an active call (prevents race condition with DialAsync)
-        lock (_stateLock)
-        {
-            if (IsCallActive) return;
-        }
-
         try
         {
             var result = await _amiClient.ExecuteCliCommandAsync("core show channels concise", CancellationToken.None);
@@ -217,52 +210,34 @@ public class AsteriskCallService : IAsteriskCallService
 
             if (foundExternal && !string.IsNullOrEmpty(externalChannel))
             {
-                lock (_stateLock)
+                if (!IsCallActive || ActiveChannel != externalChannel)
                 {
-                    // If ETOP already has an active call and the channel changed,
-                    // update the active channel instead of treating it as new external
-                    if (IsCallActive && ActiveChannel != externalChannel)
-                    {
-                        _logger.LogInformation("Channel changed from {Old} to {New} during active call, updating", ActiveChannel, externalChannel);
-                        ActiveChannel = externalChannel;
-                        return;
-                    }
-                    
-                    // If ETOP has an active call on the same channel, skip
-                    if (IsCallActive && ActiveChannel == externalChannel)
-                    {
-                        return;
-                    }
-                }
-                
-                _logger.LogInformation("Detected external call on {Channel} with number {PhoneNumber} (not originated by ETOP)", externalChannel, ActivePhoneNumber);
-                lock (_stateLock)
-                {
+                    _logger.LogInformation("Detected external call on {Channel} with number {PhoneNumber} (not originated by ETOP)", externalChannel, ActivePhoneNumber);
                     ActiveChannel = externalChannel;
                     CallStartedAt = DateTime.UtcNow;
                     IsCallActive = true;
-                }
-                
-                // Start MixMonitor and save recording for external call
-                using var scope = _scopeFactory.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-                var device = db.Set<Device>().FirstOrDefault(d => d.Status != DeviceStatus.Decommissioned && !string.IsNullOrEmpty(d.AdapterId));
-                if (device != null)
-                {
-                    ActiveDeviceId = device.Id;
-                    var safeFilename = externalChannel.Replace("/", "_").Replace("-", "_");
-                    var filename = $"etop_{safeFilename}_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
-                    ActiveMixMonitorFile = $"/var/spool/asterisk/monitor/{filename}.wav";
                     
-                    _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} \"/var/spool/asterisk/monitor/{filename}.wav\"", CancellationToken.None);
-                    
-                    var recordingService = scope.ServiceProvider.GetRequiredService<ICallRecordingService>();
-                    _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber ?? "(External Call)", externalChannel, filename, CancellationToken.None);
-                }
-                else
-                {
-                    ActiveMixMonitorFile = $"call_webrtc_{DateTime.UtcNow:yyyyMMdd_HHmmss}.wav";
-                    _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} {ActiveMixMonitorFile}", CancellationToken.None);
+                    // Start MixMonitor and save recording for external call
+                    using var scope = _scopeFactory.CreateScope();
+                    var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+                    var device = db.Set<Device>().FirstOrDefault(d => d.Status != DeviceStatus.Decommissioned && !string.IsNullOrEmpty(d.AdapterId));
+                    if (device != null)
+                    {
+                        ActiveDeviceId = device.Id;
+                        var safeFilename = externalChannel.Replace("/", "_").Replace("-", "_");
+                        var filename = $"etop_{safeFilename}_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
+                        ActiveMixMonitorFile = $"/var/spool/asterisk/monitor/{filename}.wav";
+                        
+                        _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} \"/var/spool/asterisk/monitor/{filename}.wav\"", CancellationToken.None);
+                        
+                        var recordingService = scope.ServiceProvider.GetRequiredService<ICallRecordingService>();
+                        _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber ?? "(External Call)", externalChannel, filename, CancellationToken.None);
+                    }
+                    else
+                    {
+                        ActiveMixMonitorFile = $"call_webrtc_{DateTime.UtcNow:yyyyMMdd_HHmmss}.wav";
+                        _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} {ActiveMixMonitorFile}", CancellationToken.None);
+                    }
                 }
             }
         }
@@ -287,10 +262,60 @@ public class AsteriskCallService : IAsteriskCallService
 
     private async Task CleanupStaleTrunkChannelsAsync()
     {
-        // DISABLED: This was killing channels before they fully established,
-        // causing "busy" on subsequent calls. Let the scheduler handle hangup.
-        _logger.LogDebug("Cleanup: skipped (disabled to prevent false positives)");
-        return;
+        try
+        {
+            // If the backend already thinks a call is active, force-hangup
+            // that channel so Asterisk releases the ADDPAC trunk.
+            if (IsCallActive && !string.IsNullOrEmpty(ActiveChannel))
+            {
+                _logger.LogInformation("Cleanup: force-hanging up stale active channel {Channel}", ActiveChannel);
+                await _amiClient.HangupChannelAsync(ActiveChannel, CancellationToken.None);
+                IsCallActive = false; ActiveDeviceId = null;
+                LastCallEndedAt = DateTime.UtcNow;
+                ActiveChannel = null;
+                ActivePhoneNumber = null;
+                CallStartedAt = null;
+                ActiveMixMonitorFile = null;
+            }
+
+            // Hangup ALL PJSIP/addpac_isatdock-* channels using a direct
+            // "core show channels" query (no filter) and parse for addpac
+            var result = await _amiClient.ExecuteCliCommandAsync(
+                "core show channels", CancellationToken.None);
+            if (string.IsNullOrEmpty(result))
+            {
+                _logger.LogDebug("Cleanup: core show channels returned no output");
+                return;
+            }
+
+            _logger.LogDebug("Cleanup: core show channels result: {Result}", result.Substring(0, Math.Min(200, result.Length)));
+
+            foreach (var raw in result.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var line = raw.Trim();
+                // Look for actual PJSIP channels with the addpac_isatdock trunk name
+                // Pattern: PJSIP/addpac_isatdock-000000b2 (with 6-8 hex chars suffix)
+                if (System.Text.RegularExpressions.Regex.IsMatch(line, @"PJSIP/addpac_isatdock-[0-9a-f]{6,8}\b"))
+                {
+                    var channelName = line.Split(' ', 2)[0];
+                    // Skip the header line that contains "Channel"
+                    if (channelName.Contains("Channel")) continue;
+                    _logger.LogInformation("Cleanup: hanging up stale trunk channel {Channel}", channelName);
+                    try
+                    {
+                        await _amiClient.HangupChannelAsync(channelName, CancellationToken.None);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Cleanup: failed to hangup {Channel}", channelName);
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Error during stale trunk channel cleanup");
+        }
     }
 
     private void HandleAmiEvent(AsteriskEvent evt)
@@ -340,18 +365,6 @@ public class AsteriskCallService : IAsteriskCallService
         // Wait 2 seconds to let the ADDPAC hardware fully release its FXO channel.
         // If we dial too quickly after a hangup, the gateway will return '486 Busy Here'.
         await Task.Delay(2000, ct);
-
-        // Set IsCallActive BEFORE originating to prevent DetectExternalCallsAsync()
-        // from racing and marking this ETOP-originated call as "external".
-        // This ensures ForceHangupActiveCallAsync() properly tracks and kills
-        // the channel when the user hangs up.
-        lock (_stateLock)
-        {
-            IsCallActive = true;
-            ActiveDeviceId = deviceId;
-            ActivePhoneNumber = phoneNumber;
-            CallStartedAt = DateTime.UtcNow;
-        }
 
         var startTime = DateTime.UtcNow;
 
@@ -486,9 +499,10 @@ public class AsteriskCallService : IAsteriskCallService
                 capturedChannel = $"PJSIP/{_config.SipTrunk}-{fullNumber}";
 
             ActiveChannel = capturedChannel;
-            // IsCallActive, ActiveDeviceId, ActivePhoneNumber, CallStartedAt
-            // are already set above before Originate to prevent race with
-            // DetectExternalCallsAsync(). Only update ActiveChannel here.
+            IsCallActive = true;
+            ActiveDeviceId = deviceId;
+            ActivePhoneNumber = phoneNumber;
+            CallStartedAt = DateTime.UtcNow;
 
             _logger.LogInformation("Call initiated via Asterisk: {Originate} -> Trunk: {Trunk}",
                 originateChannel, capturedChannel);

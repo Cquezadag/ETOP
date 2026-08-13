@@ -73,23 +73,12 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         {
             try
             {
-                // Check call state FIRST, before polling, so we can reset NextPollAt
+                await PollDueDevicesAsync(stoppingToken);
+
+                // Check if there's an active call - if so, poll again in 5 seconds
                 using var scope = _scopeFactory.CreateScope();
                 var callService = scope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
                 var hasActiveCall = callService?.IsCallActive == true;
-
-                // When a call starts, force all devices to poll immediately
-                if (hasActiveCall)
-                {
-                    var now = DateTime.UtcNow;
-                    foreach (var state in _deviceStates.Values)
-                    {
-                        if (state.NextPollAt > now.AddSeconds(10))
-                            state.NextPollAt = now;
-                    }
-                }
-
-                await PollDueDevicesAsync(stoppingToken);
 
                 var nextDue = _deviceStates.Values
                     .Where(s => s.NextPollAt > DateTime.UtcNow)
@@ -103,22 +92,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
 
                 var delay = nextDue - DateTime.UtcNow;
                 if (delay > TimeSpan.Zero)
-                {
-                    // Sleep in 5-second increments so we detect active calls quickly
-                    var maxCheckInterval = TimeSpan.FromSeconds(5);
-                    while (delay > TimeSpan.Zero)
-                    {
-                        var sleepTime = delay < maxCheckInterval ? delay : maxCheckInterval;
-                        await Task.Delay(sleepTime, stoppingToken);
-                        delay = nextDue - DateTime.UtcNow;
-
-                        // Re-check for active calls to break out of long idle waits
-                        using var recheckScope = _scopeFactory.CreateScope();
-                        var recheckCallService = recheckScope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
-                        if (recheckCallService?.IsCallActive == true)
-                            break;
-                    }
-                }
+                    await Task.Delay(delay, stoppingToken);
             }
             catch (OperationCanceledException)
             {
@@ -182,13 +156,6 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                         state.IsInCall ? "ACTIVE" : "IDLE",
                         state.IsInCall ? ActiveCallPollInterval.TotalSeconds : IdlePollInterval.TotalSeconds,
                         state.IsInCall ? CsqActiveInterval.TotalSeconds : CsqIdleInterval.TotalSeconds);
-
-                    // When call ends, poll once more immediately to capture idle RSSI/BER
-                    if (!state.IsInCall)
-                    {
-                        state.NextPollAt = now;
-                        state.LastCsqAt = DateTime.MinValue;
-                    }
                 }
             }
             catch (Exception ex)
@@ -258,9 +225,17 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         var callService = callScope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
         if (callService != null)
         {
-            // DISABLED: Call drop detection was causing false positives.
-            // IsatDock reports CPAS=0 temporarily during satellite calls.
-            // Let the scheduler handle call termination.
+            // Network Error / Call Drop Detection
+            // If Asterisk thinks we are in a call, but the phone says it's Ready (0),
+            // and the call started more than 15 seconds ago (to allow for dialing time),
+            // it means the network call dropped or failed to connect!
+            if (callService.IsCallActive && cpasValue == 0 && 
+                callService.CallStartedAt.HasValue && 
+                (DateTime.UtcNow - callService.CallStartedAt.Value).TotalSeconds > 15)
+            {
+                _logger.LogWarning("Call network error or drop detected! CPAS is 0 but Asterisk is active. Forcing hangup.");
+                await callService.ForceHangupActiveCallAsync(cancellationToken);
+            }
 
             state.IsInCall = callService.IsCallActive;
             telemetryBatch.Add(new TelemetryStream(
@@ -286,9 +261,9 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                     int.TryParse(parts[1].Trim(), out int ber))
                 {
                     telemetryBatch.Add(new TelemetryStream(
-                        device.Id, "signal-quality", "rssi", rssi, "idx", timestamp, 0, 31));
+                        device.Id, "signal-quality", "rssi", rssi, "dBm", timestamp, 0, 60));
                     telemetryBatch.Add(new TelemetryStream(
-                        device.Id, "signal-quality", "ber", ber, "idx", timestamp, 0, 7));
+                        device.Id, "signal-quality", "ber", ber, "%", timestamp, 0, 7));
                 }
             }
             state.LastCsqAt = timestamp;
@@ -466,6 +441,5 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         public DateTime LastCregAt { get; set; }
         public DateTime LastCpinAt { get; set; }
         public DateTime LastDeviceInfoAt { get; set; }
-        public int CpasZeroCount { get; set; }
     }
 }
