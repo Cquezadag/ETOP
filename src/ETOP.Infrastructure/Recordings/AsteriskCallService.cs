@@ -171,6 +171,14 @@ public class AsteriskCallService : IAsteriskCallService
         if ((DateTime.UtcNow - _lastExternalDetect).TotalSeconds < 3) return;
         _lastExternalDetect = DateTime.UtcNow;
 
+        // Skip if a ForceHangup just happened (within last 5 seconds)
+        // This prevents starting MixMonitor on channels that are being destroyed
+        if (LastCallEndedAt.HasValue && (DateTime.UtcNow - LastCallEndedAt.Value).TotalSeconds < 5)
+        {
+            _logger.LogDebug("DetectExternalCalls: skipping - recent hangup within 5s cooldown");
+            return;
+        }
+
         try
         {
             var result = await _amiClient.ExecuteCliCommandAsync("core show channels concise", CancellationToken.None);
