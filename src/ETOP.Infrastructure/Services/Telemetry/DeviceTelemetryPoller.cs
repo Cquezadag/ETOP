@@ -73,12 +73,23 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         {
             try
             {
-                await PollDueDevicesAsync(stoppingToken);
-
-                // Check if there's an active call - if so, poll again in 5 seconds
+                // Check call state FIRST, before polling, so we can reset NextPollAt
                 using var scope = _scopeFactory.CreateScope();
                 var callService = scope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
                 var hasActiveCall = callService?.IsCallActive == true;
+
+                // When a call starts, force all devices to poll immediately
+                if (hasActiveCall)
+                {
+                    var now = DateTime.UtcNow;
+                    foreach (var state in _deviceStates.Values)
+                    {
+                        if (state.NextPollAt > now.AddSeconds(10))
+                            state.NextPollAt = now;
+                    }
+                }
+
+                await PollDueDevicesAsync(stoppingToken);
 
                 var nextDue = _deviceStates.Values
                     .Where(s => s.NextPollAt > DateTime.UtcNow)
