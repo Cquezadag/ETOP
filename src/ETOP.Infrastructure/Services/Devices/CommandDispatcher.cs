@@ -88,6 +88,43 @@ public class CommandDispatcher : ICommandDispatcher
                     {
                         _logger.LogWarning(ex, "Asterisk force hangup failed, continuing to send ATH via USB");
                     }
+                    
+                    // Retry ATH up to 3 times with delay to ensure satellite link releases
+                    for (int attempt = 1; attempt <= 3; attempt++)
+                    {
+                        _logger.LogInformation("ATH attempt {Attempt}/3 to device via USB", attempt);
+                        try
+                        {
+                            // Small delay before ATH to let device settle
+                            await Task.Delay(500, cts.Token);
+                            
+                            // Send ATH directly via adapter (bypass normal command flow)
+                            var athAdapter = adapterInstance;
+                            var athConfig = new AdapterConfiguration(
+                                adapterId,
+                                command.TenantId,
+                                adapterRecord.Configuration?.ProtocolEndpoint ?? string.Empty);
+                            var athConnection = await athAdapter.ConnectAsync(athConfig, cts.Token);
+                            var athBytes = System.Text.Encoding.UTF8.GetBytes("ATH");
+                            var athResponse = await athConnection.SendAndReceiveAsync(athBytes, TimeSpan.FromSeconds(5), cts.Token);
+                            var athResponseStr = System.Text.Encoding.UTF8.GetString(athResponse);
+                            _logger.LogInformation("ATH attempt {Attempt} response: {Response}", attempt, athResponseStr.Trim());
+                            
+                            if (athResponseStr.Contains("OK"))
+                            {
+                                _logger.LogInformation("ATH successful on attempt {Attempt}", attempt);
+                                break;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogWarning(ex, "ATH attempt {Attempt} failed", attempt);
+                        }
+                    }
+                    
+                    // Additional delay after ATH to ensure satellite link fully releases
+                    _logger.LogInformation("Post-ATH delay: waiting 5s for satellite link release");
+                    await Task.Delay(5000, cts.Token);
                 }
 
                 if (isVoiceCall)
