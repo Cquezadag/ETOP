@@ -109,29 +109,43 @@ html {
   transform: scale(0.97) translateY(1px);
 }
 
-/* Responsive utilities */
+/* Responsive utilities - adaptive from HD to 2K */
 @media (max-width: 600px) {
-  html {
-    font-size: 14px;
-  }
-}
-
-/* Small laptops (13"-15") - scale down slightly */
-@media (min-width: 601px) and (max-width: 1024px) {
   html {
     font-size: 13px;
   }
 }
 
-/* Medium laptops (15"-17") */
-@media (min-width: 1025px) and (max-width: 1366px) {
+/* Small screens / Mobile */
+@media (min-width: 601px) and (max-width: 768px) {
+  html {
+    font-size: 12px;
+  }
+}
+
+/* HD laptops 13"-15" (1280x720 - 1366x768) */
+@media (min-width: 769px) and (max-width: 1024px) {
+  html {
+    font-size: 12px;
+  }
+}
+
+/* Full HD laptops 15"-17" (1920x1080) */
+@media (min-width: 1025px) and (max-width: 1440px) {
+  html {
+    font-size: 13px;
+  }
+}
+
+/* 2K monitors (2560x1440) */
+@media (min-width: 1441px) and (max-width: 1920px) {
   html {
     font-size: 14px;
   }
 }
 
-/* Large monitors (18"+) - default */
-@media (min-width: 1367px) {
+/* 4K monitors (3840x2160) */
+@media (min-width: 1921px) {
   html {
     font-size: 15px;
   }
