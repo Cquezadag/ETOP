@@ -182,6 +182,10 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                         state.IsInCall ? "ACTIVE" : "IDLE",
                         state.IsInCall ? ActiveCallPollInterval.TotalSeconds : IdlePollInterval.TotalSeconds,
                         state.IsInCall ? CsqActiveInterval.TotalSeconds : CsqIdleInterval.TotalSeconds);
+
+                    // When call ends, poll once more immediately to capture idle RSSI/BER
+                    if (!state.IsInCall)
+                        state.NextPollAt = now;
                 }
             }
             catch (Exception ex)
