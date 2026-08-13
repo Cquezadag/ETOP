@@ -261,9 +261,9 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                     int.TryParse(parts[1].Trim(), out int ber))
                 {
                     telemetryBatch.Add(new TelemetryStream(
-                        device.Id, "signal-quality", "rssi", rssi, "dBm", timestamp, 0, 60));
+                        device.Id, "signal-quality", "rssi", rssi, "idx", timestamp, 0, 31));
                     telemetryBatch.Add(new TelemetryStream(
-                        device.Id, "signal-quality", "ber", ber, "%", timestamp, 0, 7));
+                        device.Id, "signal-quality", "ber", ber, "idx", timestamp, 0, 7));
                 }
             }
             state.LastCsqAt = timestamp;

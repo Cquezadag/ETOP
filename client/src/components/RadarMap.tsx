@@ -159,7 +159,7 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
                       )}
                       {deviceTelemetry.ber !== undefined && (
                         <Typography variant="caption" sx={{ fontSize: '0.65rem', color: deviceTelemetry.ber === 0 ? '#22c55e' : deviceTelemetry.ber < 5 ? '#f59e0b' : '#ef4444' }}>
-                          📊 BER: {deviceTelemetry.ber}%
+                          📊 BER: {deviceTelemetry.ber}
                         </Typography>
                       )}
                     </Box>

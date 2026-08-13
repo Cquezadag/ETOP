@@ -104,7 +104,7 @@ function SignalBar({ rssi }: { rssi: number }) {
   return (
     <Box sx={{ width: '100%', minWidth: 120 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}>
-        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>{rssi} dBm</Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>{rssi}</Typography>
         <Typography variant="caption" color={`${color}.main`} sx={{ fontWeight: 600 }}>{level}</Typography>
       </Box>
       <LinearProgress variant="determinate" value={progressValue} color={color} sx={{ height: 8, borderRadius: 4 }} />

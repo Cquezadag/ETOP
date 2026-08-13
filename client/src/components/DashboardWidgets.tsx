@@ -37,7 +37,7 @@ function SignalBar({ rssi }: { rssi: number }) {
           <Box key={i} sx={{ width: 6, height: `${(i / 5) * 100}%`, borderRadius: 0.25, backgroundColor: i <= bars ? color : 'divider' }} />
         ))}
       </Box>
-      <Typography variant="caption" sx={{ color, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>{rssi} dBm ({level})</Typography>
+      <Typography variant="caption" sx={{ color, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>{rssi} ({level})</Typography>
     </Box>
   );
 }
