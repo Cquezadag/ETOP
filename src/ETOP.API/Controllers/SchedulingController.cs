@@ -221,10 +221,25 @@ public class SchedulingController : ControllerBase
         schedule.DayStartTime = utcDayStartTime;
         schedule.DayEndTime = utcDayEndTime;
 
-        if (request.IsEnabled && schedule.NextCallAt == null)
-            schedule.NextCallAt = DateTime.UtcNow;
-        if (!request.IsEnabled)
+        if (request.IsEnabled)
+        {
+            // Recalculate NextCallAt to the next valid window start time
+            if (TimeOnly.TryParse(utcDayStartTime, out var startTime))
+            {
+                var nextWindowStart = DateTime.UtcNow.Date.Add(startTime.ToTimeSpan());
+                if (nextWindowStart <= DateTime.UtcNow)
+                    nextWindowStart = nextWindowStart.AddDays(1);
+                schedule.NextCallAt = nextWindowStart;
+            }
+            else
+            {
+                schedule.NextCallAt = DateTime.UtcNow;
+            }
+        }
+        else
+        {
             schedule.NextCallAt = null;
+        }
 
         await _context.SaveChangesAsync();
         return Ok(schedule);
@@ -250,7 +265,25 @@ public class SchedulingController : ControllerBase
         if (schedule == null) return NotFound();
 
         schedule.IsEnabled = !schedule.IsEnabled;
-        schedule.NextCallAt = schedule.IsEnabled ? DateTime.UtcNow : null;
+        if (schedule.IsEnabled)
+        {
+            // Calculate next valid window start time
+            if (TimeOnly.TryParse(schedule.DayStartTime, out var startTime))
+            {
+                var nextWindowStart = DateTime.UtcNow.Date.Add(startTime.ToTimeSpan());
+                if (nextWindowStart <= DateTime.UtcNow)
+                    nextWindowStart = nextWindowStart.AddDays(1);
+                schedule.NextCallAt = nextWindowStart;
+            }
+            else
+            {
+                schedule.NextCallAt = DateTime.UtcNow;
+            }
+        }
+        else
+        {
+            schedule.NextCallAt = null;
+        }
         await _context.SaveChangesAsync();
         return Ok(schedule);
     }
