@@ -274,11 +274,29 @@ write memory
 
 ---
 
-## Paso 4: Configurar Asterisk Central
+## Paso 4: Configurar Asterisk Central (192.168.10.15)
 
-### 4.1 Agregar SIP Trunk para AP200D Remoto
+### 4.0 Opción Rápida - Script Automático
 
-Editar `/etc/asterisk/pjsip.conf`:
+```bash
+# SSH al servidor Asterisk
+ssh root@192.168.10.15
+
+# Ejecutar script de configuración
+bash /path/to/setup_asterisk.sh
+```
+
+El script te pedirá:
+- IP pública del AP200D remoto
+- Contraseña SIP
+
+### 4.1 Configuración Manual
+
+Si prefieres configurar manualmente, editar estos archivos en el servidor Asterisk:
+
+#### Archivo: `/etc/asterisk/pjsip_custom.conf`
+
+Agregar al final:
 
 ```ini
 ; ============================================
@@ -287,15 +305,24 @@ Editar `/etc/asterisk/pjsip.conf`:
 
 [addpac_isatdock_remote]
 type=endpoint
-context=from-internal
+transport=0.0.0.0-udp
+context=from-pstn
 disallow=all
-allow=ulaw
-allow=alaw
+allow=ulaw,alaw,gsm,g726,g722
 aors=addpac_isatdock_remote
-auth=addpac_isatdock_remote
+send_connected_line=no
+rtp_keepalive=0
+language=es
+outbound_auth=addpac_isatdock_remote
+user_eq_phone=no
+t38_udptl=no
+t38_udptl_ec=none
+fax_detect=no
+trust_id_inbound=no
+t38_udptl_nat=no
 direct_media=no
-trust_id_inbound=yes
-send_pai=yes
+rtp_symmetric=yes
+dtmf_mode=rfc4733
 
 [addpac_isatdock_remote]
 type=auth
@@ -310,13 +337,72 @@ remove_existing=yes
 default_expiration=120
 minimum_expiration=60
 maximum_expiration=3600
+authenticate_qualify=no
+qualify_frequency=60
+qualify_timeout=5000
+remove_existing=yes
 
 [addpac_isatdock_remote]
 type=identify
-match=IP_DEL_AP200D/32    ; IP pública del AP200D
+match=IP_PUBLICA_DEL_AP200D/32
 ```
 
-### 4.2 Agregar Dispositivo en ETOP
+#### Archivo: `/etc/asterisk/extensions_custom.conf`
+
+Agregar al final:
+
+```ini
+; ============================================
+; Contexto para llamadas entrantes del AP200D Remoto
+; ============================================
+
+[from-trunk-pjsip-addpac_isatdock_remote]
+include => from-trunk-pjsip-addpac_isatdock_remote-custom
+
+exten => _X.,n,NoOp(Incoming call from remote AP200D: ${EXTEN})
+exten => _X.,n,Set(CALLERID(name)=Remote-${CALLERID(num)})
+exten => _X.,n,Goto(from-pstn,${EXTEN},1)
+```
+
+### 4.2 Recargar Asterisk
+
+```bash
+# Opción 1: Desde línea de comandos
+asterisk -rx "core reload"
+
+# Opción 2: Desde consola Asterisk
+asterisk -r
+> core reload
+> exit
+
+# Opción 3: Reiniciar servicio
+systemctl restart asterisk
+```
+
+### 4.3 Verificar Registro
+
+```bash
+# Ver contactos registrados
+asterisk -rx "pjsip show contacts"
+
+# Ver trunks activos
+asterisk -rx "pjsip show endpoints"
+
+# Ver estado específico del trunk
+asterisk -rx "pjsip show endpoint addpac_isatdock_remote"
+```
+
+Deberías ver algo como:
+
+```
+Endpoint:  addpac_isatdock_remote                     Not in use
+AOR:       addpac_isatdock_remote                      1
+Contact:   sip:addpac_isatdock@IP_PUBLICA:5060    Avail
+```
+
+---
+
+## Paso 5: Agregar Dispositivo en ETOP
 
 1. Login a ETOP Web UI (`https://isat.telredsat.top`)
 2. Ir a **Devices** → **Add Device**
