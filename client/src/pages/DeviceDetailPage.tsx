@@ -501,8 +501,9 @@ export default function DeviceDetailPage() {
             currentPhoneNumber={currentPhoneNumber}
             onDial={() => { 
               setCallError(null);
-              setAmiCallActive(true); // Show "In Call" immediately
               const cleanNumber = phoneNumber.replace(/[^0-9+]/g, '');
+              if (!cleanNumber) return; // Guard: don't dial empty number
+              setAmiCallActive(true); // Show "In Call" immediately
               if (webrtc.isRegistered) {
                 const sipNumber = cleanNumber.startsWith('+') ? '00' + cleanNumber.substring(1) : cleanNumber;
                 webrtc.call(`sip:9${sipNumber}@192.168.10.15`);
