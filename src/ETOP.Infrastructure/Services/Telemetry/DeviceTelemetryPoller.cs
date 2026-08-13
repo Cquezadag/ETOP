@@ -6,6 +6,7 @@ using ETOP.Application.Telemetry;
 using ETOP.Domain.Devices.Entities;
 using ETOP.Domain.Devices.ValueObjects;
 using ETOP.Domain.Enums;
+using ETOP.Infrastructure.Recordings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -74,11 +75,20 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             {
                 await PollDueDevicesAsync(stoppingToken);
 
+                // Check if there's an active call - if so, poll again in 5 seconds
+                using var scope = _scopeFactory.CreateScope();
+                var callService = scope.ServiceProvider.GetService<ETOP.Infrastructure.Recordings.IAsteriskCallService>();
+                var hasActiveCall = callService?.IsCallActive == true;
+
                 var nextDue = _deviceStates.Values
                     .Where(s => s.NextPollAt > DateTime.UtcNow)
                     .Select(s => s.NextPollAt)
                     .DefaultIfEmpty(DateTime.UtcNow.AddSeconds(5))
                     .Min();
+
+                // If there's an active call, override to poll in 5 seconds
+                if (hasActiveCall)
+                    nextDue = DateTime.UtcNow.AddSeconds(ActiveCallPollInterval.TotalSeconds);
 
                 var delay = nextDue - DateTime.UtcNow;
                 if (delay > TimeSpan.Zero)
