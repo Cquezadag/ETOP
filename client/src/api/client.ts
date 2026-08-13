@@ -2,6 +2,17 @@ import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, Command
 
 const API_BASE = '/api';
 
+// Parse timestamp from PostgreSQL (handles +00, Z, or no suffix)
+export function parseTimestamp(ts: string): Date {
+  if (!ts) return new Date();
+  // If already has Z or timezone offset, use as-is
+  if (ts.includes('Z') || ts.includes('+') || ts.includes('-', 10)) {
+    return new Date(ts);
+  }
+  // Add Z suffix for UTC
+  return new Date(ts + 'Z');
+}
+
 function getAuthToken(): string | null {
   return localStorage.getItem('etop_token');
 }

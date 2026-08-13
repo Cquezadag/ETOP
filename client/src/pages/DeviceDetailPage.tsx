@@ -7,6 +7,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useDeviceDetails } from '../hooks/useDashboard';
 import { useDeleteDevice } from '../hooks/useDevices';
 import { api } from '../api/client';
+import { parseTimestamp } from '../api/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
 import { ConfirmModal } from '../components/ConfirmModal';
@@ -630,8 +631,8 @@ export default function DeviceDetailPage() {
               <InfoRow label={t('deviceDetail.description')} value={device.description} />
               <InfoRow label={t('deviceDetail.location')} value={device.deviceLocation} />
               <InfoRow label={t('deviceDetail.adapter')} value={device.adapterId} />
-              <InfoRow label="Last Seen" value={device.lastSeenAt ? new Date(device.lastSeenAt + (device.lastSeenAt.includes('Z') ? '' : 'Z')).toLocaleString() : null} />
-              <InfoRow label="Created At" value={new Date(device.createdAt + (device.createdAt.includes('Z') ? '' : 'Z')).toLocaleString()} />
+              <InfoRow label="Last Seen" value={device.lastSeenAt ? parseTimestamp(device.lastSeenAt).toLocaleString() : null} />
+              <InfoRow label="Created At" value={parseTimestamp(device.createdAt).toLocaleString()} />
               {/* Auto-detected device identity */}
               {device.phoneImei &&               <InfoRow label={t('deviceDetail.imei')} value={device.phoneImei} />}
               {device.phoneImsi && <InfoRow label={t('deviceDetail.imsi')} value={device.phoneImsi} />}
@@ -654,7 +655,7 @@ export default function DeviceDetailPage() {
                         <Chip label={cmd.status} size="small" color={commandStatusColors[cmd.status] || 'default'} sx={{ fontSize: { xs: '0.6rem', sm: '0.7rem' } }} />
                       </Box>
                       <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>
-                        {new Date(cmd.sentAt + (cmd.sentAt.includes('Z') ? '' : 'Z')).toLocaleString()} {cmd.executionTime && `(${(cmd.executionTime.totalSeconds || 0).toFixed(1)}s)`}
+                        {parseTimestamp(cmd.sentAt).toLocaleString()} {cmd.executionTime && `(${(cmd.executionTime.totalSeconds || 0).toFixed(1)}s)`}
                       </Typography>
                       {cmd.errorMessage && <Typography variant="caption" color="error.main" sx={{ display: 'block', fontSize: { xs: '0.65rem', sm: '0.75rem' } }}>{cmd.errorMessage}</Typography>}
                     </Box>
@@ -957,7 +958,7 @@ export default function DeviceDetailPage() {
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr' }, gap: 1 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                         <Typography variant="caption" color="text.secondary">📅</Typography>
-                        <Typography variant="caption" color="text.secondary">{new Date(rec.startedAt + (rec.startedAt.includes('Z') ? '' : 'Z')).toLocaleString()}</Typography>
+                        <Typography variant="caption" color="text.secondary">{parseTimestamp(rec.startedAt).toLocaleString()}</Typography>
                       </Box>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                         <Typography variant="caption" color="text.secondary">⏱️</Typography>
@@ -1101,7 +1102,7 @@ function TerminalCommandsTab({ deviceId, canExecute = true }: { deviceId: string
           [...(commands || [])].reverse().map((cmd: any) => (
             <Box key={cmd.id}>
               <Typography sx={{ color: '#60a5fa', fontFamily: 'inherit', fontSize: '0.85rem' }}>
-                [{new Date(cmd.sentAt + (cmd.sentAt.includes('Z') ? '' : 'Z')).toLocaleTimeString()}] root@sat-link:~# {cmd.commandType}
+                [{parseTimestamp(cmd.sentAt).toLocaleTimeString()}] root@sat-link:~# {cmd.commandType}
               </Typography>
               <Typography sx={{ 
                 color: cmd.status === 'Completed' ? '#4ade80' : cmd.status === 'Failed' ? '#f87171' : '#c084fc', 
