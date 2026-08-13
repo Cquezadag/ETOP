@@ -418,7 +418,7 @@ export default function DeviceDetailPage() {
   if (!data) return <Box sx={{ p: 3, color: 'text.secondary' }}>{t('deviceDetail.notFound')}</Box>;
 
   return (
-    <Box sx={{ px: { xs: 0.5, sm: 2 }, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 64px)' }}>
+    <Box sx={{ px: { xs: 0.5, sm: 2 } }}>
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: { xs: 'center', sm: 'center' }, mb: 2, flexDirection: { xs: 'row', sm: 'row' }, gap: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
