@@ -394,15 +394,22 @@ public class RemoteAdaptersController : ControllerBase
             return false;
         }
         
+        // First check in-memory store (for newly generated keys)
         lock (_lock)
         {
             if (_apiKeys.TryGetValue(deviceId, out var storedKey))
             {
-                return string.Equals(storedKey, apiKey, StringComparison.Ordinal);
+                if (string.Equals(storedKey, apiKey, StringComparison.Ordinal))
+                {
+                    return true;
+                }
             }
         }
         
-        return false;
+        // Fallback: validate against deterministic key generation
+        // This ensures API keys survive server restarts
+        var deterministicKey = GenerateSecureApiKey(deviceId);
+        return string.Equals(deterministicKey, apiKey, StringComparison.Ordinal);
     }
     
     private string GenerateSecureApiKey(string deviceId)
