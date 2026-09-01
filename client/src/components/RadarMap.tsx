@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import PhoneInTalkIcon from '@mui/icons-material/PhoneInTalk';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import { getMapTileUrl, getMapAttribution } from './MapSettingsCard';
 
 interface RadarMapProps {
   devices: any[];
@@ -126,8 +127,8 @@ export default function RadarMap({ devices, activeCall, height = 300, zoom = 2, 
       }} />
       <MapContainer center={center} zoom={zoom} style={{ height: '100%', width: '100%', zIndex: 0 }} zoomControl={true}>
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://carto.com/">CARTO</a>'
+          url={getMapTileUrl()}
+          attribution={getMapAttribution()}
         />
         <MapUpdater activeCall={activeCall} devices={devices} defaultCenter={center} defaultZoom={zoom} />
         

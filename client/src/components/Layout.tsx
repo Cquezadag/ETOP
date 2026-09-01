@@ -34,6 +34,7 @@ import DarkModeIcon from '@mui/icons-material/DarkMode';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import LogoutIcon from '@mui/icons-material/Logout';
 import PublicIcon from '@mui/icons-material/Public';
+import SettingsIcon from '@mui/icons-material/Settings';
 import { useTranslation } from 'react-i18next';
 
 const DRAWER_WIDTH = 240;
@@ -317,6 +318,12 @@ export default function Layout() {
               <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>
                 <IconButton onClick={handleToggleTheme} color="inherit" size="small">
                   {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title={t('nav.settings', 'Settings')}>
+                <IconButton onClick={() => navigate('/settings')} color="inherit" size="small" sx={{ border: '1px solid', borderColor: 'divider' }}>
+                  <SettingsIcon fontSize="small" />
                 </IconButton>
               </Tooltip>
 

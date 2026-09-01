@@ -274,6 +274,15 @@ export interface PaginatedUsersResult {
   totalPages: number;
 }
 
+export interface MapConfiguration {
+  provider: 'google-maps' | 'openstreetmap' | 'carto-dark';
+  googleMapsApiKey?: string;
+  defaultLat: number;
+  defaultLng: number;
+  defaultZoom: number;
+  tileStyle: 'roadmap' | 'satellite' | 'terrain' | 'hybrid';
+}
+
 export interface ScheduledCallExecution {
   id: string;
   tenantId: string;

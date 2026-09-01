@@ -1,4 +1,4 @@
-import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest, CallRecording, RecordingStats, UserDto, RoleDto, PaginatedUsersResult, PermissionDto, ScheduledCallExecution, ExecutionStats } from './types';
+import { DashboardSummary, TelemetryDto, Incident, Device, DeviceDetail, CommandHistory, SendCommandResult, AlertStats, Alert, AlertRule, NotificationPreference, ScheduledCall, CreateScheduleRequest, UpdateScheduleRequest, CallRecording, RecordingStats, UserDto, RoleDto, PaginatedUsersResult, PermissionDto, ScheduledCallExecution, ExecutionStats, MapConfiguration } from './types';
 
 const API_BASE = '/api';
 
@@ -296,4 +296,14 @@ export const api = {
 
   updateRolePermissions: (roleId: string, permissions: string[]) =>
     putJson(`/roles/${roleId}/permissions`, { permissions }),
+
+  // Map Settings
+  getMapSettings: () =>
+    fetchJson<MapConfiguration>('/map-settings'),
+
+  updateMapSettings: (config: MapConfiguration) =>
+    putJson<{ message: string }>('/map-settings', config),
+
+  testMapApiKey: (apiKey: string) =>
+    postJson<{ valid: boolean; message: string }>('/map-settings/test', { apiKey }),
 };
