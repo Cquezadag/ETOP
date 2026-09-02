@@ -18,6 +18,7 @@ public class Command : AggregateRoot
     public string? ErrorMessage { get; private set; }
     public string? ErrorCode { get; private set; }
     public TimeSpan? ExecutionTime { get; private set; }
+    public string? CallerInfo { get; set; }
 
     private Command() { }
 

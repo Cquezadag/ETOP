@@ -182,7 +182,8 @@ public class DevicesController : ControllerBase
             TenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId(),
             DeviceId = id,
             CommandType = request.CommandType,
-            Parameters = request.Parameters
+            Parameters = request.Parameters,
+            CallerInfo = _currentUser.Email
         });
         return Ok(result);
     }

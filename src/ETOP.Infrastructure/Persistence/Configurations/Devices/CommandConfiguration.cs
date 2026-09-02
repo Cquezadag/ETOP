@@ -41,6 +41,9 @@ public class CommandConfiguration : IEntityTypeConfiguration<Command>
         builder.Property(c => c.ErrorCode)
             .HasMaxLength(100);
 
+        builder.Property(c => c.CallerInfo)
+            .HasMaxLength(200);
+
         builder.Ignore(c => c.Parameters);
 
         builder.HasIndex(c => c.TenantId);

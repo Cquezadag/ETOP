@@ -86,7 +86,8 @@ public class RecordingsController : ControllerBase
                 status = r.Status,
                 asteriskChannel = r.AsteriskChannel,
                 fileSizeBytes = r.FileSizeBytes,
-                maxBer = maxBer
+                maxBer = maxBer,
+                callerInfo = r.CallerInfo
             });
         }
 

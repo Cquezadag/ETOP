@@ -40,6 +40,7 @@ public class SendCommandCommandHandler : IRequestHandler<SendCommandCommand, Sen
             request.CommandType,
             request.Parameters);
 
+        command.CallerInfo = request.CallerInfo;
         command.Dispatch();
 
         var commands = _context.Set<Command>();
