@@ -15,12 +15,14 @@ public class SchedulingController : ControllerBase
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly IScheduledCallExecutionService _executionService;
+    private readonly IScheduleConflictService _conflictService;
 
-    public SchedulingController(IApplicationDbContext context, ICurrentUserService currentUser, IScheduledCallExecutionService executionService)
+    public SchedulingController(IApplicationDbContext context, ICurrentUserService currentUser, IScheduledCallExecutionService executionService, IScheduleConflictService conflictService)
     {
         _context = context;
         _currentUser = currentUser;
         _executionService = executionService;
+        _conflictService = conflictService;
     }
 
     private Guid GetTenantId() => _currentUser.TenantId ?? throw new UnauthorizedAccessException("Tenant not found");
@@ -156,6 +158,16 @@ public class SchedulingController : ControllerBase
             }
         }
 
+        var conflict = await _conflictService.CheckConflictAsync(
+            request.DeviceId, null,
+            ToUtc(request.StartDate), ToUtc(request.EndDate),
+            utcDayStartTime, utcDayEndTime,
+            request.ActiveDays ?? "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+            CancellationToken.None);
+
+        if (conflict.HasConflict)
+            return Conflict(new { error = new { message = conflict.Message, statusCode = 409 } });
+
         var schedule = new ScheduledCall
         {
             TenantId = GetTenantId(),
@@ -209,6 +221,16 @@ public class SchedulingController : ControllerBase
             }
             catch { /* keep original times if timezone invalid */ }
         }
+
+        var conflict = await _conflictService.CheckConflictAsync(
+            schedule.DeviceId, id,
+            request.StartDate, request.EndDate,
+            utcDayStartTime, utcDayEndTime,
+            request.ActiveDays ?? schedule.ActiveDays,
+            CancellationToken.None);
+
+        if (conflict.HasConflict)
+            return Conflict(new { error = new { message = conflict.Message, statusCode = 409 } });
 
         schedule.Name = request.Name;
         schedule.PhoneNumber = request.PhoneNumber;

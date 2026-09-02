@@ -72,7 +72,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
 
         foreach (var schedule in schedules)
         {
-            if (schedule.EndDate < now.Date)
+            if (schedule.EndDate < now)
             {
                 schedule.IsEnabled = false;
                 _logger.LogInformation("Schedule {Id} expired, disabling", schedule.Id);
@@ -80,7 +80,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 continue;
             }
 
-            if (schedule.StartDate > now.Date)
+            if (schedule.StartDate > now)
                 continue;
 
             var activeDays = schedule.ActiveDays.Split(',', StringSplitOptions.RemoveEmptyEntries);
@@ -110,11 +110,10 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 if (schedule.NextCallAt.HasValue && schedule.NextCallAt > now)
                     continue;
 
-                // Don't start if outside time window - but update NextCallAt to show next valid window
+                // If outside time window, recalculate NextCallAt to next valid window start
+                // and skip this tick — next tick will start the call when window opens
                 if (!inTimeWindow)
                 {
-                    _logger.LogDebug("Schedule {Id}: Outside time window, skipping", schedule.Id);
-                    // Calculate next valid window start time for display
                     if (TimeOnly.TryParse(schedule.DayStartTime, out var startTime))
                     {
                         var nextWindowStart = now.Date.Add(startTime.ToTimeSpan());
@@ -122,6 +121,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                             nextWindowStart = nextWindowStart.AddDays(1);
                         schedule.NextCallAt = nextWindowStart;
                     }
+                    _logger.LogDebug("Schedule {Id}: Outside time window, NextCallAt set to {Next}", schedule.Id, schedule.NextCallAt);
                     continue;
                 }
 
@@ -178,6 +178,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 schedule.TenantId,
                 schedule.DeviceId,
                 schedule.PhoneNumber,
+                $"Scheduled: {schedule.Name}",
                 ct);
 
             schedule.LastCallAt = DateTime.UtcNow;
@@ -188,7 +189,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             {
                 _logger.LogWarning("Schedule {Id}: Call failed ({Error}), scheduling retry after rest", schedule.Id, result.Error);
                 await executionService.UpdateExecutionStatusAsync(execution.Id, "Failed", error: result.Error, ct: ct);
-                schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.CallDurationSeconds + schedule.RestDurationSeconds);
+                schedule.NextCallAt = CalculateNextCallAtWithinWindow(schedule);
                 schedule.FailedCalls++;
             }
             else
@@ -211,7 +212,7 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Schedule {Id}: Failed to initiate call", schedule.Id);
-            schedule.NextCallAt = DateTime.UtcNow.AddSeconds(schedule.CallDurationSeconds + schedule.RestDurationSeconds);
+            schedule.NextCallAt = CalculateNextCallAtWithinWindow(schedule);
             schedule.FailedCalls++;
         }
         finally
@@ -276,8 +277,8 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         var actualDuration = (int)(DateTime.UtcNow - session.StartedAt).TotalSeconds;
         var totalMinutes = actualDuration / 60;
         schedule.TotalCallMinutes += (int)totalMinutes;
-        // Use actual call duration + rest for next call time
-        schedule.NextCallAt = DateTime.UtcNow.AddSeconds(actualDuration + schedule.RestDurationSeconds);
+        // Use actual call duration + rest for next call time, ensuring it stays within window
+        schedule.NextCallAt = CalculateNextCallAtWithinWindow(schedule, actualDuration);
 
         // Finalize execution record with actual duration
         if (session.ExecutionId.HasValue)
@@ -290,6 +291,38 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         _logger.LogInformation(
             "Schedule {Id}: Call finalized, Duration={Duration}s (configured={Configured}s), Next={Next}",
             schedule.Id, actualDuration, schedule.CallDurationSeconds, schedule.NextCallAt);
+    }
+
+    private static DateTime CalculateNextCallAtWithinWindow(ScheduledCall schedule, double? actualDuration = null)
+    {
+        var now = DateTime.UtcNow;
+        var duration = actualDuration ?? schedule.CallDurationSeconds;
+        var nextCall = now.AddSeconds(duration + schedule.RestDurationSeconds);
+
+        // If no time window configured, return raw next call time (24h scheduling)
+        if (string.IsNullOrEmpty(schedule.DayStartTime) || string.IsNullOrEmpty(schedule.DayEndTime))
+            return nextCall;
+
+        if (!TimeOnly.TryParse(schedule.DayStartTime, out var startTime) || !TimeOnly.TryParse(schedule.DayEndTime, out var endTime))
+            return nextCall;
+
+        var nextTimeOnly = TimeOnly.FromDateTime(nextCall);
+        var inWindow = false;
+
+        if (endTime > startTime)
+            inWindow = nextTimeOnly >= startTime && nextTimeOnly <= endTime;
+        else
+            inWindow = nextTimeOnly >= startTime || nextTimeOnly <= endTime;
+
+        if (inWindow)
+            return nextCall;
+
+        // Next call falls outside window — snap to next window start
+        var nextWindowStart = now.Date.Add(startTime.ToTimeSpan());
+        if (nextWindowStart <= now)
+            nextWindowStart = nextWindowStart.AddDays(1);
+
+        return nextWindowStart;
     }
 }
 

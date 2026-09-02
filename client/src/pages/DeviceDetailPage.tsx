@@ -261,8 +261,8 @@ export default function DeviceDetailPage() {
         timezone: userTimezone,
       });
     },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setShowScheduleForm(false); setEditingSchedule(null); },
-    onError: (err: any) => { console.error('[Schedule] Create/Update failed:', err); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setShowScheduleForm(false); setEditingSchedule(null); setScheduleError(null); },
+    onError: (err: any) => { console.error('[Schedule] Create failed:', err); setScheduleError(err?.message || 'Failed to create schedule'); },
   });
 
   const [editingSchedule, setEditingSchedule] = useState<any>(null);
@@ -287,8 +287,8 @@ export default function DeviceDetailPage() {
         timezone: userTimezone,
       });
     },
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setEditingSchedule(null); },
-    onError: (err: any) => { console.error('[Schedule] Update failed:', err); },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['schedules', id] }); setEditingSchedule(null); setScheduleError(null); },
+    onError: (err: any) => { console.error('[Schedule] Update failed:', err); setScheduleError(err?.message || 'Failed to update schedule'); },
   });
 
   const toggleScheduleMutation = useMutation({ mutationFn: (scheduleId: string) => api.toggleSchedule(scheduleId), onSuccess: () => queryClient.invalidateQueries({ queryKey: ['schedules', id] }) });
@@ -299,6 +299,7 @@ export default function DeviceDetailPage() {
   const [currentPhoneNumber, setCurrentPhoneNumber] = useState<string>('');
   const [recentHangup, setRecentHangup] = useState(false);
   const [callError, setCallError] = useState<string | null>(null);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
   const callStartedAtRef = useRef<number | null>(null);
 
   const { data: activeCall } = useQuery({ queryKey: ['activeCall', id], queryFn: () => api.getActiveCall(id || ''), refetchInterval: 1000, enabled: !!id });
@@ -742,6 +743,11 @@ export default function DeviceDetailPage() {
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' }, display: 'flex', alignItems: 'center', gap: 1 }}>
                 📅 Scheduled Calls
               </Typography>
+              {scheduleError && (
+                <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setScheduleError(null)}>
+                  {scheduleError}
+                </Alert>
+              )}
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
                 <TextField label="Name" size="small" value={scheduleForm.name} onChange={e => setScheduleForm(p => ({...p, name: e.target.value}))} />
                 <TextField label="Phone Number" size="small" value={scheduleForm.phoneNumber} onChange={e => setScheduleForm(p => ({...p, phoneNumber: e.target.value}))} />
@@ -770,6 +776,11 @@ export default function DeviceDetailPage() {
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 600, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
                 ✏️ Edit Schedule
               </Typography>
+              {scheduleError && (
+                <Alert severity="warning" sx={{ mb: 2 }} onClose={() => setScheduleError(null)}>
+                  {scheduleError}
+                </Alert>
+              )}
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 2 }}>
                 <TextField label="Name" size="small" value={editForm.name} onChange={e => setEditForm(p => ({...p, name: e.target.value}))} />
                 <TextField label="Phone Number" size="small" value={editForm.phoneNumber} onChange={e => setEditForm(p => ({...p, phoneNumber: e.target.value}))} />
@@ -976,6 +987,12 @@ export default function DeviceDetailPage() {
                         <Typography variant="caption" color="text.secondary">📡</Typography>
                         <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: '0.65rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.asteriskChannel || '-'}</Typography>
                       </Box>
+                      {rec.callerInfo && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                          <Typography variant="caption" color="text.secondary">👤</Typography>
+                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.callerInfo}</Typography>
+                        </Box>
+                      )}
                     </Box>
                     {rec.maxBer !== undefined && rec.maxBer !== null && (
                       <Box sx={{ mt: 1 }}>

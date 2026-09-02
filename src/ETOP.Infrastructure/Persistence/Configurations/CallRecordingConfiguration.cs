@@ -17,6 +17,7 @@ public class CallRecordingConfiguration : IEntityTypeConfiguration<CallRecording
         builder.Property(e => e.RecordingPath).HasMaxLength(500);
         builder.Property(e => e.Format).HasMaxLength(10);
         builder.Property(e => e.Notes).HasMaxLength(500);
+        builder.Property(e => e.CallerInfo).HasMaxLength(200);
         builder.HasIndex(e => new { e.TenantId, e.DeviceId });
         builder.HasIndex(e => e.AsteriskUniqueId);
     }

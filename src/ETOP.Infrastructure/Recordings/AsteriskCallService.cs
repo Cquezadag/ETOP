@@ -11,7 +11,7 @@ namespace ETOP.Infrastructure.Recordings;
 
 public interface IAsteriskCallService
 {
-    Task<CallResult> DialAsync(Guid tenantId, Guid deviceId, string phoneNumber, CancellationToken ct = default);
+    Task<CallResult> DialAsync(Guid tenantId, Guid deviceId, string phoneNumber, string? callerInfo = null, CancellationToken ct = default);
     Task<bool> HangupAsync(string channel, CancellationToken ct = default);
     Task ForceHangupActiveCallAsync(CancellationToken ct = default);
     bool IsCallActive { get; }
@@ -239,7 +239,7 @@ public class AsteriskCallService : IAsteriskCallService
                         _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} \"/var/spool/asterisk/monitor/{filename}.wav\"", CancellationToken.None);
                         
                         var recordingService = scope.ServiceProvider.GetRequiredService<ICallRecordingService>();
-                        _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber ?? "(External Call)", externalChannel, filename, CancellationToken.None);
+                        _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber ?? "(External Call)", externalChannel, filename, "External", CancellationToken.None);
                     }
                     else
                     {
@@ -340,7 +340,7 @@ public class AsteriskCallService : IAsteriskCallService
         }
     }
 
-    public async Task<CallResult> DialAsync(Guid tenantId, Guid deviceId, string phoneNumber, CancellationToken ct = default)
+    public async Task<CallResult> DialAsync(Guid tenantId, Guid deviceId, string phoneNumber, string? callerInfo = null, CancellationToken ct = default)
     {
         if (!_config.Enabled)
             return new CallResult { Success = false, Error = "Asterisk call routing is disabled" };
@@ -522,7 +522,7 @@ public class AsteriskCallService : IAsteriskCallService
             {
                 try
                 {
-                    var rec = await StartRecordingAsync(tenantId, deviceId, phoneNumber, capturedChannel, CancellationToken.None);
+                    var rec = await StartRecordingAsync(tenantId, deviceId, phoneNumber, capturedChannel, callerInfo, CancellationToken.None);
                     if (rec != null) recordingIdHolder[0] = rec.Id.ToString();
                 }
                 catch (Exception ex)
@@ -582,7 +582,7 @@ public class AsteriskCallService : IAsteriskCallService
     }
 
     private async Task<CallRecording?> StartRecordingAsync(
-        Guid tenantId, Guid deviceId, string phoneNumber, string channel, CancellationToken ct)
+        Guid tenantId, Guid deviceId, string phoneNumber, string channel, string? callerInfo, CancellationToken ct)
     {
         try
         {
@@ -619,7 +619,7 @@ public class AsteriskCallService : IAsteriskCallService
             }
 
             var recording = await _recordingService.StartRecordingAsync(
-                tenantId, deviceId, phoneNumber, channel, filename, ct);
+                tenantId, deviceId, phoneNumber, channel, filename, callerInfo, ct);
 
             if (monitorOk || mixOk)
             {

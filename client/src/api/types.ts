@@ -232,6 +232,7 @@ export interface CallRecording {
   format: string;
   sampleRate: number;
   notes: string | null;
+  callerInfo: string | null;
   createdAt: string;
 }
 

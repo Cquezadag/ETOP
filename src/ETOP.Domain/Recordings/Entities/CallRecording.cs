@@ -19,4 +19,5 @@ public class CallRecording : AuditableEntity
     public string Format { get; set; } = "wav";
     public int SampleRate { get; set; } = 8000;
     public string? Notes { get; set; }
+    public string? CallerInfo { get; set; }
 }

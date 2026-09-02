@@ -9,7 +9,7 @@ namespace ETOP.Infrastructure.Recordings;
 
 public interface ICallRecordingService
 {
-    Task<CallRecording?> StartRecordingAsync(Guid tenantId, Guid deviceId, string phoneNumber, string asteriskChannel, string asteriskUniqueId, CancellationToken ct = default);
+    Task<CallRecording?> StartRecordingAsync(Guid tenantId, Guid deviceId, string phoneNumber, string asteriskChannel, string asteriskUniqueId, string? callerInfo = null, CancellationToken ct = default);
     Task StopRecordingAsync(string asteriskChannel, CancellationToken ct = default);
     Task<List<CallRecording>> GetRecordingsAsync(Guid tenantId, Guid deviceId, CancellationToken ct = default);
     Task<CallRecording?> GetRecordingAsync(Guid id, CancellationToken ct = default);
@@ -116,6 +116,7 @@ public class CallRecordingService : ICallRecordingService
     public async Task<CallRecording?> StartRecordingAsync(
         Guid tenantId, Guid deviceId, string phoneNumber,
         string asteriskChannel, string asteriskUniqueId,
+        string? callerInfo = null,
         CancellationToken ct = default)
     {
         try
@@ -132,7 +133,8 @@ public class CallRecordingService : ICallRecordingService
                 AsteriskUniqueId = asteriskUniqueId,
                 RecordingPath = asteriskUniqueId + ".wav",
                 Format = "wav",
-                SampleRate = 8000
+                SampleRate = 8000,
+                CallerInfo = callerInfo
             };
 
             using var scope = _scopeFactory.CreateScope();
