@@ -196,6 +196,23 @@ public class AsteriskCallService : IAsteriskCallService
             var lines = result.Split('\n', StringSplitOptions.RemoveEmptyEntries);
             bool foundExternal = false;
             string? externalChannel = null;
+            bool isUserWebRTCCall = false;
+
+            // First pass: check if any WebRTC extension (PJSIP/555-*) is active
+            // If so, any trunk call is user-initiated from ETOP, not external
+            foreach (var raw in lines)
+            {
+                var line = raw.Trim();
+                if (line.StartsWith("PJSIP/555-"))
+                {
+                    var parts = line.Split('!');
+                    if (parts.Length >= 5 && !parts[4].Equals("Down", StringComparison.OrdinalIgnoreCase))
+                    {
+                        isUserWebRTCCall = true;
+                        break;
+                    }
+                }
+            }
 
             foreach (var raw in lines)
             {
@@ -229,7 +246,8 @@ public class AsteriskCallService : IAsteriskCallService
             {
                 if (!IsCallActive || ActiveChannel != externalChannel)
                 {
-                    _logger.LogInformation("Detected external call on {Channel} with number {PhoneNumber} (not originated by ETOP)", externalChannel, ActivePhoneNumber);
+                    var callerLabel = isUserWebRTCCall ? "WebRTC" : "External";
+                    _logger.LogInformation("Detected call on {Channel} with number {PhoneNumber} (WebRTC={IsWebRTC})", externalChannel, ActivePhoneNumber, isUserWebRTCCall);
                     ActiveChannel = externalChannel;
                     CallStartedAt = DateTime.UtcNow;
                     IsCallActive = true;
@@ -248,7 +266,7 @@ public class AsteriskCallService : IAsteriskCallService
                         _ = _amiClient.ExecuteCliCommandAsync($"mixmonitor start {externalChannel} \"/var/spool/asterisk/monitor/{filename}.wav\"", CancellationToken.None);
                         
                         var recordingService = scope.ServiceProvider.GetRequiredService<ICallRecordingService>();
-                        _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber ?? "(External Call)", externalChannel, filename, "External", CancellationToken.None);
+                        _ = recordingService.StartRecordingAsync(device.TenantId, device.Id, ActivePhoneNumber ?? "(External Call)", externalChannel, filename, callerLabel, CancellationToken.None);
                     }
                     else
                     {
