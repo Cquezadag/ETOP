@@ -447,6 +447,7 @@ public class AsteriskCallService : IAsteriskCallService
         }
 
         _amiClient.OnEvent += OnAmiEvent;
+        _userInitiatedCall = true;
         try
         {
             _logger.LogInformation(
@@ -516,7 +517,6 @@ public class AsteriskCallService : IAsteriskCallService
 
             ActiveChannel = capturedChannel;
             IsCallActive = true;
-            _userInitiatedCall = true;
             ActiveDeviceId = deviceId;
             ActivePhoneNumber = phoneNumber;
             CallStartedAt = DateTime.UtcNow;
