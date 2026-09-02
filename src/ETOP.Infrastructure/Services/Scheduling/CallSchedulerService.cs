@@ -175,8 +175,8 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
 
             // Use AsteriskCallService.DialAsync for the call
             var callerInfo = !string.IsNullOrEmpty(schedule.CreatedBy)
-                ? schedule.CreatedBy
-                : $"Scheduled: {schedule.Name}";
+                ? $"Schedule: {schedule.Name} ({schedule.CreatedBy})"
+                : $"Schedule: {schedule.Name}";
             var result = await callService.DialAsync(
                 schedule.TenantId,
                 schedule.DeviceId,
