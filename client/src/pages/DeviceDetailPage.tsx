@@ -1026,21 +1026,21 @@ export default function DeviceDetailPage() {
                     )}
                     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: { xs: 1.5, sm: 2 }, mt: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
                       <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>Fecha</Typography>
+                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>{t('deviceDetail.date')}</Typography>
                         <Typography variant="body2" sx={{ fontSize: '0.9rem', color: 'text.primary' }}>{parseTimestamp(rec.startedAt).toLocaleString()}</Typography>
                       </Box>
                       <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>Duracion</Typography>
+                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>{t('deviceDetail.duration')}</Typography>
                         <Typography variant="body2" sx={{ fontSize: '0.9rem', color: 'text.primary' }}>{rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
                       </Box>
                       {rec.callerInfo && (
                         <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                          <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>Usuario</Typography>
+                          <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>{t('deviceDetail.user')}</Typography>
                           <Typography variant="body2" sx={{ fontSize: '0.9rem', color: 'text.primary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.callerInfo}</Typography>
                         </Box>
                       )}
                       <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
-                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>Tamano</Typography>
+                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>{t('deviceDetail.size')}</Typography>
                         <Typography variant="body2" sx={{ fontSize: '0.9rem', color: 'text.primary' }}>{rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
                       </Box>
                     </Box>
