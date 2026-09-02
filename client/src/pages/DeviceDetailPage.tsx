@@ -35,6 +35,7 @@ import {
   Tab,
   Tabs,
   Collapse,
+  Slider,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EditIcon from '@mui/icons-material/Edit';
@@ -42,6 +43,9 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import DownloadIcon from '@mui/icons-material/Download';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import PauseIcon from '@mui/icons-material/Pause';
+import VolumeUpIcon from '@mui/icons-material/VolumeUp';
 
 const statusColors: Record<string, "default" | "primary" | "secondary" | "error" | "info" | "success" | "warning"> = {
   Online: 'success',
@@ -108,14 +112,64 @@ function StatCard({ label, value, color, icon }: { label: string; value: number 
 
 function AudioPlayerWithControls({ src }: { src: string }) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const handleSeek = (amount: number) => {
-    if (audioRef.current) audioRef.current.currentTime += amount;
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
+
+  const togglePlay = () => {
+    if (!audioRef.current) return;
+    if (playing) { audioRef.current.pause(); } else { audioRef.current.play(); }
+    setPlaying(!playing);
   };
+
+  const handleSeek = (_: any, value: number | number[]) => {
+    if (audioRef.current && typeof value === 'number') {
+      audioRef.current.currentTime = value;
+      setCurrentTime(value);
+    }
+  };
+
+  const handleVolumeChange = (_: any, value: number | number[]) => {
+    if (audioRef.current && typeof value === 'number') {
+      audioRef.current.volume = value / 100;
+      setVolume(value / 100);
+    }
+  };
+
+  const formatTime = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const onTime = () => setCurrentTime(audio.currentTime);
+    const onDur = () => setDuration(audio.duration || 0);
+    const onEnd = () => setPlaying(false);
+    audio.addEventListener('timeupdate', onTime);
+    audio.addEventListener('loadedmetadata', onDur);
+    audio.addEventListener('ended', onEnd);
+    return () => { audio.removeEventListener('timeupdate', onTime); audio.removeEventListener('loadedmetadata', onDur); audio.removeEventListener('ended', onEnd); };
+  }, []);
+
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 }, p: { xs: 0.75, sm: 1 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, background: 'rgba(0,0,0,0.02)' }}>
-      <Button size="small" onClick={() => handleSeek(-10)} sx={{ minWidth: 0, px: { xs: 1, sm: 1.5 }, fontSize: { xs: '0.75rem', sm: '0.8rem' }, fontWeight: 600 }}>-10s</Button>
-      <audio ref={audioRef} controls src={src} preload="none" style={{ height: 32, outline: 'none', flex: 1, minWidth: 0 }} />
-      <Button size="small" onClick={() => handleSeek(10)} sx={{ minWidth: 0, px: { xs: 1, sm: 1.5 }, fontSize: { xs: '0.75rem', sm: '0.8rem' }, fontWeight: 600 }}>+10s</Button>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, p: { xs: 1, sm: 1.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, background: 'rgba(0,0,0,0.02)' }}>
+      <audio ref={audioRef} src={src} preload="none" style={{ display: 'none' }} />
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <IconButton onClick={togglePlay} size="small" sx={{ color: 'primary.main' }}>
+          {playing ? <PauseIcon fontSize="small" /> : <PlayArrowIcon fontSize="small" />}
+        </IconButton>
+        <Typography variant="caption" sx={{ fontSize: '0.75rem', minWidth: 35, color: 'text.secondary' }}>{formatTime(currentTime)}</Typography>
+        <Slider size="small" value={currentTime} max={duration || 100} onChange={handleSeek} sx={{ flex: 1, minWidth: 0, py: 0, '& .MuiSlider-thumb': { width: 12, height: 12 }, '& .MuiSlider-track': { height: 3 }, '& .MuiSlider-rail': { height: 3 } }} />
+        <Typography variant="caption" sx={{ fontSize: '0.75rem', minWidth: 35, color: 'text.secondary' }}>{formatTime(duration)}</Typography>
+        <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center', gap: 0.5, ml: 1 }}>
+          <VolumeUpIcon sx={{ fontSize: '1rem', color: 'text.secondary' }} />
+          <Slider size="small" value={volume * 100} max={100} onChange={handleVolumeChange} sx={{ width: 60, py: 0, '& .MuiSlider-thumb': { width: 10, height: 10 }, '& .MuiSlider-track': { height: 2 }, '& .MuiSlider-rail': { height: 2 } }} />
+        </Box>
+      </Box>
     </Box>
   );
 }
