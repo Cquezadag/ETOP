@@ -54,6 +54,7 @@ public class AsteriskCallService : IAsteriskCallService
     public double CooldownRemaining => LastCallEndedAt.HasValue
         ? Math.Max(0, _config.CallCooldownSeconds - (DateTime.UtcNow - LastCallEndedAt.Value).TotalSeconds)
         : 0;
+    private bool _userInitiatedCall;
 
     public AsteriskCallService(
         IAsteriskAmiClient amiClient,
@@ -78,6 +79,7 @@ public class AsteriskCallService : IAsteriskCallService
         lock (_stateLock)
         {
             IsCallActive = false;
+            _userInitiatedCall = false;
             ActiveDeviceId = null;
             ActiveChannel = null;
             ActivePhoneNumber = null;
@@ -218,6 +220,12 @@ public class AsteriskCallService : IAsteriskCallService
 
             if (foundExternal && !string.IsNullOrEmpty(externalChannel))
             {
+                if (_userInitiatedCall)
+                {
+                    _logger.LogInformation("Skipping external call detection — call was user-initiated via DialAsync on {Channel}", externalChannel);
+                    return;
+                }
+
                 if (!IsCallActive || ActiveChannel != externalChannel)
                 {
                     _logger.LogInformation("Detected external call on {Channel} with number {PhoneNumber} (not originated by ETOP)", externalChannel, ActivePhoneNumber);
@@ -508,6 +516,7 @@ public class AsteriskCallService : IAsteriskCallService
 
             ActiveChannel = capturedChannel;
             IsCallActive = true;
+            _userInitiatedCall = true;
             ActiveDeviceId = deviceId;
             ActivePhoneNumber = phoneNumber;
             CallStartedAt = DateTime.UtcNow;
