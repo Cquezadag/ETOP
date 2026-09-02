@@ -112,10 +112,10 @@ function AudioPlayerWithControls({ src }: { src: string }) {
     if (audioRef.current) audioRef.current.currentTime += amount;
   };
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, p: 0.5, border: '1px solid', borderColor: 'divider', borderRadius: 1 }}>
-      <Button size="small" onClick={() => handleSeek(-10)} sx={{ minWidth: 0, px: 1, fontSize: '0.7rem' }}>-10s</Button>
-      <audio ref={audioRef} controls src={src} preload="none" style={{ height: 28, outline: 'none' }} />
-      <Button size="small" onClick={() => handleSeek(10)} sx={{ minWidth: 0, px: 1, fontSize: '0.7rem' }}>+10s</Button>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0.5, sm: 1 }, p: { xs: 0.75, sm: 1 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, background: 'rgba(0,0,0,0.02)' }}>
+      <Button size="small" onClick={() => handleSeek(-10)} sx={{ minWidth: 0, px: { xs: 1, sm: 1.5 }, fontSize: { xs: '0.75rem', sm: '0.8rem' }, fontWeight: 600 }}>-10s</Button>
+      <audio ref={audioRef} controls src={src} preload="none" style={{ height: 32, outline: 'none', flex: 1, minWidth: 0 }} />
+      <Button size="small" onClick={() => handleSeek(10)} sx={{ minWidth: 0, px: { xs: 1, sm: 1.5 }, fontSize: { xs: '0.75rem', sm: '0.8rem' }, fontWeight: 600 }}>+10s</Button>
     </Box>
   );
 }
@@ -945,54 +945,54 @@ export default function DeviceDetailPage() {
               </Box>
               {pagedRecordings.map((rec: any) => (
                 <Paper key={rec.id} elevation={0} onClick={() => batchDeleteMode && setSelectedRecordings(p => { const n = new Set(p); n.has(rec.id) ? n.delete(rec.id) : n.add(rec.id); return n; })} sx={{ border: '1px solid', borderColor: batchDeleteMode && selectedRecordings.has(rec.id) ? 'error.main' : rec.status === 'Recording' ? 'rgba(34,197,94,0.3)' : 'rgba(255,255,255,0.08)', borderRadius: 3, background: batchDeleteMode && selectedRecordings.has(rec.id) ? 'rgba(239,68,68,0.05)' : rec.status === 'Completed' ? 'linear-gradient(135deg, rgba(34,197,94,0.05) 0%, rgba(34,197,94,0.02) 100%)' : 'linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%)', cursor: batchDeleteMode ? 'pointer' : 'default', transition: 'all 0.2s ease', overflow: 'hidden', '&:hover': { borderColor: batchDeleteMode ? 'error.main' : 'rgba(255,255,255,0.15)' } }}>
-                  <Box sx={{ p: { xs: 1.5, sm: 2 } }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                        <Chip label={rec.status} size="small" color={rec.status === 'Completed' ? 'success' : rec.status === 'Recording' ? 'warning' : 'error'} sx={{ fontWeight: 600, fontSize: '0.7rem' }} />
-                        <Typography variant="body1" sx={{ fontWeight: 600 }}>{rec.phoneNumber}</Typography>
-                        <Typography variant="caption" color="text.secondary">{rec.direction}</Typography>
+                  <Box sx={{ p: { xs: 2, sm: 2.5 } }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                        <Chip label={rec.status} size="small" color={rec.status === 'Completed' ? 'success' : rec.status === 'Recording' ? 'warning' : 'error'} sx={{ fontWeight: 700, fontSize: '0.75rem', height: 26 }} />
+                        <Typography variant="h6" sx={{ fontWeight: 700, fontSize: { xs: '1rem', sm: '1.15rem' } }}>{rec.phoneNumber}</Typography>
+                        <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>{rec.direction}</Typography>
                       </Box>
-                      <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+                      <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
                         {rec.status === 'Completed' && (
-                          <IconButton size="small" color="primary" href={api.getRecordingDownloadUrl(rec.id)} download title={t('deviceDetail.recordingsDownload')}>
-                            <DownloadIcon fontSize="small" />
+                          <IconButton size="medium" color="primary" href={api.getRecordingDownloadUrl(rec.id)} download title={t('deviceDetail.recordingsDownload')} sx={{ '&:hover': { transform: 'scale(1.1)' } }}>
+                            <DownloadIcon />
                           </IconButton>
                         )}
                         {canDelete && (
-                          <IconButton size="small" color="error" onClick={() => setConfirmRecordingDelete(rec.id)} disabled={deleteRecordingMutation.isPending}>
-                            <DeleteIcon fontSize="small" />
+                          <IconButton size="medium" color="error" onClick={() => setConfirmRecordingDelete(rec.id)} disabled={deleteRecordingMutation.isPending} sx={{ '&:hover': { transform: 'scale(1.1)' } }}>
+                            <DeleteIcon />
                           </IconButton>
                         )}
                       </Box>
                     </Box>
                     {rec.status === 'Completed' && (
-                      <Box sx={{ mb: 1.5 }}>
+                      <Box sx={{ mb: 2 }}>
                         <AudioPlayerWithControls src={api.getRecordingAudioUrl(rec.id)} />
                       </Box>
                     )}
-                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr' }, gap: 1.5, mt: 1 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 52 }}>Fecha</Typography>
-                        <Typography variant="caption" sx={{ fontSize: '0.8rem', color: 'text.primary' }}>{parseTimestamp(rec.startedAt).toLocaleString()}</Typography>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: { xs: 1.5, sm: 2 }, mt: 1.5, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
+                      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>Fecha</Typography>
+                        <Typography variant="body2" sx={{ fontSize: '0.9rem', color: 'text.primary' }}>{parseTimestamp(rec.startedAt).toLocaleString()}</Typography>
                       </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 52 }}>Duracion</Typography>
-                        <Typography variant="caption" sx={{ fontSize: '0.8rem', color: 'text.primary' }}>{rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>Duracion</Typography>
+                        <Typography variant="body2" sx={{ fontSize: '0.9rem', color: 'text.primary' }}>{rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
                       </Box>
                       {rec.callerInfo && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                          <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 52 }}>Usuario</Typography>
-                          <Typography variant="caption" sx={{ fontSize: '0.8rem', color: 'text.primary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.callerInfo}</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                          <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>Usuario</Typography>
+                          <Typography variant="body2" sx={{ fontSize: '0.9rem', color: 'text.primary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.callerInfo}</Typography>
                         </Box>
                       )}
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 52 }}>Tamano</Typography>
-                        <Typography variant="caption" sx={{ fontSize: '0.8rem', color: 'text.primary' }}>{rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                        <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary', minWidth: 65 }}>Tamano</Typography>
+                        <Typography variant="body2" sx={{ fontSize: '0.9rem', color: 'text.primary' }}>{rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
                       </Box>
                     </Box>
                     {rec.maxBer !== undefined && rec.maxBer !== null && (
-                      <Box sx={{ mt: 1 }}>
-                        <Chip label={`Max BER: ${rec.maxBer}`} size="small" color={rec.maxBer === 0 ? 'success' : rec.maxBer < 5 ? 'warning' : 'error'} sx={{ fontWeight: 700, fontSize: '0.7rem' }} />
+                      <Box sx={{ mt: 1.5 }}>
+                        <Chip label={`Max BER: ${rec.maxBer}`} size="small" color={rec.maxBer === 0 ? 'success' : rec.maxBer < 5 ? 'warning' : 'error'} sx={{ fontWeight: 700, fontSize: '0.8rem', height: 26 }} />
                       </Box>
                     )}
                   </Box>
