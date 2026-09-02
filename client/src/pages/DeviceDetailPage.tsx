@@ -970,29 +970,25 @@ export default function DeviceDetailPage() {
                         <AudioPlayerWithControls src={api.getRecordingAudioUrl(rec.id)} />
                       </Box>
                     )}
-                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr' }, gap: 1 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="caption" color="text.secondary">📅</Typography>
-                        <Typography variant="caption" color="text.secondary">{parseTimestamp(rec.startedAt).toLocaleString()}</Typography>
+                    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: '1fr 1fr' }, gap: 1.5, mt: 1 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 52 }}>Fecha</Typography>
+                        <Typography variant="caption" sx={{ fontSize: '0.8rem', color: 'text.primary' }}>{parseTimestamp(rec.startedAt).toLocaleString()}</Typography>
                       </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="caption" color="text.secondary">⏱️</Typography>
-                        <Typography variant="caption" color="text.secondary">{rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="caption" color="text.secondary">💾</Typography>
-                        <Typography variant="caption" color="text.secondary">{rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
-                      </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="caption" color="text.secondary">📡</Typography>
-                        <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace', fontSize: '0.65rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.asteriskChannel || '-'}</Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 52 }}>Duracion</Typography>
+                        <Typography variant="caption" sx={{ fontSize: '0.8rem', color: 'text.primary' }}>{rec.durationSeconds ? `${Math.floor(rec.durationSeconds / 60)}m ${rec.durationSeconds % 60}s` : '-'}</Typography>
                       </Box>
                       {rec.callerInfo && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                          <Typography variant="caption" color="text.secondary">👤</Typography>
-                          <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.65rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.callerInfo}</Typography>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 52 }}>Usuario</Typography>
+                          <Typography variant="caption" sx={{ fontSize: '0.8rem', color: 'text.primary', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.callerInfo}</Typography>
                         </Box>
                       )}
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 52 }}>Tamano</Typography>
+                        <Typography variant="caption" sx={{ fontSize: '0.8rem', color: 'text.primary' }}>{rec.fileSizeBytes > 0 ? `${(rec.fileSizeBytes / 1024).toFixed(1)} KB` : '-'}</Typography>
+                      </Box>
                     </Box>
                     {rec.maxBer !== undefined && rec.maxBer !== null && (
                       <Box sx={{ mt: 1 }}>
