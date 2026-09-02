@@ -169,6 +169,13 @@ public class AsteriskCallService : IAsteriskCallService
 
     private async Task DetectExternalCallsAsync()
     {
+        // Skip if a user-initiated call is in progress (DialAsync)
+        if (_userInitiatedCall)
+        {
+            _logger.LogDebug("DetectExternalCalls: skipping - user-initiated call in progress");
+            return;
+        }
+
         // Throttle detection: only run every 3s to avoid hammering Asterisk
         if ((DateTime.UtcNow - _lastExternalDetect).TotalSeconds < 3) return;
         _lastExternalDetect = DateTime.UtcNow;
@@ -220,12 +227,6 @@ public class AsteriskCallService : IAsteriskCallService
 
             if (foundExternal && !string.IsNullOrEmpty(externalChannel))
             {
-                if (_userInitiatedCall)
-                {
-                    _logger.LogInformation("Skipping external call detection — call was user-initiated via DialAsync on {Channel}", externalChannel);
-                    return;
-                }
-
                 if (!IsCallActive || ActiveChannel != externalChannel)
                 {
                     _logger.LogInformation("Detected external call on {Channel} with number {PhoneNumber} (not originated by ETOP)", externalChannel, ActivePhoneNumber);
