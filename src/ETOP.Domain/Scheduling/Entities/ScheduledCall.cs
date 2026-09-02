@@ -23,4 +23,5 @@ public class ScheduledCall : AggregateRoot
     public int TotalCalls { get; set; }
     public int TotalCallMinutes { get; set; }
     public int FailedCalls { get; set; }
+    public string? CreatedBy { get; set; }
 }

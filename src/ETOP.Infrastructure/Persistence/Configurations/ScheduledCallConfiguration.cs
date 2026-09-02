@@ -18,5 +18,7 @@ public class ScheduledCallConfiguration : IEntityTypeConfiguration<ScheduledCall
         builder.HasIndex(e => e.TenantId).HasDatabaseName("idx_scheduledcalls_tenant");
         builder.HasIndex(e => new { e.TenantId, e.IsEnabled }).HasDatabaseName("idx_scheduledcalls_tenant_enabled");
         builder.HasIndex(e => new { e.IsEnabled, e.NextCallAt }).HasDatabaseName("idx_scheduledcalls_enabled");
+
+        builder.Property(e => e.CreatedBy).HasMaxLength(200);
     }
 }

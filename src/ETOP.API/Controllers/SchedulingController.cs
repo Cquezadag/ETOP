@@ -184,6 +184,7 @@ public class SchedulingController : ControllerBase
             DayEndTime = utcDayEndTime,
             Timezone = request.Timezone ?? "UTC",
             NextCallAt = nextCallAt,
+            CreatedBy = _currentUser.Email,
         };
 
         _context.Set<ScheduledCall>().Add(schedule);

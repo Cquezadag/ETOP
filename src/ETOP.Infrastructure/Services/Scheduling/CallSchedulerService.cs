@@ -174,11 +174,14 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             execution = await executionService.CreateExecutionAsync(execution, ct);
 
             // Use AsteriskCallService.DialAsync for the call
+            var callerInfo = !string.IsNullOrEmpty(schedule.CreatedBy)
+                ? schedule.CreatedBy
+                : $"Scheduled: {schedule.Name}";
             var result = await callService.DialAsync(
                 schedule.TenantId,
                 schedule.DeviceId,
                 schedule.PhoneNumber,
-                $"Scheduled: {schedule.Name}",
+                callerInfo,
                 ct);
 
             schedule.LastCallAt = DateTime.UtcNow;
