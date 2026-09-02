@@ -270,23 +270,50 @@ export default function DeviceDetailPage() {
   const [dateFilter, setDateFilter] = useState<'all' | 'today' | '7days' | '30days' | 'custom'>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
+  const [timeFilter, setTimeFilter] = useState<'all' | 'morning' | 'afternoon' | 'night' | 'dawn'>('all');
+  const [directionFilter, setDirectionFilter] = useState<'all' | 'Inbound' | 'Outbound'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'Completed' | 'Recording' | 'Failed'>('all');
+  const [callerFilter, setCallerFilter] = useState<'all' | 'webrtc' | 'schedule' | 'external'>('all');
   const RECORDINGS_PER_PAGE = 15;
   const allRecordings = recordings as any[];
   const filteredRecordings = allRecordings.filter((rec: any) => {
-    if (dateFilter === 'all') return true;
-    const recDate = new Date(rec.startedAt + (rec.startedAt.includes('Z') ? '' : 'Z'));
-    const now = new Date();
-    if (dateFilter === 'today') {
-      return recDate.toDateString() === now.toDateString();
-    } else if (dateFilter === '7days') {
-      return recDate >= new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    } else if (dateFilter === '30days') {
-      return recDate >= new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    } else if (dateFilter === 'custom' && customStartDate && customEndDate) {
-      const start = new Date(customStartDate);
-      const end = new Date(customEndDate);
-      end.setHours(23, 59, 59);
-      return recDate >= start && recDate <= end;
+    // Date filter
+    if (dateFilter !== 'all') {
+      const recDate = new Date(rec.startedAt + (rec.startedAt.includes('Z') ? '' : 'Z'));
+      const now = new Date();
+      if (dateFilter === 'today') {
+        if (recDate.toDateString() !== now.toDateString()) return false;
+      } else if (dateFilter === '7days') {
+        if (recDate < new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)) return false;
+      } else if (dateFilter === '30days') {
+        if (recDate < new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)) return false;
+      } else if (dateFilter === 'custom' && customStartDate && customEndDate) {
+        const start = new Date(customStartDate);
+        const end = new Date(customEndDate);
+        end.setHours(23, 59, 59);
+        if (recDate < start || recDate > end) return false;
+      }
+    }
+    // Time filter
+    if (timeFilter !== 'all') {
+      const recDate = new Date(rec.startedAt + (rec.startedAt.includes('Z') ? '' : 'Z'));
+      const hour = recDate.getHours();
+      if (timeFilter === 'morning' && (hour < 6 || hour >= 12)) return false;
+      if (timeFilter === 'afternoon' && (hour < 12 || hour >= 18)) return false;
+      if (timeFilter === 'night' && (hour < 18 || hour >= 24)) return false;
+      if (timeFilter === 'dawn' && (hour < 0 || hour >= 6)) return false;
+    }
+    // Direction filter
+    if (directionFilter !== 'all' && rec.direction !== directionFilter) return false;
+    // Status filter
+    if (statusFilter !== 'all' && rec.status !== statusFilter) return false;
+    // Caller filter
+    if (callerFilter !== 'all') {
+      const info = (rec.callerInfo || '').toLowerCase();
+      if (callerFilter === 'webrtc' && !info.startsWith('webrtc')) return false;
+      if (callerFilter === 'schedule' && !info.startsWith('schedule')) return false;
+      if (callerFilter === 'external' && info !== 'external' && info !== '') return false;
+      if (callerFilter === 'external' && info === '') return false;
     }
     return true;
   });
@@ -944,27 +971,67 @@ export default function DeviceDetailPage() {
               )}
             </Box>
           </Box>
-          {/* Date Filters */}
+          {/* Filters */}
           {allRecordings.length > 0 && (
-            <Box sx={{ mb: 2, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 1, alignItems: { sm: 'center' } }}>
-              <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                {[
-                  { key: 'all' as const, label: 'All' },
-                  { key: 'today' as const, label: 'Today' },
-                  { key: '7days' as const, label: '7 days' },
-                  { key: '30days' as const, label: '30 days' },
-                  { key: 'custom' as const, label: 'Custom' },
-                ].map(f => (
-                  <Chip key={f.key} label={f.label} size="small" onClick={() => { setDateFilter(f.key); setRecordingsPage(0); }} color={dateFilter === f.key ? 'primary' : 'default'} variant={dateFilter === f.key ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem', cursor: 'pointer' }} />
-                ))}
-              </Box>
-              {dateFilter === 'custom' && (
-                <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
-                  <TextField type="date" size="small" value={customStartDate} onChange={e => setCustomStartDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
-                  <Typography variant="caption" color="text.secondary">→</Typography>
-                  <TextField type="date" size="small" value={customEndDate} onChange={e => setCustomEndDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
+            <Box sx={{ mb: 2, p: { xs: 1.5, sm: 2 }, border: '1px solid', borderColor: 'divider', borderRadius: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Typography variant="body2" sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.secondary' }}>{t('deviceDetail.filters')}</Typography>
+                <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+                  {[
+                    { key: 'all' as const, label: t('deviceDetail.all') },
+                    { key: 'today' as const, label: t('deviceDetail.today') },
+                    { key: '7days' as const, label: t('deviceDetail.last7Days') },
+                    { key: '30days' as const, label: t('deviceDetail.last30Days') },
+                    { key: 'custom' as const, label: t('deviceDetail.custom') },
+                  ].map(f => (
+                    <Chip key={f.key} label={f.label} size="small" onClick={() => { setDateFilter(f.key); setRecordingsPage(0); }} color={dateFilter === f.key ? 'primary' : 'default'} variant={dateFilter === f.key ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem', cursor: 'pointer' }} />
+                  ))}
                 </Box>
-              )}
+                {dateFilter === 'custom' && (
+                  <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+                    <TextField type="date" size="small" value={customStartDate} onChange={e => setCustomStartDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
+                    <Typography variant="caption" color="text.secondary">→</Typography>
+                    <TextField type="date" size="small" value={customEndDate} onChange={e => setCustomEndDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
+                  </Box>
+                )}
+              </Box>
+              <Box sx={{ display: 'flex', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap', alignItems: 'center' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>{t('deviceDetail.timeRange')}:</Typography>
+                  <Box sx={{ display: 'flex', gap: 0.5 }}>
+                    {(['all', 'morning', 'afternoon', 'night', 'dawn'] as const).map(tf => (
+                      <Chip key={tf} label={t(`deviceDetail.${tf === 'all' ? 'all' : tf}`)} size="small" onClick={() => { setTimeFilter(tf); setRecordingsPage(0); }} color={timeFilter === tf ? 'secondary' : 'default'} variant={timeFilter === tf ? 'filled' : 'outlined'} sx={{ fontSize: '0.65rem', cursor: 'pointer' }} />
+                    ))}
+                  </Box>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>{t('deviceDetail.direction')}:</Typography>
+                  <Box sx={{ display: 'flex', gap: 0.5 }}>
+                    {(['all', 'Inbound', 'Outbound'] as const).map(df => (
+                      <Chip key={df} label={df === 'all' ? t('deviceDetail.all') : t(`deviceDetail.${df.toLowerCase()}`)} size="small" onClick={() => { setDirectionFilter(df); setRecordingsPage(0); }} color={directionFilter === df ? 'info' : 'default'} variant={directionFilter === df ? 'filled' : 'outlined'} sx={{ fontSize: '0.65rem', cursor: 'pointer' }} />
+                    ))}
+                  </Box>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>{t('deviceDetail.statusFilter')}:</Typography>
+                  <Box sx={{ display: 'flex', gap: 0.5 }}>
+                    {(['all', 'Completed', 'Recording', 'Failed'] as const).map(sf => (
+                      <Chip key={sf} label={sf === 'all' ? t('deviceDetail.all') : t(`deviceDetail.${sf.toLowerCase()}`)} size="small" onClick={() => { setStatusFilter(sf); setRecordingsPage(0); }} color={statusFilter === sf ? 'success' : 'default'} variant={statusFilter === sf ? 'filled' : 'outlined'} sx={{ fontSize: '0.65rem', cursor: 'pointer' }} />
+                    ))}
+                  </Box>
+                </Box>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary' }}>{t('deviceDetail.userFilter')}:</Typography>
+                  <Box sx={{ display: 'flex', gap: 0.5 }}>
+                    {(['all', 'webrtc', 'schedule', 'external'] as const).map(uf => (
+                      <Chip key={uf} label={t(`deviceDetail.${uf === 'all' ? 'allUsers' : uf}`)} size="small" onClick={() => { setCallerFilter(uf); setRecordingsPage(0); }} color={callerFilter === uf ? 'warning' : 'default'} variant={callerFilter === uf ? 'filled' : 'outlined'} sx={{ fontSize: '0.65rem', cursor: 'pointer' }} />
+                    ))}
+                  </Box>
+                </Box>
+                {(dateFilter !== 'all' || timeFilter !== 'all' || directionFilter !== 'all' || statusFilter !== 'all' || callerFilter !== 'all') && (
+                  <Chip label={t('deviceDetail.clearFilters')} size="small" onClick={() => { setDateFilter('all'); setTimeFilter('all'); setDirectionFilter('all'); setStatusFilter('all'); setCallerFilter('all'); setCustomStartDate(''); setCustomEndDate(''); setRecordingsPage(0); }} color="default" variant="outlined" sx={{ fontSize: '0.65rem', cursor: 'pointer', borderStyle: 'dashed' }} />
+                )}
+              </Box>
             </Box>
           )}
           {isRecordingsLoading ? (
