@@ -14,6 +14,7 @@ public interface IAsteriskCallService
     Task<CallResult> DialAsync(Guid tenantId, Guid deviceId, string phoneNumber, string? callerInfo = null, CancellationToken ct = default);
     Task<bool> HangupAsync(string channel, CancellationToken ct = default);
     Task ForceHangupActiveCallAsync(CancellationToken ct = default);
+    void SetLastCallerInfo(string callerInfo);
     bool IsCallActive { get; }
     Guid? ActiveDeviceId { get; }
     string? ActiveChannel { get; }
@@ -55,6 +56,12 @@ public class AsteriskCallService : IAsteriskCallService
         ? Math.Max(0, _config.CallCooldownSeconds - (DateTime.UtcNow - LastCallEndedAt.Value).TotalSeconds)
         : 0;
     private bool _userInitiatedCall;
+    private string? _lastCallerInfo;
+
+    public void SetLastCallerInfo(string callerInfo)
+    {
+        _lastCallerInfo = callerInfo;
+    }
 
     public AsteriskCallService(
         IAsteriskAmiClient amiClient,
@@ -246,7 +253,9 @@ public class AsteriskCallService : IAsteriskCallService
             {
                 if (!IsCallActive || ActiveChannel != externalChannel)
                 {
-                    var callerLabel = isUserWebRTCCall ? "WebRTC" : "External";
+                    var callerLabel = isUserWebRTCCall
+                        ? (!string.IsNullOrEmpty(_lastCallerInfo) ? $"WebRTC: {_lastCallerInfo}" : "WebRTC")
+                        : "External";
                     _logger.LogInformation("Detected call on {Channel} with number {PhoneNumber} (WebRTC={IsWebRTC})", externalChannel, ActivePhoneNumber, isUserWebRTCCall);
                     ActiveChannel = externalChannel;
                     CallStartedAt = DateTime.UtcNow;

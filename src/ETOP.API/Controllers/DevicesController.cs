@@ -177,6 +177,7 @@ public class DevicesController : ControllerBase
     [Authorize(Roles = "Admin,Operator")]
     public async Task<IActionResult> SendCommand(Guid id, [FromBody] SendCommandRequest request)
     {
+        _callService.SetLastCallerInfo(_currentUser.Email ?? "unknown");
         var result = await _sender.Send(new SendCommandCommand
         {
             TenantId = User.IsInRole("Admin") || User.HasClaim("permission", "platform:admin") ? null : GetTenantId(),
