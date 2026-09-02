@@ -107,7 +107,7 @@ public class CommandDispatcher : ICommandDispatcher
                     
                     try
                     {
-                        var callResult = await _callService.DialAsync(tenantId, command.DeviceId, phoneNumber, cts.Token);
+                        var callResult = await _callService.DialAsync(tenantId, command.DeviceId, phoneNumber, null, cts.Token);
                         if (callResult.Success)
                         {
                             _logger.LogInformation("Asterisk call initiated successfully. Call is handled by Asterisk/ADDPAC. NOT sending ATD to device via USB to avoid double-dial.");
