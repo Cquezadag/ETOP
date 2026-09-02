@@ -1005,61 +1005,62 @@ export default function DeviceDetailPage() {
                   </Box>
                 </Box>
                 <Collapse in={filtersExpanded}>
-                  <Box sx={{ px: { xs: 1.5, sm: 2 }, pb: 2, pt: 0.5, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                    <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                      {[
-                        { key: 'all' as const, label: t('deviceDetail.all') },
-                        { key: 'today' as const, label: t('deviceDetail.today') },
-                        { key: '7days' as const, label: t('deviceDetail.last7Days') },
-                        { key: '30days' as const, label: t('deviceDetail.last30Days') },
-                        { key: 'custom' as const, label: t('deviceDetail.custom') },
-                      ].map(f => (
-                        <Chip key={f.key} label={f.label} size="small" onClick={() => { setDateFilter(f.key); setRecordingsPage(0); }} color={dateFilter === f.key ? 'primary' : 'default'} variant={dateFilter === f.key ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem', cursor: 'pointer' }} />
-                      ))}
-                      {dateFilter === 'custom' && (
-                        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', ml: 0.5 }}>
-                          <TextField type="date" size="small" value={customStartDate} onChange={e => setCustomStartDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
-                          <Typography variant="caption" color="text.secondary">→</Typography>
-                          <TextField type="date" size="small" value={customEndDate} onChange={e => setCustomEndDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
-                        </Box>
-                      )}
+                  <Box sx={{ px: { xs: 1.5, sm: 2 }, pb: 2, pt: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 60 }}>{t('deviceDetail.date')}:</Typography>
+                      <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', flex: 1 }}>
+                        {[
+                          { key: 'all' as const, label: t('deviceDetail.all') },
+                          { key: 'today' as const, label: t('deviceDetail.today') },
+                          { key: '7days' as const, label: t('deviceDetail.last7Days') },
+                          { key: '30days' as const, label: t('deviceDetail.last30Days') },
+                          { key: 'custom' as const, label: t('deviceDetail.custom') },
+                        ].map(f => (
+                          <Chip key={f.key} label={f.label} size="small" onClick={() => { setDateFilter(f.key); setRecordingsPage(0); }} color={dateFilter === f.key ? 'primary' : 'default'} variant={dateFilter === f.key ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem', cursor: 'pointer' }} />
+                        ))}
+                        {dateFilter === 'custom' && (
+                          <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', ml: 0.5 }}>
+                            <TextField type="date" size="small" value={customStartDate} onChange={e => setCustomStartDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
+                            <Typography variant="caption" color="text.secondary">→</Typography>
+                            <TextField type="date" size="small" value={customEndDate} onChange={e => setCustomEndDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} sx={{ minWidth: 130 }} />
+                          </Box>
+                        )}
+                      </Box>
                     </Box>
-                    <Box sx={{ display: 'flex', gap: { xs: 1, sm: 2 }, flexWrap: 'wrap', alignItems: 'center' }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 45 }}>{t('deviceDetail.timeRange')}:</Typography>
-                        <Box sx={{ display: 'flex', gap: 0.5 }}>
-                          {(['all', 'morning', 'afternoon', 'night', 'dawn'] as const).map(tf => (
-                            <Chip key={tf} label={t(`deviceDetail.${tf === 'all' ? 'all' : tf}`)} size="small" onClick={() => { setTimeFilter(tf); setRecordingsPage(0); }} color={timeFilter === tf ? 'secondary' : 'default'} variant={timeFilter === tf ? 'filled' : 'outlined'} sx={{ fontSize: '0.65rem', cursor: 'pointer' }} />
-                          ))}
-                        </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 60 }}>{t('deviceDetail.timeRange')}:</Typography>
+                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        {(['all', 'morning', 'afternoon', 'night', 'dawn'] as const).map(tf => (
+                          <Chip key={tf} label={t(`deviceDetail.${tf === 'all' ? 'all' : tf}`)} size="small" onClick={() => { setTimeFilter(tf); setRecordingsPage(0); }} color={timeFilter === tf ? 'secondary' : 'default'} variant={timeFilter === tf ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem', cursor: 'pointer' }} />
+                        ))}
                       </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 55 }}>{t('deviceDetail.direction')}:</Typography>
-                        <Box sx={{ display: 'flex', gap: 0.5 }}>
-                          {(['all', 'Inbound', 'Outbound'] as const).map(df => (
-                            <Chip key={df} label={df === 'all' ? t('deviceDetail.all') : t(`deviceDetail.${df.toLowerCase()}`)} size="small" onClick={() => { setDirectionFilter(df); setRecordingsPage(0); }} color={directionFilter === df ? 'info' : 'default'} variant={directionFilter === df ? 'filled' : 'outlined'} sx={{ fontSize: '0.65rem', cursor: 'pointer' }} />
-                          ))}
-                        </Box>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 60 }}>{t('deviceDetail.direction')}:</Typography>
+                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        {(['all', 'Inbound', 'Outbound'] as const).map(df => (
+                          <Chip key={df} label={df === 'all' ? t('deviceDetail.all') : t(`deviceDetail.${df.toLowerCase()}`)} size="small" onClick={() => { setDirectionFilter(df); setRecordingsPage(0); }} color={directionFilter === df ? 'info' : 'default'} variant={directionFilter === df ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem', cursor: 'pointer' }} />
+                        ))}
                       </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 45 }}>{t('deviceDetail.statusFilter')}:</Typography>
-                        <Box sx={{ display: 'flex', gap: 0.5 }}>
-                          {(['all', 'Completed', 'Recording', 'Failed'] as const).map(sf => (
-                            <Chip key={sf} label={sf === 'all' ? t('deviceDetail.all') : t(`deviceDetail.${sf.toLowerCase()}`)} size="small" onClick={() => { setStatusFilter(sf); setRecordingsPage(0); }} color={statusFilter === sf ? 'success' : 'default'} variant={statusFilter === sf ? 'filled' : 'outlined'} sx={{ fontSize: '0.65rem', cursor: 'pointer' }} />
-                          ))}
-                        </Box>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 60 }}>{t('deviceDetail.statusFilter')}:</Typography>
+                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        {(['all', 'Completed', 'Recording', 'Failed'] as const).map(sf => (
+                          <Chip key={sf} label={sf === 'all' ? t('deviceDetail.all') : t(`deviceDetail.${sf.toLowerCase()}`)} size="small" onClick={() => { setStatusFilter(sf); setRecordingsPage(0); }} color={statusFilter === sf ? 'success' : 'default'} variant={statusFilter === sf ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem', cursor: 'pointer' }} />
+                        ))}
                       </Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 45 }}>{t('deviceDetail.userFilter')}:</Typography>
-                        <Box sx={{ display: 'flex', gap: 0.5 }}>
-                          {(['all', 'webrtc', 'schedule', 'external'] as const).map(uf => (
-                            <Chip key={uf} label={t(`deviceDetail.${uf === 'all' ? 'allUsers' : uf}`)} size="small" onClick={() => { setCallerFilter(uf); setRecordingsPage(0); }} color={callerFilter === uf ? 'warning' : 'default'} variant={callerFilter === uf ? 'filled' : 'outlined'} sx={{ fontSize: '0.65rem', cursor: 'pointer' }} />
-                          ))}
-                        </Box>
+                    </Box>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Typography variant="caption" sx={{ fontSize: '0.75rem', fontWeight: 600, color: 'text.secondary', minWidth: 60 }}>{t('deviceDetail.userFilter')}:</Typography>
+                      <Box sx={{ display: 'flex', gap: 0.5 }}>
+                        {(['all', 'webrtc', 'schedule', 'external'] as const).map(uf => (
+                          <Chip key={uf} label={t(`deviceDetail.${uf === 'all' ? 'allUsers' : uf}`)} size="small" onClick={() => { setCallerFilter(uf); setRecordingsPage(0); }} color={callerFilter === uf ? 'warning' : 'default'} variant={callerFilter === uf ? 'filled' : 'outlined'} sx={{ fontSize: '0.7rem', cursor: 'pointer' }} />
+                        ))}
                       </Box>
                     </Box>
                     {hasActiveFilters && (
-                      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'flex-end', pt: 0.5 }}>
                         <Chip label={t('deviceDetail.clearFilters')} size="small" onClick={() => { setDateFilter('all'); setTimeFilter('all'); setDirectionFilter('all'); setStatusFilter('all'); setCallerFilter('all'); setCustomStartDate(''); setCustomEndDate(''); setRecordingsPage(0); }} color="default" variant="outlined" sx={{ fontSize: '0.65rem', cursor: 'pointer', borderStyle: 'dashed' }} />
                       </Box>
                     )}
