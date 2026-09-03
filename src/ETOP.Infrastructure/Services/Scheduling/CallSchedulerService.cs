@@ -70,6 +70,20 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             return;
         }
 
+        // Safety: hang up any active calls for schedules that no longer exist or are disabled
+        var activeScheduleIds = _activeSessions.Keys.ToList();
+        foreach (var activeId in activeScheduleIds)
+        {
+            if (!schedules.Any(s => s.Id == activeId))
+            {
+                if (_activeSessions.TryRemove(activeId, out var orphanSession))
+                {
+                    _logger.LogWarning("Schedule {Id}: Orphaned session found (schedule disabled/removed), hanging up", activeId);
+                    try { await callService.ForceHangupActiveCallAsync(ct); } catch { /* best effort */ }
+                }
+            }
+        }
+
         foreach (var schedule in schedules)
         {
             // Calculate the exact expiration moment
@@ -87,6 +101,14 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
 
             if (now >= expirationMoment)
             {
+                // Before disabling: hang up any active call on this schedule
+                if (_activeSessions.TryGetValue(schedule.Id, out var expiringSession))
+                {
+                    _logger.LogWarning("Schedule {Id}: Expired while call active, hanging up", schedule.Id);
+                    try { await callService.ForceHangupActiveCallAsync(ct); } catch { /* best effort */ }
+                    var expElapsed = (DateTime.UtcNow - expiringSession.StartedAt).TotalSeconds;
+                    await FinalizeCallAsync(schedule, expiringSession, callService, executionService, expElapsed, ct);
+                }
                 schedule.IsEnabled = false;
                 _logger.LogInformation("Schedule {Id} expired at {Expire} (EndDate {End}, DayEndTime {Time}), disabling", schedule.Id, expirationMoment, schedule.EndDate, schedule.DayEndTime);
                 await context.SaveChangesAsync(ct);
