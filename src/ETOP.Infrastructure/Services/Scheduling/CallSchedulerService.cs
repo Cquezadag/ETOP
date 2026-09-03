@@ -267,7 +267,8 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 // Check if call ended during dialing phase
                 if (!callService.IsCallActive)
                 {
-                    _logger.LogInformation("Schedule {Id}: Call ended during dialing", schedule.Id);
+                    _logger.LogInformation("Schedule {Id}: Call ended during dialing, attempting hangup as safety", schedule.Id);
+                    try { await callService.ForceHangupActiveCallAsync(ct); } catch { /* best effort */ }
                     await FinalizeCallAsync(schedule, session, callService, executionService, elapsed, ct);
                     return;
                 }
@@ -285,7 +286,10 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 // Check if call is still active via AsteriskCallService
                 if (!callService.IsCallActive)
                 {
-                    _logger.LogInformation("Schedule {Id}: Call ended externally", schedule.Id);
+                    _logger.LogInformation("Schedule {Id}: Call reported as ended, attempting hangup as safety measure", schedule.Id);
+                    // Safety: always attempt hangup even if service says call ended
+                    // This handles cases where IsCallActive is out of sync
+                    try { await callService.ForceHangupActiveCallAsync(ct); } catch { /* best effort */ }
                     await FinalizeCallAsync(schedule, session, callService, executionService, elapsed, ct);
                     return;
                 }
