@@ -72,12 +72,23 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
 
         foreach (var schedule in schedules)
         {
-            // Expire at END of EndDate day, not START
-            var endOfDay = schedule.EndDate.Date.AddDays(1);
-            if (now >= endOfDay)
+            // Calculate the exact expiration moment
+            DateTime expirationMoment;
+            if (!string.IsNullOrEmpty(schedule.DayEndTime) && TimeOnly.TryParse(schedule.DayEndTime, out var endDayTime))
+            {
+                // Use EndDate + DayEndTime as the exact expiration
+                expirationMoment = schedule.EndDate.Date.Add(endDayTime.ToTimeSpan());
+            }
+            else
+            {
+                // No DayEndTime: expire at end of EndDate day (23:59:59)
+                expirationMoment = schedule.EndDate.Date.AddDays(1).AddSeconds(-1);
+            }
+
+            if (now >= expirationMoment)
             {
                 schedule.IsEnabled = false;
-                _logger.LogInformation("Schedule {Id} expired (EndDate {End}), disabling", schedule.Id, schedule.EndDate);
+                _logger.LogInformation("Schedule {Id} expired at {Expire} (EndDate {End}, DayEndTime {Time}), disabling", schedule.Id, expirationMoment, schedule.EndDate, schedule.DayEndTime);
                 await context.SaveChangesAsync(ct);
                 continue;
             }
@@ -88,22 +99,6 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             var activeDays = schedule.ActiveDays.Split(',', StringSplitOptions.RemoveEmptyEntries);
             if (!activeDays.Contains(currentDayAbbr, StringComparer.OrdinalIgnoreCase))
                 continue;
-
-            // On EndDate day, check if we're past DayEndTime — stop calling
-            var isEndDateDay = now.Date == schedule.EndDate.Date;
-            if (isEndDateDay && !string.IsNullOrEmpty(schedule.DayEndTime))
-            {
-                if (TimeOnly.TryParse(schedule.DayEndTime, out var endDayTime))
-                {
-                    if (currentTime > endDayTime)
-                    {
-                        _logger.LogInformation("Schedule {Id}: EndDate day, past DayEndTime ({End}), stopping", schedule.Id, schedule.DayEndTime);
-                        schedule.IsEnabled = false;
-                        await context.SaveChangesAsync(ct);
-                        continue;
-                    }
-                }
-            }
 
             // Check if current time is outside the daily window
             var inTimeWindow = true;
@@ -320,21 +315,24 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         var duration = actualDuration ?? schedule.CallDurationSeconds;
         var nextCall = now.AddSeconds(duration + schedule.RestDurationSeconds);
 
-        // Don't schedule past EndDate
-        var endOfDay = schedule.EndDate.Date.AddDays(1);
-        if (nextCall >= endOfDay)
+        // Calculate the exact expiration moment
+        DateTime expirationMoment;
+        if (!string.IsNullOrEmpty(schedule.DayEndTime) && TimeOnly.TryParse(schedule.DayEndTime, out var endDayTime))
         {
-            // On EndDate day, try to schedule within the remaining window
-            if (now.Date == schedule.EndDate.Date && !string.IsNullOrEmpty(schedule.DayEndTime))
-            {
-                if (TimeOnly.TryParse(schedule.DayEndTime, out var endDayTime))
-                {
-                    var todayEnd = now.Date.Add(endDayTime.ToTimeSpan());
-                    if (todayEnd > now)
-                        return now; // There's still time today, retry next tick
-                }
-            }
-            return endOfDay; // Will be caught by expiration check
+            expirationMoment = schedule.EndDate.Date.Add(endDayTime.ToTimeSpan());
+        }
+        else
+        {
+            expirationMoment = schedule.EndDate.Date.AddDays(1).AddSeconds(-1);
+        }
+
+        // Don't schedule past expiration
+        if (nextCall >= expirationMoment)
+        {
+            // If we're before expiration today, retry next tick
+            if (now < expirationMoment)
+                return now;
+            return expirationMoment;
         }
 
         // If no time window configured, return raw next call time (24h scheduling)
