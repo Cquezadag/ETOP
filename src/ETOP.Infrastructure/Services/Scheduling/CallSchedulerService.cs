@@ -76,11 +76,10 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         {
             if (!schedules.Any(s => s.Id == activeId))
             {
-                if (_activeSessions.TryRemove(activeId, out var orphanSession))
-                {
-                    _logger.LogWarning("Schedule {Id}: Orphaned session found (schedule disabled/removed), hanging up", activeId);
-                    try { await callService.ForceHangupActiveCallAsync(ct); } catch { /* best effort */ }
-                }
+                var orphanSession = _activeSessions[activeId];
+                _activeSessions.Remove(activeId);
+                _logger.LogWarning("Schedule {Id}: Orphaned session found (schedule disabled/removed), hanging up", activeId);
+                try { await callService.ForceHangupActiveCallAsync(ct); } catch { /* best effort */ }
             }
         }
 
