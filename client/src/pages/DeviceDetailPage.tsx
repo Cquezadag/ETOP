@@ -928,7 +928,7 @@ export default function DeviceDetailPage() {
                         </Box>
                       </Box>
                       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5, fontSize: '0.7rem' }}>
-                        Days: {s.activeDays} {s.nextCallAt && `| Next: ${new Date(s.nextCallAt).toLocaleString()}`}
+                        Days: {s.activeDays} {s.nextCallAt && `| Next: ${new Date(s.nextCallAt).toLocaleString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}`}
                       </Typography>
                       <Box sx={{ display: 'flex', gap: 0.5 }} onClick={(e) => e.stopPropagation()}>
                         <Button size="small" variant="outlined" onClick={() => { setEditingSchedule(s); setEditForm({ name: s.name, phoneNumber: s.phoneNumber, callDurationSeconds: s.callDurationSeconds, restDurationSeconds: s.restDurationSeconds, activeDays: s.activeDays?.split(',') || ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], dayStartTime: s.dayStartTime || '', dayEndTime: s.dayEndTime || '', startDate: s.startDate ? s.startDate.split('T')[0] : '', endDate: s.endDate ? s.endDate.split('T')[0] : '' }); }} sx={{ fontSize: '0.7rem' }}>Edit</Button>
