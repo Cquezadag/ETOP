@@ -337,7 +337,7 @@ export default function DeviceDetailPage() {
       return api.createSchedule({
         deviceId: id || '', phoneNumber: scheduleForm.phoneNumber, name: scheduleForm.name, isEnabled: true,
         startDate: scheduleForm.startDate, endDate: scheduleForm.endDate,
-        callDurationSeconds: Math.max(10, typeof scheduleForm.callDurationSeconds === 'string' ? parseInt(scheduleForm.callDurationSeconds) || 300 : scheduleForm.callDurationSeconds),
+        callDurationSeconds: typeof scheduleForm.callDurationSeconds === 'string' ? Math.max(0, parseInt(scheduleForm.callDurationSeconds) || 0) : scheduleForm.callDurationSeconds,
         restDurationSeconds: Math.max(10, typeof scheduleForm.restDurationSeconds === 'string' ? parseInt(scheduleForm.restDurationSeconds) || 300 : scheduleForm.restDurationSeconds),
         activeDays: scheduleForm.activeDays.join(','), dayStartTime: scheduleForm.dayStartTime || null, dayEndTime: scheduleForm.dayEndTime || null,
         timezone: userTimezone,
@@ -363,7 +363,7 @@ export default function DeviceDetailPage() {
         phoneNumber: editForm.phoneNumber, name: editForm.name, isEnabled: editingSchedule?.isEnabled ?? true,
         startDate: editForm.startDate ? new Date(editForm.startDate).toISOString() : editingSchedule?.startDate || new Date().toISOString(),
         endDate: editForm.endDate ? new Date(editForm.endDate).toISOString() : editingSchedule?.endDate || new Date().toISOString(),
-        callDurationSeconds: Math.max(10, typeof editForm.callDurationSeconds === 'string' ? parseInt(editForm.callDurationSeconds) || 300 : editForm.callDurationSeconds),
+        callDurationSeconds: typeof editForm.callDurationSeconds === 'string' ? Math.max(0, parseInt(editForm.callDurationSeconds) || 0) : editForm.callDurationSeconds,
         restDurationSeconds: Math.max(10, typeof editForm.restDurationSeconds === 'string' ? parseInt(editForm.restDurationSeconds) || 300 : editForm.restDurationSeconds),
         activeDays: editForm.activeDays.join(','), dayStartTime: editForm.dayStartTime || null, dayEndTime: editForm.dayEndTime || null,
         timezone: userTimezone,

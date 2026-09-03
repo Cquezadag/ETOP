@@ -249,6 +249,14 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
         switch (session.State)
         {
             case CallState.Dialing:
+                // Check if call ended during dialing phase
+                if (!callService.IsCallActive)
+                {
+                    _logger.LogInformation("Schedule {Id}: Call ended during dialing", schedule.Id);
+                    await FinalizeCallAsync(schedule, session, callService, executionService, elapsed, ct);
+                    return;
+                }
+
                 // Wait for call to establish (grace period)
                 if (elapsed > 35)
                 {
@@ -268,11 +276,12 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
                 }
 
                 var callDuration = (DateTime.UtcNow - session.ActiveSince!.Value).TotalSeconds;
+                // Hang up when duration reached (0 = immediate hangup after becoming active)
                 if (callDuration >= schedule.CallDurationSeconds)
                 {
                     _logger.LogInformation(
-                        "Schedule {Id}: Call duration reached ({Duration}s), hanging up",
-                        schedule.Id, schedule.CallDurationSeconds);
+                        "Schedule {Id}: Call duration reached ({Duration}s, configured={Configured}s), hanging up",
+                        schedule.Id, callDuration, schedule.CallDurationSeconds);
 
                     await callService.ForceHangupActiveCallAsync(ct);
                     await FinalizeCallAsync(schedule, session, callService, executionService, callDuration, ct);

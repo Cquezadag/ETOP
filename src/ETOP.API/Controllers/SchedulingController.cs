@@ -143,13 +143,14 @@ public class SchedulingController : ControllerBase
             var currentTimeUtc = TimeOnly.FromDateTime(now);
             if (!string.IsNullOrEmpty(utcDayStartTime) && TimeOnly.TryParse(utcDayStartTime, out var startUtc))
             {
+                var todayWindowStart = now.Date.Add(startUtc.ToTimeSpan());
                 if (currentTimeUtc > startUtc)
                 {
                     nextCallAt = now.Date.AddDays(1).Add(startUtc.ToTimeSpan());
                 }
                 else
                 {
-                    nextCallAt = now;
+                    nextCallAt = todayWindowStart;
                 }
             }
             else
@@ -249,10 +250,11 @@ public class SchedulingController : ControllerBase
             // Recalculate NextCallAt to the next valid window start time
             if (TimeOnly.TryParse(utcDayStartTime, out var startTime))
             {
-                var nextWindowStart = DateTime.UtcNow.Date.Add(startTime.ToTimeSpan());
-                if (nextWindowStart <= DateTime.UtcNow)
-                    nextWindowStart = nextWindowStart.AddDays(1);
-                schedule.NextCallAt = nextWindowStart;
+                var todayWindowStart = DateTime.UtcNow.Date.Add(startTime.ToTimeSpan());
+                if (todayWindowStart > DateTime.UtcNow)
+                    schedule.NextCallAt = todayWindowStart;
+                else
+                    schedule.NextCallAt = todayWindowStart.AddDays(1);
             }
             else
             {
