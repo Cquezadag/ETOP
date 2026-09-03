@@ -120,6 +120,21 @@ public class CallSchedulerService : BackgroundService, ICallSchedulerService
             }
             else
             {
+                // If a call is active but we have no session (e.g. after API restart),
+                // adopt it if it matches this schedule's device
+                if (callService.IsCallActive && callService.ActiveDeviceId == schedule.DeviceId)
+                {
+                    _logger.LogInformation("Schedule {Id}: Adopting orphaned active call on device {Device}", schedule.Id, schedule.DeviceId);
+                    _activeSessions[schedule.Id] = new CallSessionState
+                    {
+                        StartedAt = callService.CallStartedAt ?? DateTime.UtcNow,
+                        State = CallState.Active,
+                        ActiveSince = callService.CallStartedAt ?? DateTime.UtcNow,
+                        Channel = callService.ActiveChannel
+                    };
+                    continue;
+                }
+
                 if (schedule.NextCallAt.HasValue && schedule.NextCallAt > now)
                     continue;
 
