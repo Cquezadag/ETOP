@@ -146,6 +146,7 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
                 await PollDeviceAsync(device, state, adapterHost, adapterRegistry, telemetryRepo, context, cancellationToken);
 
                 state.NextPollAt = now + (state.IsInCall ? ActiveCallPollInterval : IdlePollInterval);
+                state.ConsecutiveFailures = 0;
 
                 if (state.IsInCall != wasInCall)
                 {
@@ -160,8 +161,21 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Failed to poll device {DeviceName}", device.DeviceName);
-                state.NextPollAt = now + IdlePollInterval;
+                state.ConsecutiveFailures++;
+                var backoff = ComputeFailureBackoff(state.ConsecutiveFailures);
+                state.NextPollAt = now + backoff;
+
+                _logger.LogWarning(ex,
+                    "Failed to poll device {DeviceName} (failure {Failures}, next retry in {Backoff}s)",
+                    device.DeviceName, state.ConsecutiveFailures, backoff.TotalSeconds);
+
+                // Connection/IO errors (stuck COM port, USB unplug) require a full
+                // adapter reconnect — the open SerialPort stays broken otherwise.
+                if (IsConnectionFailure(ex))
+                {
+                    await TryForceReconnectAsync(device, adapterHost, cancellationToken);
+                    state.NextPollAt = DateTime.UtcNow + TimeSpan.FromSeconds(Math.Min(backoff.TotalSeconds, 30));
+                }
             }
         }
 
@@ -433,10 +447,50 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         }
     }
 
+    private static TimeSpan ComputeFailureBackoff(int consecutiveFailures)
+    {
+        // 30s, 60s, 120s, ... capped at the idle poll interval (default 900s).
+        var seconds = 30d * Math.Pow(2, Math.Min(consecutiveFailures - 1, 10));
+        var max = IdlePollInterval.TotalSeconds;
+        return TimeSpan.FromSeconds(Math.Min(seconds, max));
+    }
+
+    private static bool IsConnectionFailure(Exception ex) =>
+        ex is System.IO.IOException
+            or System.TimeoutException
+            or InvalidOperationException
+            or UnauthorizedAccessException;
+
+    private async Task TryForceReconnectAsync(Device device, IAdapterHost adapterHost, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(device.AdapterId))
+            return;
+
+        try
+        {
+            var adapterInstance = await adapterHost.GetAdapterInstanceAsync(device.AdapterId, cancellationToken);
+            if (adapterInstance == null)
+                return;
+
+            _logger.LogInformation(
+                "Force reconnect adapter {AdapterId} for device {DeviceName} after connection failure",
+                device.AdapterId, device.DeviceName);
+
+            await adapterInstance.DisconnectAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex,
+                "Failed to force reconnect adapter {AdapterId} for device {DeviceName}",
+                device.AdapterId, device.DeviceName);
+        }
+    }
+
     private class DevicePollState
     {
         public DateTime NextPollAt { get; set; }
         public bool IsInCall { get; set; }
+        public int ConsecutiveFailures { get; set; }
         public DateTime LastCsqAt { get; set; }
         public DateTime LastCregAt { get; set; }
         public DateTime LastCpinAt { get; set; }

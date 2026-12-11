@@ -39,7 +39,24 @@ public class IsatPhoneAdapter : AdapterBase
     protected override async Task OnConnectAsync(AdapterConfiguration configuration, CancellationToken cancellationToken)
     {
         if (_connection != null && _connection.IsConnected)
-            return;
+        {
+            // Existing port may be open but stuck (write timeouts). Verify before reuse.
+            var existingTest = await _connection.TestConnectionAsync(cancellationToken);
+            if (existingTest.Success)
+                return;
+
+            try
+            {
+                _connection.Close();
+                _connection.Dispose();
+            }
+            catch
+            {
+                // Ignore dispose errors on a broken port — we recreate below.
+            }
+            _connection = null;
+            _deviceInfo = null;
+        }
 
         var portName = configuration.ProtocolEndpoint;
         var baudRate = int.TryParse(configuration.Settings.GetValueOrDefault("BaudRate"), out var br) ? br : 19200;
