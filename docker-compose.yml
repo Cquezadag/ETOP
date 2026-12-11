@@ -17,13 +17,11 @@ services:
       - ConnectionStrings__Redis=redis:6379
       - Adapters__IsatPhone__ComPort=/dev/ttyModemData00
       - AsteriskCall__LocalRecordingPath=/app/recordings
+    volumes:
+      - recordings_data:/app/recordings
     depends_on:
       - postgres
       - redis
-    devices:
-      # Map the physical USB to Serial device from the host into the container
-      - /dev/ttyModemData00:/dev/ttyModemData00
-      - /dev/ttyModemData02:/dev/ttyModemData02
     privileged: true
 
   etop-client:
@@ -58,3 +56,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  recordings_data:
