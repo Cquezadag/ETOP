@@ -241,42 +241,17 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         {
             // Network Error / Call Drop Detection
             // If Asterisk thinks we are in a call, but the phone says it's Ready (0),
-            // and the call started more than 30 seconds ago (to allow for dialing time),
+            // and the call started more than 15 seconds ago (to allow for dialing time),
             // it means the network call dropped or failed to connect!
-            //
-            // IMPORTANT: IsatDock sometimes reports CPAS=0 temporarily during satellite calls
-            // due to link renegotiation. We use 30s threshold and require consecutive CPAS=0
-            // readings before forcing hangup to avoid false positives.
             if (callService.IsCallActive && cpasValue == 0 && 
                 callService.CallStartedAt.HasValue && 
-                (DateTime.UtcNow - callService.CallStartedAt.Value).TotalSeconds > 30)
+                (DateTime.UtcNow - callService.CallStartedAt.Value).TotalSeconds > 15)
             {
-                state.CpasZeroCount++;
-                if (state.CpasZeroCount >= 3)
-                {
-                    _logger.LogWarning("Call network error or drop detected! CPAS is 0 for {Count} consecutive polls but Asterisk is active. Forcing hangup.", state.CpasZeroCount);
-                    await callService.ForceHangupActiveCallAsync(cancellationToken);
-                    state.CpasZeroCount = 0;
-                }
-                else
-                {
-                    _logger.LogDebug("CPAS is 0 but waiting for consecutive readings before forcing hangup (count={Count})", state.CpasZeroCount);
-                }
-            }
-            else if (cpasValue != 0)
-            {
-                // Reset counter if CPAS is not 0
-                state.CpasZeroCount = 0;
+                _logger.LogWarning("Call network error or drop detected! CPAS is 0 but Asterisk is active. Forcing hangup.");
+                await callService.ForceHangupActiveCallAsync(cancellationToken);
             }
 
             state.IsInCall = callService.IsCallActive;
-
-            // Reset CPAS zero counter when call ends
-            if (!callService.IsCallActive && state.CpasZeroCount > 0)
-            {
-                state.CpasZeroCount = 0;
-            }
-
             telemetryBatch.Add(new TelemetryStream(
                 device.Id, "call-status", "call-active", state.IsInCall ? 1.0 : 0.0, "bool", timestamp, 0, 1));
         }
@@ -520,6 +495,5 @@ public class DeviceTelemetryPoller : BackgroundService, IDeviceTelemetryPoller
         public DateTime LastCregAt { get; set; }
         public DateTime LastCpinAt { get; set; }
         public DateTime LastDeviceInfoAt { get; set; }
-        public int CpasZeroCount { get; set; }
     }
 }
